@@ -1,0 +1,7 @@
+// Static hosting on Cloudflare Workers assets, served at raj.campusloop.space.
+{
+  "name": "raj-1940",
+  "compatibility_date": "2026-06-03",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "raj.campusloop.space", "custom_domain": true }]
+}
