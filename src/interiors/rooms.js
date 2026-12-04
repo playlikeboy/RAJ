@@ -37,6 +37,7 @@ const OUTFITS = [
 function wardrobe() {
   G.ui.menu('Almirah — clothes', () => OUTFITS.map(([label, top, bottom]) => ({ label, act: () => {
     if (G.chars && G.chars.setOutfit) G.chars.setOutfit(label);
+    else if (G.player.ch && G.player.ch.c && G.chars) { G.player.ch.c.restyle(G.chars.look(['bengali', 'babu', 'muslim', 'lungiwala', 'marwari'][Math.floor(Math.random() * 5)])); } // [lead]
     else { const P = G.player.ch && G.player.ch.P; if (P && P.body) { P.body.material = paint(top, 0.9); if (P.legL) P.legL.material = P.legR.material = paint(bottom, 0.9); } }
     flags().outfit = label; G.ui.toast(`You change into: ${label}.`); G.ui.closeMenu();
   } })));
