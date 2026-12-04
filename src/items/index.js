@@ -243,7 +243,7 @@ register({
     updateWheel(dt);
     if (!G.cutscene && !p.dead) {
       interact();
-      if (G.pressed.KeyC) quickHeal();
+      if (G.pressed.KeyB) quickHeal();
       if (G.pressed.KeyI && !G.menuOpen) G.ui.menu('POCKETS', pockets);
     }
     if (regen > 0) { regen -= dt; p.hp = Math.min(p.maxHp, p.hp + 2 * dt); }

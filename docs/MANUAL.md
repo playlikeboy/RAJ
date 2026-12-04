@@ -142,7 +142,7 @@ draws a ring of onlookers who shout and cheer, and someone soon runs for the pol
 | Tab (hold) | Weapon wheel: move the mouse to a slot, wheel to cycle, release to take it. Also food and disguises |
 | R | Reload |
 | E | Pick up a prop, take a bottle, brick, chair or bat, open a trunk, put down what you carry |
-| C | Eat or drink something from your pockets |
+| B | Eat or drink something from your pockets |
 | I | Pockets: food, disguises, tools, keys, letters, collectibles |
 
 On a phone: hold the WPN button to open the wheel, drag to a slot, lift your finger to take it.
