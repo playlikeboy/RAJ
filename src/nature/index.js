@@ -108,25 +108,28 @@ register({
   },
   test(ctx) {
     const view = G.params.get('view') || 'sundarbans';
-    G.time = view === 'village' ? 16.9 * 60 : 17.4 * 60;
+    G.time = view === 'village' ? 17.1 * 60 : 17.15 * 60;
     let pos, look;
     if (view === 'village') {
-      pos = new THREE.Vector3(PONDS[0].x - PONDS[0].rx - 14, 0, PONDS[0].z + 24); pos.y = heightAt(pos.x, pos.z) + 3.2;
-      look = new THREE.Vector3(SQ.x + 4, 4.5, SQ.z + 6);
+      // between the ghat and the square, looking at the banyan on its platform
+      pos = new THREE.Vector3(SQ.x * 0.55 + (PONDS[0].x - PONDS[0].rx) * 0.45, 0, SQ.z * 0.55 + PONDS[0].z * 0.45); pos.y = heightAt(pos.x, pos.z) + 3.6;
+      look = new THREE.Vector3(SQ.x, 6.5, SQ.z);
     } else {
       // in the middle of the creek, looking up-stream at the jetty; the tiger on the far bank
       let best = null, bd = 1e9;
       for (let x = JETTY.x1 + 8; x < JETTY.x1 + 70; x += 1.5) for (let z = JETTY.z - 10; z < JETTY.z + 60; z += 1.5) {
-        const c = creekAt(x, z); if (c.d < 2 && c.w > 15) { const d = Math.hypot(x - (JETTY.x1 + 30), z - (JETTY.z + 42)); if (d < bd) { bd = d; best = [x, z]; } }
+        const c = creekAt(x, z); if (c.d < 3 && c.w > 12) { const d = Math.hypot(x - (JETTY.x1 + 12), z - (JETTY.z + 17)); if (d < bd) { bd = d; best = [x, z]; } }
       }
       best ||= [JETTY.x1 + 30, JETTY.z + 42];
       pos = new THREE.Vector3(best[0], WATER_S + 1.3, best[1]);
       look = new THREE.Vector3(JETTY.x0 + 8, 1.4, JETTY.z - 2);
       if (wild.tiger) {
         let tb = null, td = 1e9;
-        for (let x = JETTY.x1; x < JETTY.x1 + 60; x += 1) for (let z = JETTY.z - 20; z < JETTY.z + 50; z += 1) {
-          const c = creekAt(x, z), s = c.d - c.w; if (s < 2 || s > 5 || heightAt(x, z) < WATER_S + 0.2 || x < best[0] - 5) continue;
-          const d = Math.hypot(x - (pos.x * 0.4 + look.x * 0.6 + 14), z - (pos.z * 0.4 + look.z * 0.6));
+        const dx = look.x - pos.x, dz = look.z - pos.z, dl = Math.hypot(dx, dz), fx = dx / dl, fz = dz / dl;
+        for (let t = 12; t < 40; t += 1) for (let lat = -26; lat <= 26; lat += 1) {
+          const x = pos.x + fx * t - fz * lat, z = pos.z + fz * t + fx * lat, c = creekAt(x, z), s = c.d - c.w;
+          if (s < 0.5 || s > 12 || heightAt(x, z) < WATER_S + 0.04) continue;
+          const d = Math.abs(lat / t) * 0.5 + t * 0.09;
           if (d < td) { td = d; tb = [x, z]; }
         }
         if (tb) { wild.tiger.pos.set(tb[0], 0, tb[1]); wild.tiger.heading = Math.atan2(pos.x - tb[0], pos.z - tb[1]) + 0.9; wild.tiger.path = null; wild.tiger.state = 'idle'; wild.tiger.stateT = 4; }
@@ -134,6 +137,7 @@ register({
     }
     if (G.params.get('cam')) { const c = G.params.get('cam').split(',').map(Number); pos.set(c[0], c[1], c[2]); if (c.length >= 6) look.set(c[3], c[4], c[5]); }
     testView = { pos, look };
+    if (G.params.get('ndebug')) console.log('[n] test cam', pos.toArray().map(Math.round), 'tiger', wild.tiger && wild.tiger.pos.toArray().map(Math.round));
     const ld = document.getElementById('loading'); if (ld) ld.style.display = 'none';
     G.playerPos = () => look;
     if (view !== 'village' && wild.tiger && G.params.get('roar') !== '0') setTimeout(() => wild.tiger.roar(), 3500);

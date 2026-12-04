@@ -36,7 +36,7 @@ function bladeGeo(kind) {
       for (const side of [-1, 1]) {
         P.push(ox + ca * f - sa * w * side, y, oz + sa * f + ca * w * side);
         H.push(t); UV.push(side < 0 ? 0 : 1, t);
-        const k = kind === 'paddy' ? [0.38 + t * 0.25, 0.62 + t * 0.25, 0.16 + t * 0.06] : [0.32 + t * 0.35, 0.42 + t * 0.32, 0.16 + t * 0.1];
+        const k = kind === 'paddy' ? [0.38 + t * 0.25, 0.62 + t * 0.25, 0.16 + t * 0.06] : [0.2 + t * 0.24, 0.3 + t * 0.3, 0.09 + t * 0.08];
         C.push(...k);
       }
     }
@@ -76,7 +76,7 @@ function fieldMaterial(kind) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: kind === 'paddy' ? 0.6 : 0.85, side: THREE.DoubleSide, map: isF ? ATLAS : null, alphaTest: isF ? 0.5 : 0 });
   m.userData.uniforms = {
     uCam: { value: new THREE.Vector3() }, uSize: { value: 50 }, uMask: { value: maskTexture() }, uBounds: { value: MASK.bounds },
-    uBladeH: { value: kind === 'paddy' ? 0.85 : kind === 'flowers' ? 1 : 0.55 },
+    uBladeH: { value: kind === 'paddy' ? 0.85 : kind === 'flowers' ? 1 : 0.42 },
   };
   const ch = kind === 'paddy' ? 'g' : kind === 'flowers' ? 'a' : 'r';
   m.onBeforeCompile = (sh) => {
@@ -86,7 +86,7 @@ function fieldMaterial(kind) {
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
       .replace('#include <color_vertex>', `#include <color_vertex>
         { float rv = fract(aOff.z * 13.71);
-          vColor.rgb *= ${kind === 'grass' ? 'mix(vec3(0.82, 0.9, 0.75), vec3(1.18, 1.05, 0.78), rv)' : kind === 'paddy' ? 'mix(vec3(0.92), vec3(1.08, 1.06, 0.95), rv)' : 'vec3(1.0)'}; }`)
+          vColor.rgb *= ${kind === 'grass' ? 'mix(vec3(0.85, 0.95, 0.8), vec3(1.15, 1.05, 0.8), rv * rv)' : kind === 'paddy' ? 'mix(vec3(0.92), vec3(1.08, 1.06, 0.95), rv)' : 'vec3(1.0)'}; }`)
       .replace('#include <begin_vertex>', `
         vec2 wp = fieldWP();
         vec4 mk = texture2D(uMask, (wp - uBounds.xy) / uBounds.zw);

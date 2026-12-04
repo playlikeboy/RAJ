@@ -242,8 +242,8 @@ function bamboo(seed) {
 const round = (t) => 0.55 + Math.sin(Math.PI * Math.min(1, t * 1.1)) * 0.6;
 export const SPECIES = {
   banyan: {
-    variants: 2, col: 1.4, tint: [0.75, 0.95, 0.75],
-    gen: (s) => broadleaf({ H: 5, R: 1.0, trunks: 4, levels: 3, children: [7, 5, 4], angle: [1.25, 0.8, 0.7], start: [0.5, 0.15, 0.2], len: [1.9, 0.55, 0.45], lift: [0, -0.01, 0.06, 0.1], gnarl: [0.08, 0.15, 0.25, 0.3], sections: [5, 5, 3, 2], segs: [10, 6, 4, 3], radRatio: 0.55, leafCells: ['oak', 'mango'], leafWeights: [0.6, 0.4], leafPer: 9, leafSize: 2.1, leafLevel: 2, aerial: 0.75, aerialLevel: 1, heightMul: 2.4, canopyY: 0.9, flex: 0.5, crown: (t, l) => (l === 0 ? 0.8 + 0.4 * t : 1) }, s),
+    variants: 2, col: 1.6, tint: [0.8, 0.95, 0.8],
+    gen: (s) => broadleaf({ H: 4.2, R: 1.5, trunks: 3, levels: 3, children: [9, 5, 4], angle: [1.3, 0.6, 0.6], start: [0.55, 0.15, 0.2], len: [2.9, 0.5, 0.45], lift: [0, 0.035, 0.12, 0.12], gnarl: [0.06, 0.1, 0.2, 0.3], sections: [4, 6, 3, 2], segs: [12, 6, 4, 3], radRatio: 0.42, taper: 0.45, leafCells: ['mangrove', 'mango'], leafWeights: [0.65, 0.35], leafPer: 9, leafSize: 2.3, leafLevel: 2, leafUp: 0.45, aerial: 0.8, aerialLevel: 1, heightMul: 2.2, canopyY: 0.6, flex: 0.4, flare: 9, crown: (t, l) => (l === 0 ? 0.75 + 0.5 * t : 1) }, s),
   },
   peepal: {
     variants: 2, col: 0.8,

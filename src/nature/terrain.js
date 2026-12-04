@@ -91,16 +91,16 @@ export function maskTexture() {
 
 // ---- splat material ------------------------------------------------------------------
 /** Terrain material blending three PBR sets by vertex colour (r, g, b); b also wets (glossy). */
-function splatMat(names, scale, wetK = 1) {
+function splatMat(names, scale, wetK = 1, tintB = [1, 1, 1]) {
   const S = names.map((n) => T[n] || {});
   const m = new THREE.MeshStandardMaterial({ map: S[0].map || null, normalMap: S[0].normalMap || null, vertexColors: true, roughness: 1 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.tB = { value: S[1].map }; sh.uniforms.tC = { value: S[2].map }; sh.uniforms.uScale = { value: scale };
+    sh.uniforms.tB = { value: S[1].map }; sh.uniforms.tC = { value: S[2].map }; sh.uniforms.uScale = { value: scale }; sh.uniforms.uTintB = { value: new THREE.Vector3(...tintB) };
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tB; uniform sampler2D tC; uniform float uScale;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tB; uniform sampler2D tC; uniform float uScale; uniform vec3 uTintB;')
       .replace('#include <map_fragment>', `
         vec2 suv = vMapUv * uScale;
-        vec3 ca = texture2D(map, suv).rgb, cb = texture2D(tB, suv * 0.9).rgb, cc = texture2D(tC, suv * 1.1).rgb;
+        vec3 ca = texture2D(map, suv).rgb, cb = mix(vec3(dot(texture2D(tB, suv * 0.9).rgb, vec3(0.3, 0.55, 0.15))), texture2D(tB, suv * 0.9).rgb, 0.45) * uTintB, cc = texture2D(tC, suv * 1.1).rgb;
         float macro = texture2D(map, suv * 0.061).g * 0.6 + texture2D(tB, suv * 0.023).g * 0.6;
         vec3 wsum = vColor.rgb / max(1e-3, vColor.r + vColor.g + vColor.b);
         vec3 sc = ca * wsum.r + cb * wsum.g + cc * wsum.b;
@@ -135,16 +135,18 @@ function heightfield(rect, step, weights) {
 }
 
 // ---- water -----------------------------------------------------------------------------
+const WAVES = (() => { const w = [], r = (k) => { const x = Math.sin(k * 91.7) * 43758.5; return x - Math.floor(x); }; for (let k = 0; k < 24; k++) { const f = 3 + Math.floor(r(k) * 14), a = r(k + 50) * 6.283; w.push([Math.round(Math.cos(a) * f), Math.round(Math.sin(a) * f), 1 / f, r(k + 99) * 6.283]); } return w; })();
 function waveNormals() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
   const img = g.createImageData(S, S); const hgt = new Float32Array(S * S);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    let v = 0; for (let o = 0; o < 4; o++) { const f = 2 ** o * 4; v += Math.sin((i / S) * 6.283 * f + Math.sin((j / S) * 6.283 * (o + 1)) * 2) * Math.cos((j / S) * 6.283 * f * 0.7 + o) / (o + 1); }
+    let v = 0; // isotropic: many wave trains in different directions (integer frequencies keep it tileable)
+    for (const [kx, kz, a, ph] of WAVES) v += Math.sin(((i * kx + j * kz) / S) * 6.283 + ph) * a;
     hgt[j * S + i] = v;
   }
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     const dx = hgt[j * S + ((i + 1) % S)] - hgt[j * S + ((i + S - 1) % S)], dz = hgt[((j + 1) % S) * S + i] - hgt[((j + S - 1) % S) * S + i];
-    const n = [-dx * 0.6, -dz * 0.6, 1], l = Math.hypot(...n), o = (j * S + i) * 4;
+    const n = [-dx * 4, -dz * 4, 1], l = Math.hypot(...n), o = (j * S + i) * 4;
     img.data[o] = (n[0] / l * 0.5 + 0.5) * 255; img.data[o + 1] = (n[1] / l * 0.5 + 0.5) * 255; img.data[o + 2] = (n[2] / l * 0.5 + 0.5) * 255; img.data[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
@@ -157,7 +159,7 @@ export const WATERS = [];
 /** A water surface material (murky, glossy, two scrolling wave normal layers). */
 export function waterMaterial(color = 0x3b4a36, opacity = 0.9) {
   waveTex ||= waveNormals();
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.07, metalness: 0.0, transparent: true, opacity, normalMap: waveTex, normalScale: new THREE.Vector2(0.35, 0.35), depthWrite: false });
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.07, metalness: 0.0, transparent: true, opacity, normalMap: waveTex, normalScale: new THREE.Vector2(0.22, 0.22), depthWrite: false });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = WIND.uTime; sh.uniforms.uSky = WATER_SKY;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uSky;')
@@ -169,7 +171,9 @@ export function waterMaterial(color = 0x3b4a36, opacity = 0.9) {
         normal = normalize(tbn * mapN);`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         float fres = pow(1.0 - clamp(dot(normalize(vViewPosition), -normal) * -1.0, 0.0, 1.0), 3.0);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, fres * 0.75);
+        float el = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
+        vec3 refl = mix(vec3(0.05, 0.08, 0.04), mix(uSky, vec3(0.5, 0.58, 0.62), 0.35) * 0.85, smoothstep(0.004, 0.045, el));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, refl, fres * 0.7);
         gl_FragColor.a = clamp(opacity + fres * 0.3, 0.0, 1.0);`);
   };
   m.customProgramCacheKey = () => 'nature-water';
@@ -177,7 +181,7 @@ export function waterMaterial(color = 0x3b4a36, opacity = 0.9) {
 }
 function waterPlane(rect, y, mat) {
   const g = new THREE.PlaneGeometry(rect[2] - rect[0], rect[3] - rect[1], 1, 1); g.rotateX(-Math.PI / 2);
-  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (rect[2] - rect[0]) / 18, uv.getY(i) * (rect[3] - rect[1]) / 18);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (rect[2] - rect[0]) / 7, uv.getY(i) * (rect[3] - rect[1]) / 7);
   const m = new THREE.Mesh(g, mat); m.position.set((rect[0] + rect[2]) / 2, y, (rect[1] + rect[3]) / 2); m.receiveShadow = true; m.renderOrder = 2;
   return m;
 }
@@ -198,7 +202,7 @@ export function buildTerrain(scene) {
     const r = Math.max(0.05, 1 - g - b) * (0.7 + fbm(x * 0.05, z * 0.05) * 0.6);
     return [r, g * (0.8 + vnoise(x * 0.3, z * 0.3) * 0.4), b];
   };
-  const vm = splatMat(['sparse_grass', 'muddy_tracks', 'brown_mud_02'], 1, 0.7);
+  const vm = splatMat(['sparse_grass', 'muddy_tracks', 'brown_mud_02'], 1, 0.7, [2.1, 1.9, 1.7]);
   const vg = heightfield([VZ[0], VZ[1], VZ[2], VZ[3]], 3, vw);
   TERRAIN.village = new THREE.Mesh(vg, vm); TERRAIN.village.receiveShadow = true; TERRAIN.village.name = 'nature:village-ground';
   scene.add(TERRAIN.village);
@@ -216,7 +220,7 @@ export function buildTerrain(scene) {
   scene.add(TERRAIN.sundarbans);
 
   // creek water: one big plane over the zone (the banks hide it), ponds: one plane each
-  const cw = waterPlane([SZ[0] + 2, SZ[1] + 2, SZ[2], SZ[3] + 60], WATER_S, waterMaterial(0x5b5a3e, 0.9));
+  const cw = waterPlane([SZ[0] + 2, SZ[1] + 2, SZ[2], SZ[3] + 60], WATER_S, waterMaterial(0x2c3326, 0.94));
   cw.name = 'nature:creek-water'; TERRAIN.creekWater = cw; scene.add(cw); WATERS.push(cw);
   const pm = waterMaterial(0x2f4a3a, 0.9);
   for (const p of PONDS) { const w = waterPlane([p.x - p.rx * 1.3, p.z - p.rz * 1.3, p.x + p.rx * 1.3, p.z + p.rz * 1.3], WATER_V, pm); w.name = 'nature:pond'; scene.add(w); WATERS.push(w); }

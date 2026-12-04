@@ -36,8 +36,8 @@ export function buildVillage(scene, forest) {
     const y0 = heightAt(x, z), plinth = 0.45, wh = 2.3;
     const c = Math.cos(ry), s = Math.sin(ry), P = (lx, ly, lz) => V(x + lx * c + lz * s, y0 + ly, z - lx * s + lz * c);
     // plinth and walls (mud plaster, darker skirting)
-    G.mud.box(x, y0 - 0.3, z, w + 1.6, plinth + 0.3, d + 1.6, ry, 2, [0.72, 0.6, 0.48]);
-    G.mud.box(x, y0 + plinth, z, w, wh, d, ry, 2, [0.95, 0.85, 0.72]);
+    G.mud.box(x, y0 - 0.3, z, w + 1.6, plinth + 0.3, d + 1.6, ry, 2, [0.85, 0.75, 0.65]);
+    G.mud.box(x, y0 + plinth, z, w, wh, d, ry, 2, [1.0, 0.95, 0.88]);
     G.mud.box(x, y0 + plinth, z, w + 0.04, 0.35, d + 0.04, ry, 2, [0.55, 0.42, 0.32], 15);
     // door and a small window on the front (+z local)
     G.dark.quad(P(-0.45, plinth, d / 2 + 0.03), P(0.45, plinth, d / 2 + 0.03), P(0.45, plinth + 1.75, d / 2 + 0.03), P(-0.45, plinth + 1.75, d / 2 + 0.03));
@@ -146,14 +146,14 @@ export function buildVillage(scene, forest) {
       if (p.lotus) {
         const q = Math.floor(r() * 4), s = rr(0.35, 0.7), u0 = uvP[0] + (q % 2) * (uvP[2] - uvP[0]) / 2, v0 = uvP[1] + (1 - Math.floor(q / 2)) * (uvP[3] - uvP[1]) / 2;
         const uv = [u0, v0, u0 + (uvP[2] - uvP[0]) / 2, v0 + (uvP[3] - uvP[1]) / 2], ry = r() * 6.283;
-        pads.card(V(x - Math.cos(ry) * s, WATER_V + 0.02, z - Math.sin(ry) * s), V(Math.cos(ry), 0, Math.sin(ry)), V(-Math.sin(ry), 0, Math.cos(ry)), s * 2, s * 2, uv, V(0, 1, 0), [0, 0.05, 0.05]);
+        pads.card(V(x - Math.cos(ry) * s, WATER_V + 0.07, z - Math.sin(ry) * s), V(Math.cos(ry), 0, Math.sin(ry)), V(-Math.sin(ry), 0, Math.cos(ry)), s * 2, s * 2, uv, V(0, 1, 0), [0, 0.05, 0.05]);
         if (r() < 0.22) { // a flower on a stalk
           const fy = WATER_V + rr(0.15, 0.5), fs = rr(0.35, 0.5);
           for (let j = 0; j < 2; j++) { const a2 = j * 1.5708; pads.card(V(x - Math.cos(a2) * 0, fy, z), V(0, 1, 0), V(Math.cos(a2), 0, Math.sin(a2)), fs, fs, uvF, V(0, 1, 0), [0, 0.2, 0.3]); }
         }
       } else {
         const s = rr(0.6, 1.1), ry = r() * 6.283;
-        pads.card(V(x - Math.cos(ry) * s, WATER_V + 0.08, z - Math.sin(ry) * s), V(Math.cos(ry), 0.05, Math.sin(ry)), V(-Math.sin(ry), 0, Math.cos(ry)), s * 2, s * 2, uvH, V(0, 1, 0), [0, 0.05, 0.1]);
+        pads.card(V(x - Math.cos(ry) * s, WATER_V + 0.12, z - Math.sin(ry) * s), V(Math.cos(ry), 0.05, Math.sin(ry)), V(-Math.sin(ry), 0, Math.cos(ry)), s * 2, s * 2, uvH, V(0, 1, 0), [0, 0.05, 0.1]);
       }
     }
     // reeds round the far bank
@@ -217,19 +217,20 @@ export function buildVillage(scene, forest) {
 
   // ---- assemble ----
   const M = {
-    mud: pbr('clay_plaster', { color: 0xd7b48c, vertexColors: true }),
-    thatch: pbr('thatch_roof_angled', { color: 0xd9b36a, vertexColors: true, side: THREE.DoubleSide }),
+    mud: pbr('clay_plaster', { color: 0xffe6c8, vertexColors: true }),
+    thatch: pbr('thatch_roof_angled', { color: 0xf5d38a, vertexColors: true, side: THREE.DoubleSide }),
     brick: pbr('red_brick_03', { vertexColors: true }),
     plaster: pbr('yellow_plaster', { color: 0xf0d49a, vertexColors: true }),
     white: pbr('yellow_plaster', { color: 0xfaf3e6, vertexColors: true }),
     wood: pbr('weathered_planks', { color: 0xb59a7a, vertexColors: true }),
     dark: new THREE.MeshStandardMaterial({ color: 0x1b1510, roughness: 1, side: THREE.DoubleSide }),
-    hay: pbr('thatch_roof_angled', { color: 0xf2cf78, vertexColors: true }),
+    hay: pbr('thatch_roof_angled', { color: 0xffe9a0, vertexColors: true, roughness: 1 }),
   };
   M.green = new THREE.MeshStandardMaterial({ color: 0x2f6b4a, roughness: 0.7 });
   for (const k in G) {
     if (!G[k].count) continue;
-    const mesh = new THREE.Mesh(G[k].build(), M[k] || M.mud); mesh.castShadow = k !== 'dark'; mesh.receiveShadow = true; mesh.name = 'nature:village-' + k; scene.add(mesh);
+    const geo = G[k].build(); if (k === 'thatch') geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, M[k] || M.mud); mesh.castShadow = k !== 'dark'; mesh.receiveShadow = true; mesh.name = 'nature:village-' + k; scene.add(mesh);
   }
   const wm = windify(new THREE.MeshStandardMaterial({ map: ATLAS, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.55, vertexColors: true }), 'pads');
   for (const g of [pads, reeds]) { const mesh = new THREE.Mesh(g.build(), wm); mesh.name = 'nature:pond-plants'; mesh.receiveShadow = true; scene.add(mesh); }
