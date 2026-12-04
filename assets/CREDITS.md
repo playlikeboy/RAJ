@@ -168,3 +168,12 @@ Code libraries used by the render area (npm, bundled): [postprocessing](https://
 (zlib licence) and [n8ao](https://github.com/N8python/n8ao) (ISC licence). The sky shader
 follows three.js `examples/jsm/objects/Sky.js` (MIT). Water normals, clouds, stars, the
 moon, rain and lightning are generated in code.
+
+## Vehicles (`assets/vehicles/`)
+All vehicle, tram, train and boat models are made in code (`src/vehicles/models.js`).
+Textures, resized and converted to WebP:
+
+| File | Source | Author | Licence |
+| --- | --- | --- | --- |
+| `planks_diff.webp`, `planks_nor.webp`, `planks_rough.webp` | Poly Haven, "Weathered Planks" — https://polyhaven.com/a/weathered_planks | Dario Barresi, Dimitrios Savva | CC0 |
+| `leather_diff.webp`, `leather_nor.webp` | Poly Haven, "Brown Leather" — https://polyhaven.com/a/brown_leather | Rob Tuytel | CC0 |
