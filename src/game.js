@@ -505,7 +505,7 @@ function fareSet(stage) {
   G.ui.objective(stage === 1 ? 'SAWARI: pick up the passenger' : `SAWARI: drive the passenger to ${DNAMES[districtAt(rd.x, rd.z)]}`);
 }
 function updateFare(dt) {
-  const p = G.player, v = p.vehicle, ok = v && ['sedan', 'tonga', 'roadster', 'limo'].includes(v.type);
+  const p = G.player, v = p.vehicle, ok = v && (['sedan', 'tonga', 'roadster', 'limo'].includes(v.type) || !!v.spec.fare); // [vehicles] taxis, rickshaws
   if (G.missionActive()) { if (fare.on) { fareSet(0); } return; }
   if (!fare.on) { if (ok && G.pressed.KeyT) { fare.on = true; fareSet(1); G.ui.toast('Sawari job started. Press T to stop.'); } return; }
   if (!ok || G.pressed.KeyT || p.dead) { fareSet(0); G.ui.toast('Sawari job over.'); return; }
@@ -555,7 +555,7 @@ export function updateGame(dt) {
   updateSky(dt);
   updateFx(dt);
   const v = G.player.vehicle;
-  G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && v.type === 'tonga');
+  G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && (v.type === 'tonga' || !!v.spec.quiet)); // [vehicles] no engine note for carts, cycles, boats
 }
 /** Step rendering quality down when frames are slow (phones, old laptops). */
 let qEma = 16, qLevel = 0, qCool = 5;

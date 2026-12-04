@@ -365,8 +365,9 @@ export function buildWorld(scene) {
           props.box(cx, 5.2, z0 + 31, 54, 0.3, 9, '#7c4a36'); for (let i = 0; i < 6; i++) props.shape(cyl, x0 + 4 + i * 9.6, 2.6, z0 + 27.5, '#3c4a44', 0, 0.16, 5.2, 0.16);
           props.box(cx, 0.35, z0 + 30, 56, 0.7, 10, '#b3aa98');
           if (bx === 5) sign('SURYAPUR JUNCTION · सूर्यपुर जं.', cx, 7.5, z0 + 52.1, 0, 18, '#f1e3b5', '#2a2420');
-          if (bx < 7) for (const tz of [z0 + 12, z0 + 19]) { props.box(cx, 2.3, tz, 46, 3.0, 3.1, tz < z0 + 15 ? '#6b2a24' : '#3d4f3a'); props.box(cx, 3.95, tz, 46, 0.3, 2.7, '#2a2624'); addCol(cx - 23, tz - 1.6, cx + 23, tz + 1.6, 4); }
-          else { props.shape(cyl, cx - 4, 2.6, z0 + 12, '#1c1c1e', 0, 1.5, 14, 1.5, 0, 1.5708); props.box(cx + 7, 2.8, z0 + 12, 6, 4, 3.2, '#1c1c1e'); props.shape(cyl, cx - 9, 5, z0 + 12, '#1c1c1e', 0, 0.5, 2.4, 0.5); addCol(cx - 12, z0 + 10.3, cx + 10.5, z0 + 13.7, 4.5); }
+          if (bx < 7) for (const tz of [z0 + 19]) { /* [vehicles] main line z0+12 now carries live trains */ props.box(cx, 2.3, tz, 46, 3.0, 3.1, tz < z0 + 15 ? '#6b2a24' : '#3d4f3a'); props.box(cx, 3.95, tz, 46, 0.3, 2.7, '#2a2624'); addCol(cx - 23, tz - 1.6, cx + 23, tz + 1.6, 4); }
+          else if (false) { // [vehicles] static engine removed: live trains run here
+            props.shape(cyl, cx - 4, 2.6, z0 + 12, '#1c1c1e', 0, 1.5, 14, 1.5, 0, 1.5708); props.box(cx + 7, 2.8, z0 + 12, 6, 4, 3.2, '#1c1c1e'); props.shape(cyl, cx - 9, 5, z0 + 12, '#1c1c1e', 0, 0.5, 2.4, 0.5); addCol(cx - 12, z0 + 10.3, cx + 10.5, z0 + 13.7, 4.5); }
         } else { bld('godown', cx, z0 + 44, 40, 14, 7, '#a9a091', '#6d5a4b'); props.shape(cyl, x0 + 10, 5, z0 + 30, '#5a5148', 0, 0.3, 10, 0.3); props.shape(cyl, x0 + 10, 9, z0 + 30, '#4a3a32', 0, 2.6, 3.4, 2.6); addCol(x0 + 8, z0 + 28, x0 + 12, z0 + 32, 10); }
       } else {
         bld('godown', x0 + 14, cz, 22, 48, 8, '#a9a091', '#6d5a4b');
