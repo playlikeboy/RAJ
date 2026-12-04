@@ -1,0 +1,783 @@
+{
+ "sounds": {
+  "amb_birds": {
+   "files": [
+    "sfx/amb_birds_1.ogg",
+    "sfx/amb_birds_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_crowd": {
+   "files": [
+    "sfx/amb_crowd_1.ogg",
+    "sfx/amb_crowd_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_jazz": {
+   "files": [
+    "sfx/amb_jazz_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_jungle": {
+   "files": [
+    "sfx/amb_jungle_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_night": {
+   "files": [
+    "sfx/amb_night_1.ogg",
+    "sfx/amb_night_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_rain": {
+   "files": [
+    "sfx/amb_rain_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_river": {
+   "files": [
+    "sfx/amb_river_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "amb_traffic": {
+   "files": [
+    "sfx/amb_traffic_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "bike_bell": {
+   "files": [
+    "sfx/bike_bell_1.ogg",
+    "sfx/bike_bell_2.ogg",
+    "sfx/bike_bell_3.ogg",
+    "sfx/bike_bell_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "bodyfall": {
+   "files": [
+    "sfx/bodyfall_1.ogg",
+    "sfx/bodyfall_2.ogg",
+    "sfx/bodyfall_3.ogg",
+    "sfx/bodyfall_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "boom": {
+   "files": [
+    "sfx/boom_1.ogg",
+    "sfx/boom_2.ogg",
+    "sfx/boom_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "cloth": {
+   "files": [
+    "sfx/cloth_1.ogg",
+    "sfx/cloth_2.ogg",
+    "sfx/cloth_3.ogg",
+    "sfx/cloth_4.ogg",
+    "sfx/cloth_5.ogg",
+    "sfx/cloth_6.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "coin": {
+   "files": [
+    "sfx/coin_1.ogg",
+    "sfx/coin_2.ogg",
+    "sfx/coin_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "conch": {
+   "files": [
+    "sfx/conch_1.ogg",
+    "sfx/conch_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "cow": {
+   "files": [
+    "sfx/cow_1.ogg",
+    "sfx/cow_2.ogg",
+    "sfx/cow_3.ogg",
+    "sfx/cow_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "crash": {
+   "files": [
+    "sfx/crash_1.ogg",
+    "sfx/crash_2.ogg",
+    "sfx/crash_3.ogg",
+    "sfx/crash_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "crow": {
+   "files": [
+    "sfx/crow_1.ogg",
+    "sfx/crow_2.ogg",
+    "sfx/crow_3.ogg",
+    "sfx/crow_4.ogg",
+    "sfx/crow_5.ogg",
+    "sfx/crow_6.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "dhaak": {
+   "files": [
+    "sfx/dhaak_1.ogg",
+    "sfx/dhaak_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "dog": {
+   "files": [
+    "sfx/dog_1.ogg",
+    "sfx/dog_2.ogg",
+    "sfx/dog_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "door": {
+   "files": [
+    "sfx/door_1.ogg",
+    "sfx/door_2.ogg",
+    "sfx/door_3.ogg",
+    "sfx/door_4.ogg",
+    "sfx/door_5.ogg",
+    "sfx/door_6.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "dryfire": {
+   "files": [
+    "sfx/dryfire_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "eng_boat": {
+   "files": [
+    "sfx/eng_boat_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "eng_car": {
+   "files": [
+    "sfx/eng_car_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "eng_lorry": {
+   "files": [
+    "sfx/eng_lorry_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "eng_tram": {
+   "files": [
+    "sfx/eng_tram_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "glass": {
+   "files": [
+    "sfx/glass_1.ogg",
+    "sfx/glass_2.ogg",
+    "sfx/glass_3.ogg",
+    "sfx/glass_4.ogg",
+    "sfx/glass_5.ogg",
+    "sfx/glass_6.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "hoof": {
+   "files": [
+    "sfx/hoof_1.ogg",
+    "sfx/hoof_2.ogg",
+    "sfx/hoof_3.ogg",
+    "sfx/hoof_4.ogg",
+    "sfx/hoof_5.ogg",
+    "sfx/hoof_6.ogg",
+    "sfx/hoof_7.ogg",
+    "sfx/hoof_8.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "horn": {
+   "files": [
+    "sfx/horn_1.ogg",
+    "sfx/horn_2.ogg",
+    "sfx/horn_3.ogg",
+    "sfx/horn_4.ogg",
+    "sfx/horn_5.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "hurt": {
+   "files": [
+    "sfx/hurt_1.ogg",
+    "sfx/hurt_2.ogg",
+    "sfx/hurt_3.ogg",
+    "sfx/hurt_4.ogg",
+    "sfx/hurt_5.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "metal": {
+   "files": [
+    "sfx/metal_1.ogg",
+    "sfx/metal_2.ogg",
+    "sfx/metal_3.ogg",
+    "sfx/metal_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "pour": {
+   "files": [
+    "sfx/pour_1.ogg",
+    "sfx/pour_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "punch": {
+   "files": [
+    "sfx/punch_1.ogg",
+    "sfx/punch_2.ogg",
+    "sfx/punch_3.ogg",
+    "sfx/punch_4.ogg",
+    "sfx/punch_5.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "punch_hard": {
+   "files": [
+    "sfx/punch_hard_1.ogg",
+    "sfx/punch_hard_2.ogg",
+    "sfx/punch_hard_3.ogg",
+    "sfx/punch_hard_4.ogg",
+    "sfx/punch_hard_5.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "reload": {
+   "files": [
+    "sfx/reload_1.ogg",
+    "sfx/reload_2.ogg",
+    "sfx/reload_3.ogg",
+    "sfx/reload_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "ship_horn": {
+   "files": [
+    "sfx/ship_horn_1.ogg",
+    "sfx/ship_horn_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shot_far": {
+   "files": [
+    "sfx/shot_far_1.ogg",
+    "sfx/shot_far_2.ogg",
+    "sfx/shot_far_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shot_pistol": {
+   "files": [
+    "sfx/shot_pistol_1.ogg",
+    "sfx/shot_pistol_2.ogg",
+    "sfx/shot_pistol_3.ogg",
+    "sfx/shot_pistol_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shot_revolver": {
+   "files": [
+    "sfx/shot_revolver_1.ogg",
+    "sfx/shot_revolver_2.ogg",
+    "sfx/shot_revolver_3.ogg",
+    "sfx/shot_revolver_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shot_rifle": {
+   "files": [
+    "sfx/shot_rifle_1.ogg",
+    "sfx/shot_rifle_2.ogg",
+    "sfx/shot_rifle_3.ogg",
+    "sfx/shot_rifle_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shot_shotgun": {
+   "files": [
+    "sfx/shot_shotgun_1.ogg",
+    "sfx/shot_shotgun_2.ogg",
+    "sfx/shot_shotgun_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shot_tommy": {
+   "files": [
+    "sfx/shot_tommy_1.ogg",
+    "sfx/shot_tommy_2.ogg",
+    "sfx/shot_tommy_3.ogg",
+    "sfx/shot_tommy_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "shout": {
+   "files": [
+    "sfx/shout_1.ogg",
+    "sfx/shout_2.ogg",
+    "sfx/shout_3.ogg",
+    "sfx/shout_4.ogg",
+    "sfx/shout_5.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "splash": {
+   "files": [
+    "sfx/splash_1.ogg",
+    "sfx/splash_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "steam_whistle": {
+   "files": [
+    "sfx/steam_whistle_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "step_dirt": {
+   "files": [
+    "sfx/step_dirt_1.ogg",
+    "sfx/step_dirt_2.ogg",
+    "sfx/step_dirt_3.ogg",
+    "sfx/step_dirt_4.ogg",
+    "sfx/step_dirt_5.ogg",
+    "sfx/step_dirt_6.ogg",
+    "sfx/step_dirt_7.ogg",
+    "sfx/step_dirt_8.ogg",
+    "sfx/step_dirt_9.ogg",
+    "sfx/step_dirt_10.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "step_grass": {
+   "files": [
+    "sfx/step_grass_1.ogg",
+    "sfx/step_grass_2.ogg",
+    "sfx/step_grass_3.ogg",
+    "sfx/step_grass_4.ogg",
+    "sfx/step_grass_5.ogg",
+    "sfx/step_grass_6.ogg",
+    "sfx/step_grass_7.ogg",
+    "sfx/step_grass_8.ogg",
+    "sfx/step_grass_9.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "step_stone": {
+   "files": [
+    "sfx/step_stone_1.ogg",
+    "sfx/step_stone_2.ogg",
+    "sfx/step_stone_3.ogg",
+    "sfx/step_stone_4.ogg",
+    "sfx/step_stone_5.ogg",
+    "sfx/step_stone_6.ogg",
+    "sfx/step_stone_7.ogg",
+    "sfx/step_stone_8.ogg",
+    "sfx/step_stone_9.ogg",
+    "sfx/step_stone_10.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "step_water": {
+   "files": [
+    "sfx/step_water_1.ogg",
+    "sfx/step_water_2.ogg",
+    "sfx/step_water_3.ogg",
+    "sfx/step_water_4.ogg",
+    "sfx/step_water_5.ogg",
+    "sfx/step_water_6.ogg",
+    "sfx/step_water_7.ogg",
+    "sfx/step_water_8.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "step_wood": {
+   "files": [
+    "sfx/step_wood_1.ogg",
+    "sfx/step_wood_2.ogg",
+    "sfx/step_wood_3.ogg",
+    "sfx/step_wood_4.ogg",
+    "sfx/step_wood_5.ogg",
+    "sfx/step_wood_6.ogg",
+    "sfx/step_wood_7.ogg",
+    "sfx/step_wood_8.ogg",
+    "sfx/step_wood_9.ogg",
+    "sfx/step_wood_10.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "swing": {
+   "files": [
+    "sfx/swing_1.ogg",
+    "sfx/swing_2.ogg",
+    "sfx/swing_3.ogg",
+    "sfx/swing_4.ogg",
+    "sfx/swing_5.ogg",
+    "sfx/swing_6.ogg",
+    "sfx/swing_7.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "temple_bell": {
+   "files": [
+    "sfx/temple_bell_1.ogg",
+    "sfx/temple_bell_2.ogg",
+    "sfx/temple_bell_3.ogg",
+    "sfx/temple_bell_4.ogg",
+    "sfx/temple_bell_5.ogg",
+    "sfx/temple_bell_6.ogg",
+    "sfx/temple_bell_7.ogg",
+    "sfx/temple_bell_8.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "thunder": {
+   "files": [
+    "sfx/thunder_1.ogg",
+    "sfx/thunder_2.ogg",
+    "sfx/thunder_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "tiger": {
+   "files": [
+    "sfx/tiger_1.ogg",
+    "sfx/tiger_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "tram_bell": {
+   "files": [
+    "sfx/tram_bell_1.ogg",
+    "sfx/tram_bell_2.ogg",
+    "sfx/tram_bell_3.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "ui_alarm": {
+   "files": [
+    "sfx/ui_alarm_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "ui_click": {
+   "files": [
+    "sfx/ui_click_1.ogg",
+    "sfx/ui_click_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "ui_pickup": {
+   "files": [
+    "sfx/ui_pickup_1.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "vendor": {
+   "files": [
+    "sfx/vendor_1.ogg",
+    "sfx/vendor_2.ogg",
+    "sfx/vendor_3.ogg",
+    "sfx/vendor_4.ogg",
+    "sfx/vendor_5.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "whinny": {
+   "files": [
+    "sfx/whinny_1.ogg",
+    "sfx/whinny_2.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "whistle": {
+   "files": [
+    "sfx/whistle_1.ogg",
+    "sfx/whistle_2.ogg",
+    "sfx/whistle_3.ogg",
+    "sfx/whistle_4.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "whoosh": {
+   "files": [
+    "sfx/whoosh_1.ogg",
+    "sfx/whoosh_2.ogg",
+    "sfx/whoosh_3.ogg",
+    "sfx/whoosh_4.ogg",
+    "sfx/whoosh_5.ogg",
+    "sfx/whoosh_6.ogg"
+   ],
+   "lic": "CC0"
+  },
+  "wood": {
+   "files": [
+    "sfx/wood_1.ogg",
+    "sfx/wood_2.ogg",
+    "sfx/wood_3.ogg"
+   ],
+   "lic": "CC0"
+  }
+ },
+ "musicLic": "CC0",
+ "bytes": 6141186,
+ "sources": {
+  "amb_birds": [
+   "Ambient bird sounds by isaiah658 (OpenGameArt, CC0)",
+   "Rural ambience, afternoon, light wind, birds, insects with distant vehicles and loudspeaker.wav by Sagnik_Basu (https://freesound.org/people/Sagnik_Basu/sounds/398607/, CC0)"
+  ],
+  "amb_crowd": [
+   "Kolkata market_ppl selling cloths_CsG.wav by csaszi (https://freesound.org/people/csaszi/sounds/450730/, CC0)",
+   "GALI KOLKATA.wav by amalapo (https://freesound.org/people/amalapo/sounds/195651/, CC0)"
+  ],
+  "amb_jazz": [
+   "RAJ generated score (CC0)"
+  ],
+  "amb_jungle": [
+   "Jungle, Tropical birds and insects by myrinvp (https://freesound.org/people/myrinvp/sounds/423711/, CC0)"
+  ],
+  "amb_night": [
+   "AMBIENCE NIGHT FIELD CRICKET 01.wav by sengjinn (https://freesound.org/people/sengjinn/sounds/175020/, CC0)",
+   "FrogsAndCrickets_ExcerptB_JMA_24Bit_48k.wav by greysound (https://freesound.org/people/greysound/sounds/32655/, CC0)"
+  ],
+  "amb_rain": [
+   "Rain loops (OpenGameArt, CC0)"
+  ],
+  "amb_river": [
+   "Water_Lapping_River.wav by ceich93 (https://freesound.org/people/ceich93/sounds/318064/, CC0)"
+  ],
+  "amb_traffic": [
+   "Street Ambience India by guidofm (https://freesound.org/people/guidofm/sounds/509181/, CC0)"
+  ],
+  "bike_bell": [
+   "Bike Bell.wav by bsumusictech (https://freesound.org/people/bsumusictech/sounds/81875/, CC0)",
+   "Bicycle_Bell.wav by nikiforov5000 (https://freesound.org/people/nikiforov5000/sounds/330956/, CC0)"
+  ],
+  "bodyfall": [
+   "Body fall.wav by DylanTheFish (https://freesound.org/people/DylanTheFish/sounds/417994/, CC0)",
+   "BODY FALL - V HVY - DIRT by leonelmail (https://freesound.org/people/leonelmail/sounds/504626/, CC0)",
+   "Body Thud.wav by Kane53126 (https://freesound.org/people/Kane53126/sounds/257928/, CC0)",
+   "Body Fall Over.wav by raubana (https://freesound.org/people/raubana/sounds/82027/, CC0)"
+  ],
+  "boom": [
+   "100 CC0 SFX (OpenGameArt, CC0)",
+   "Explosion_01.wav by tommccann (https://freesound.org/people/tommccann/sounds/235968/, CC0)",
+   "Cinematic_Boom_Rhapsodize.wav by rhapsodize (https://freesound.org/people/rhapsodize/sounds/255111/, CC0)"
+  ],
+  "cloth": [
+   "Kenney RPG Audio (kenney.nl, CC0)",
+   "foley cloth rustle.wav by martian (https://freesound.org/people/martian/sounds/19291/, CC0)"
+  ],
+  "coin": [
+   "Coin drop (OpenGameArt, CC0)",
+   "Kenney RPG Audio (kenney.nl, CC0)"
+  ],
+  "conch": [
+   "Shankh  Sound by rsn267 (https://freesound.org/people/rsn267/sounds/746592/, CC0)",
+   "Conch.wav by RoofDog (https://freesound.org/people/RoofDog/sounds/78974/, CC0)"
+  ],
+  "cow": [
+   "z-moo01.wav by Zozzy (https://freesound.org/people/Zozzy/sounds/59245/, CC0)",
+   "Cow moos by JosephSardin (https://freesound.org/people/JosephSardin/sounds/177253/, CC0)"
+  ],
+  "crash": [
+   "Car Crash by squareal (https://freesound.org/people/squareal/sounds/237375/, CC0)",
+   "Car Crash (with Glass) by magnuswaker (https://freesound.org/people/magnuswaker/sounds/592388/, CC0)",
+   "Clank Car Crash Collision by qubodup (https://freesound.org/people/qubodup/sounds/151624/, CC0)",
+   "crash.wav by moxobna (https://freesound.org/people/moxobna/sounds/40158/, CC0)"
+  ],
+  "crow": [
+   "Crow Caw by Jofae (https://freesound.org/people/Jofae/sounds/361470/, CC0)",
+   "Crows.wav by ken788 (https://freesound.org/people/ken788/sounds/386768/, CC0)",
+   "Hooded crow.wav by straget (https://freesound.org/people/straget/sounds/404687/, CC0)"
+  ],
+  "dhaak": [
+   "Dhol outside.wav by makbulchowdhury (https://freesound.org/people/makbulchowdhury/sounds/172446/, CC0)",
+   "Dhol playing in street - Singing Indian folk song about Holi festival by deep_ (https://freesound.org/people/deep_/sounds/728135/, CC0)"
+  ],
+  "dog": [
+   "Dog_Barking.wav by ken788 (https://freesound.org/people/ken788/sounds/386766/, CC0)",
+   "LBS_FX DOG Small Alert Bark001.wav by LittleBigSounds (https://freesound.org/people/LittleBigSounds/sounds/163459/, CC0)",
+   "Group_of_Dogs_Barking.WAV by ivolipa (https://freesound.org/people/ivolipa/sounds/337101/, CC0)"
+  ],
+  "door": [
+   "Kenney RPG Audio (kenney.nl, CC0)"
+  ],
+  "dryfire": [
+   "Kenney RPG Audio (kenney.nl, CC0)"
+  ],
+  "eng_boat": [
+   "Diesel motor on Fishing Boat.MP3 by Bansemer (https://freesound.org/people/Bansemer/sounds/35499/, CC0)"
+  ],
+  "eng_car": [
+   "car_engine_mini_cooper_1976.wav by Dokuta_Gerovv (https://freesound.org/people/Dokuta_Gerovv/sounds/686742/, CC0)"
+  ],
+  "eng_lorry": [
+   "Diesel Truck Idling Front.wav by ibirdfilm (https://freesound.org/people/ibirdfilm/sounds/128160/, CC0)"
+  ],
+  "eng_tram": [
+   "tram_hiroshima.wav by Heigh-hoo (https://freesound.org/people/Heigh-hoo/sounds/25824/, CC0)"
+  ],
+  "glass": [
+   "100 CC0 SFX (OpenGameArt, CC0)",
+   "Glass Break by unfa (https://freesound.org/people/unfa/sounds/221528/, CC0)",
+   "Glass Smash.wav by chewiesmissus (https://freesound.org/people/chewiesmissus/sounds/244238/, CC0)",
+   "Breaking a glass bottle by dasebr (https://freesound.org/people/dasebr/sounds/212698/, CC0)",
+   "break-window.mp3 by Kneeling (https://freesound.org/people/Kneeling/sounds/448004/, CC0)"
+  ],
+  "hoof": [
+   "Horse Clip Clopping Downhill (stereo) by swiftoid (https://freesound.org/people/swiftoid/sounds/182504/, CC0)"
+  ],
+  "horn": [
+   "R18-31-Old Car Ahooga Horn.wav by craigsmith (https://freesound.org/people/craigsmith/sounds/480002/, CC0)",
+   "Evan's Old Vocal Car Horn.mp3 by se2001 (https://freesound.org/people/se2001/sounds/461944/, CC0)",
+   "Honk! (Vintage Bicycle Horn) by Breviceps (https://freesound.org/people/Breviceps/sounds/468441/, CC0)",
+   "Klaxon.wav by davidou (https://freesound.org/people/davidou/sounds/88465/, CC0)"
+  ],
+  "hurt": [
+   "Man hurt (OpenGameArt, CC0)"
+  ],
+  "metal": [
+   "100 CC0 SFX (OpenGameArt, CC0)"
+  ],
+  "pour": [
+   "Pouring Tea into a cup in Morocco by florianreichelt (https://freesound.org/people/florianreichelt/sounds/469701/, CC0)",
+   "tea.wav by stijn (https://freesound.org/people/stijn/sounds/22890/, CC0)"
+  ],
+  "punch": [
+   "qubodup Punch (OpenGameArt, CC0)"
+  ],
+  "punch_hard": [
+   "qubodup Punch (OpenGameArt, CC0)"
+  ],
+  "reload": [
+   "Kenney RPG Audio (kenney.nl, CC0)"
+  ],
+  "ship_horn": [
+   "Staten Island Ferry Horn (Close).mp3 by nathanvladimirovich (https://freesound.org/people/nathanvladimirovich/sounds/261847/, CC0)",
+   "Ship Horn.mp3 by Grotelue (https://freesound.org/people/Grotelue/sounds/64601/, CC0)"
+  ],
+  "shot_far": [
+   "The Free Firearm Sound Library (OpenGameArt, CC0)"
+  ],
+  "shot_pistol": [
+   "The Free Firearm Sound Library (OpenGameArt, CC0)"
+  ],
+  "shot_revolver": [
+   "The Free Firearm Sound Library (OpenGameArt, CC0)"
+  ],
+  "shot_rifle": [
+   "The Free Firearm Sound Library (OpenGameArt, CC0)"
+  ],
+  "shot_shotgun": [
+   "The Free Firearm Sound Library (OpenGameArt, CC0)"
+  ],
+  "shot_tommy": [
+   "The Free Firearm Sound Library (OpenGameArt, CC0)"
+  ],
+  "shout": [
+   "Crowd Shouting.wav by DickBlox (https://freesound.org/people/DickBlox/sounds/101871/, CC0)",
+   "Crowd in panic by IENBA (https://freesound.org/people/IENBA/sounds/491405/, CC0)"
+  ],
+  "splash": [
+   "100 CC0 SFX (OpenGameArt, CC0)"
+  ],
+  "steam_whistle": [
+   "Steam whistle (OpenGameArt, CC0)"
+  ],
+  "step_dirt": [
+   "Fantozzi's Footsteps (OpenGameArt, CC0)",
+   "Footsteps-Mud&Grass by jonccox (https://freesound.org/people/jonccox/sounds/231317/, CC0)"
+  ],
+  "step_grass": [
+   "footsteps grass.wav by Yuval (https://freesound.org/people/Yuval/sounds/206030/, CC0)",
+   "running in grass by EvanSki (https://freesound.org/people/EvanSki/sounds/411148/, CC0)"
+  ],
+  "step_stone": [
+   "Fantozzi's Footsteps (OpenGameArt, CC0)",
+   "Footsteps on concrete by florianreichelt (https://freesound.org/people/florianreichelt/sounds/459964/, CC0)"
+  ],
+  "step_water": [
+   "puddle footsteps.wav by patchytherat (https://freesound.org/people/patchytherat/sounds/531566/, CC0)",
+   "puddlewalk.wav by j1987 (https://freesound.org/people/j1987/sounds/106395/, CC0)"
+  ],
+  "step_wood": [
+   "Kenney RPG Audio (kenney.nl, CC0)",
+   "footstep on wood foley.wav by martian (https://freesound.org/people/martian/sounds/19292/, CC0)"
+  ],
+  "swing": [
+   "Swishes (OpenGameArt, CC0)"
+  ],
+  "temple_bell": [
+   "Bells at a Hindu temple 3 by barryshamir (https://freesound.org/people/barryshamir/sounds/876449/, CC0)",
+   "Ghanta-Leather-Mallet-2015-05-16 by the_very_Real_Horst (https://freesound.org/people/the_very_Real_Horst/sounds/274316/, CC0)",
+   "temple_bell_002.wav by tec_studio (https://freesound.org/people/tec_studio/sounds/668647/, CC0)"
+  ],
+  "thunder": [
+   "Thunder.ogg by lennyboy (https://freesound.org/people/lennyboy/sounds/244053/, CC0)",
+   "thunder by netaj (https://freesound.org/people/netaj/sounds/193170/, CC0)",
+   "sfx_thunder blast.wav by bajko (https://freesound.org/people/bajko/sounds/399656/, CC0)"
+  ],
+  "tiger": [
+   "Tiger Roar by lauramellis (https://freesound.org/people/lauramellis/sounds/263115/, CC0)",
+   "Roar.wav by waxsocks (https://freesound.org/people/waxsocks/sounds/410343/, CC0)"
+  ],
+  "tram_bell": [
+   "11-3 Tram bell by 16HPanskaWillheimova_Sara (https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497561/, CC0)",
+   "FXSaSc Berlin Tram Train Ring Bell Alexanderplatz.wav by Profispiesser (https://freesound.org/people/Profispiesser/sounds/543825/, CC0)"
+  ],
+  "ui_alarm": [
+   "100 CC0 SFX (OpenGameArt, CC0)"
+  ],
+  "ui_click": [
+   "Kenney Interface Sounds (kenney.nl, CC0)"
+  ],
+  "ui_pickup": [
+   "Kenney Interface Sounds (kenney.nl, CC0)"
+  ],
+  "vendor": [
+   "Kolkata market_ppl selling cloths_CsG.wav by csaszi (https://freesound.org/people/csaszi/sounds/450730/, CC0)"
+  ],
+  "whinny": [
+   "Horse_Whinny.wav by foxen10 (https://freesound.org/people/foxen10/sounds/149024/, CC0)",
+   "horse neigh shortened.wav by shadoWisp (https://freesound.org/people/shadoWisp/sounds/269571/, CC0)"
+  ],
+  "whistle": [
+   "Police in traffic whistle by erosax (https://freesound.org/people/erosax/sounds/846254/, CC0)",
+   "TEVENY_Manuel_2019_whistle.wav by iut_Paris8 (https://freesound.org/people/iut_Paris8/sounds/466801/, CC0)"
+  ],
+  "whoosh": [
+   "Swishes (OpenGameArt, CC0)"
+  ],
+  "wood": [
+   "Crate Break 4.wav by kevinkace (https://freesound.org/people/kevinkace/sounds/66780/, CC0)",
+   "Smash.ogg by egomassive (https://freesound.org/people/egomassive/sounds/536777/, CC0)",
+   "Crack of branch 3.wav by deleted_user_2104797 (https://freesound.org/people/deleted_user_2104797/sounds/164472/, CC0)"
+  ]
+ }
+}

@@ -83,7 +83,7 @@ export function buildLandmarks(root, api, P) {
     const px0 = X0 + 30, px1 = fx - 26;
     for (let z = Z0 + 14, k = 0; z < Z1 - 20; z += 18, k++) {
       stone.color([0.8, 0.77, 0.7]).noFac().box(px0, 0, z, px1, 0.9, z + 8, 32); api.addGround([px0, z, px1, z + 8], 0.9);
-      rails(X0, z + 10.5, px1); rails(X0, z + 15.5, px1);
+      if (Math.abs(z + 10.5 + 610.5) > 0.1) rails(X0, z + 10.5, px1); if (Math.abs(z + 15.5 + 610.5) > 0.1) rails(X0, z + 15.5, px1); // RAIL_LINES track is laid by vehicles
       if (k % 2 === 0) shed(px0, z - 2, px1, z + 34, 11, true);
     }
     // a waiting rake of carriages
@@ -300,7 +300,7 @@ export function buildLandmarks(root, api, P) {
     B.glow.color('#ffffff').box(fx - 1.15, th - 4, tz - 1.4, fx - 1.05, th - 1.2, tz + 1.4, 0);
     sign('sealdah_station', fx - 1.2, H - 3.5, tz + 14, RY.W, 10);
     const px0 = fx + 26, px1 = s[2] - 4;
-    for (let z = s[1] + 30; z < s[3] - 30; z += 18) { stone.color([0.8, 0.77, 0.7]).noFac().box(px0, 0, z, px1, 0.9, z + 8, 32); api.addGround([px0, z, px1, z + 8], 0.9); rails(px0, z + 10.5, 900); rails(px0, z + 15.5, 900); }
+    for (let z = s[1] + 30; z < s[3] - 30; z += 18) { stone.color([0.8, 0.77, 0.7]).noFac().box(px0, 0, z, px1, 0.9, z + 8, 32); api.addGround([px0, z, px1, z + 8], 0.9); if (Math.abs(z + 10.5 + 619.5) > 0.1) rails(px0, z + 10.5, 900); rails(px0, z + 15.5, 900); }
     shed(px0, s[1] + 28, px1, s[3] - 28, 10, true);
   }
 

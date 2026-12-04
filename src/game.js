@@ -6,15 +6,9 @@ import { PLACES, trafficSpawn, pavementPoint, roadPoint } from './map/nav.js'; /
 import { Ped, makeChar, animChar, showWeapon, ARJUN, panic } from './actors.js';
 import { Vehicle, nearestVehicle } from './vehicles.js';
 
-export const WEAPONS = {
-  fist: { name: 'Fists', melee: true, dmg: 15, range: 1.9, rate: 0.4 },
-  lathi: { name: 'Lathi', melee: true, dmg: 36, range: 2.6, rate: 0.58 },
-  revolver: { name: 'Webley Revolver', dmg: 40, range: 75, rate: 0.4, clip: 6, spread: 0.012 },
-  rifle: { name: 'Lee-Enfield Rifle', dmg: 95, range: 190, rate: 1.0, clip: 5, spread: 0.003 },
-  tommy: { name: 'Thompson Gun', dmg: 25, range: 65, rate: 0.085, clip: 30, spread: 0.03 },
-  bomb: { name: 'Desi Bomb', thrown: true, rate: 0.9 },
-};
-export const WORDER = ['fist', 'lathi', 'revolver', 'rifle', 'tommy', 'bomb'];
+// [items] WEAPONS, WORDER, giveWeapon and the attack / hitscan / reload logic live in src/items/.
+import { WEAPONS, WORDER, giveWeapon, updateWeaponInput } from './items/weapons.js';
+export { WEAPONS, WORDER, giveWeapon };
 export const HOSPITAL = PLACES.hospital, CHOWKI = PLACES.police_thana, SAFEHOUSE = PLACES.home; // [city]
 
 // ---- Effects ---------------------------------------------------------------
@@ -76,12 +70,7 @@ function updateFx(dt) {
   }
   for (const t of tracers) if (t.life > 0) { t.life -= dt; t.l.material.opacity = t.life / 0.07; if (t.life <= 0) t.l.visible = false; }
   flash.intensity *= Math.exp(-14 * dt);
-  rainPts.visible = G.rain;
-  if (G.rain) {
-    const a = rainPts.geometry.attributes.position, c = G.camera.position;
-    for (let i = 0; i < a.count; i++) { let y = a.getY(i) - 34 * dt; if (y < 0) y += 30; a.setY(i, y); }
-    a.needsUpdate = true; rainPts.position.set(c.x, c.y - 12, c.z);
-  }
+  rainPts.visible = false; // [render] rain is drawn by src/render/weather.js
 }
 
 // ---- Player ----------------------------------------------------------------
@@ -102,18 +91,6 @@ export function initGame() {
   G.playerSpeed = () => (G.player.vehicle ? Math.abs(G.player.vehicle.fs) : G.player.speed);
   initShops();
 }
-export function giveWeapon(w, n = 0) {
-  const p = G.player;
-  if (w !== 'bomb' && !p.owned[w]) { p.owned[w] = true; if (WEAPONS[w].clip) { p.clip[w] = WEAPONS[w].clip; } p.cur = w; showWeapon(p.ch, w); }
-  if (w === 'bomb') p.owned.bomb = true;
-  if (n) p.ammo[w] = (p.ammo[w] || 0) + n;
-}
-function switchWeapon(w) {
-  const p = G.player;
-  if (!p.owned[w] || (w === 'bomb' && p.ammo.bomb <= 0)) return;
-  p.cur = w; p.reload = 0; showWeapon(p.ch, w); G.sfx.click();
-}
-
 G.enterVehicle = (v) => {
   const p = G.player;
   if (v.locked) { G.ui.toast('It is locked.'); return; }
@@ -138,82 +115,6 @@ G.exitVehicle = (force) => {
   G.sfx.door();
 };
 
-const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3();
-function hitscan(o, d, range, minT) {
-  let best = rayHitWorld(o, d, range), hit = null;
-  const sphere = (cx, cy, cz, r) => {
-    const ox = cx - o.x, oy = cy - o.y, oz = cz - o.z, t = ox * d.x + oy * d.y + oz * d.z;
-    if (t < minT || t > best) return false;
-    return ox * ox + oy * oy + oz * oz - t * t < r * r ? ((best = t), true) : false;
-  };
-  for (const p of G.peds) { if (p.dead || p.riding) continue; if (sphere(p.pos.x, 1.4, p.pos.z, 0.42) | sphere(p.pos.x, 0.6, p.pos.z, 0.42)) hit = p; }
-  for (const v of G.vehicles) { if (v === G.player.vehicle || v.dead) continue; if (sphere(v.pos.x, 1.0, v.pos.z, v.spec.r + 0.45)) hit = v; }
-  for (const t of G.targets) { if (t.hp > 0 && sphere(t.pos.x, 1.5, t.pos.z, t.r)) hit = t; }
-  return { t: best, hit };
-}
-function attack() {
-  const p = G.player, w = WEAPONS[p.cur];
-  if (p.cool > 0 || p.reload > 0) return;
-  const yaw = G.cam.yaw;
-  if (w.melee) {
-    if (p.vehicle) return;
-    p.cool = w.rate; p.punch = 1; p.faceT = 0.5; p.heading = yaw;
-    let best = null, bd = w.range;
-    for (const q of G.peds) {
-      if (q.dead || q.riding) continue;
-      const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < bd && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / (d || 1) > 0.25) { bd = d; best = q; }
-    }
-    if (best) { best.damage(w.dmg * rand(0.85, 1.2), p); G.sfx.punch(p.pos, true); if (p.cur === 'lathi') G.cam.shake = 0.08; } else G.sfx.swing();
-    return;
-  }
-  if (w.thrown) {
-    if (p.vehicle || p.ammo.bomb <= 0) return;
-    p.cool = w.rate; p.punch = 1; p.faceT = 0.5; p.ammo.bomb--;
-    G.camera.getWorldDirection(_d);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat('#2a2420')); mesh.position.set(p.pos.x, 1.6, p.pos.z); G.scene.add(mesh);
-    G.projectiles.push({ mesh, vx: _d.x * 17, vy: _d.y * 17 + 5.5, vz: _d.z * 17, life: 2.6 });
-    if (p.ammo.bomb <= 0) switchWeapon('fist');
-    return;
-  }
-  if (p.clip[p.cur] <= 0) { if (p.ammo[p.cur] > 0) startReload(); else { G.sfx.click(); p.cool = 0.3; } return; }
-  p.clip[p.cur]--; p.cool = w.rate; p.faceT = 0.7; if (!p.vehicle) p.heading = yaw;
-  G.camera.getWorldDirection(_d); _d.x += rand(-1, 1) * w.spread; _d.y += rand(-1, 1) * w.spread; _d.z += rand(-1, 1) * w.spread; _d.normalize();
-  _o.copy(G.camera.position);
-  if (G.touch) { // aim assist: snap to the nearest threat near the centre of the screen
-    let best = 0.9, tgt = null;
-    for (const q of G.peds) {
-      if (q.dead || q.riding || (q.mode !== 'hostile' && q.faction !== 'enemy')) continue;
-      _t.set(q.pos.x - _o.x, 1.2 - _o.y, q.pos.z - _o.z); const dq = _t.length(); if (dq > w.range) continue;
-      const c = _t.dot(_d) / dq; if (c > best && los(_o.x, _o.z, q.pos.x, q.pos.z)) { best = c; tgt = q; }
-    }
-    if (tgt) { _d.set(tgt.pos.x - _o.x + rand(-1, 1) * w.spread * 20, 1.2 - _o.y, tgt.pos.z - _o.z + rand(-1, 1) * w.spread * 20).normalize(); G.cam.yaw = turnTo(G.cam.yaw, Math.atan2(_d.x, _d.z), 0.25); }
-  }
-  const pp = G.playerPos(), minT = Math.hypot(_o.x - pp.x, _o.z - pp.z) * 0.8 + (p.vehicle ? 2 : 0.4);
-  const r = hitscan(_o, _d, w.range, minT);
-  _t.copy(_o).addScaledVector(_d, r.t);
-  const mx = pp.x + Math.sin(yaw) * 0.7, mz = pp.z + Math.cos(yaw) * 0.7;
-  G.fx.tracer(new THREE.Vector3(mx, 1.45, mz), _t.clone()); G.fx.flash(mx, 1.5, mz, 60); G.sfx.shot(p.cur, pp);
-  G.cam.pitch += 0.008; G.cam.shake = Math.max(G.cam.shake, p.cur === 'rifle' ? 0.12 : 0.05);
-  if (r.hit instanceof Ped) r.hit.damage(w.dmg * rand(0.9, 1.15), p);
-  else if (r.hit instanceof Vehicle) { r.hit.hp -= w.dmg * 0.45; G.fx.spark(_t); if (r.hit.driver && r.hit.ai === 'traffic' && Math.random() < 0.3) G.crime(1); }
-  else if (r.hit) { r.hit.damage(w.dmg * 0.5); G.fx.spark(_t); }
-  else if (r.t < w.range) G.fx.spark(_t);
-  panic(pp, 45);
-  for (const q of G.peds) if (!q.dead && q.faction === 'police' && !q.mission && dist(q.pos, pp) < 55) { if (Math.random() < 0.25) G.crime(1); break; }
-  for (const q of G.peds) if (!q.dead && q.guard && q.mode === 'stand' && dist(q.pos, pp) < 60) q.alert();
-  if (p.clip[p.cur] <= 0 && p.ammo[p.cur] > 0) startReload();
-}
-function startReload() {
-  const p = G.player, w = WEAPONS[p.cur];
-  if (!w.clip || p.reload > 0 || p.clip[p.cur] >= w.clip || p.ammo[p.cur] <= 0) return;
-  p.reload = p.cur === 'tommy' ? 1.8 : 1.3; G.sfx.reload();
-}
-function finishReload() {
-  const p = G.player, w = WEAPONS[p.cur], n = Math.min(w.clip - p.clip[p.cur], p.ammo[p.cur]);
-  p.clip[p.cur] += n; p.ammo[p.cur] -= n;
-}
-
 G.explode = (pos, r, dmg, byPlayer) => {
   const pl = G.player, pp = G.playerPos();
   G.fx.boom(pos, r); G.sfx.boom(pos);
@@ -232,16 +133,9 @@ function updatePlayer(dt) {
   p.cool -= dt; p.god -= dt; p.faceT -= dt;
   if (p.punch > 0) p.punch = Math.max(0, p.punch - dt * 3.4);
   if (p.dead) { p.model.rotation.x = Math.max(-1.5708, p.model.rotation.x - dt * 5); return; }
-  if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) finishReload(); }
   if (!cut) {
-    for (let i = 0; i < 6; i++) if (G.pressed['Digit' + (i + 1)]) switchWeapon(WORDER[i]);
-    if (G.mouse.wheel) {
-      const own = WORDER.filter((w) => p.owned[w] && (w !== 'bomb' || p.ammo.bomb > 0));
-      switchWeapon(own[(own.indexOf(p.cur) + Math.sign(G.mouse.wheel) + own.length) % own.length]);
-    }
-    if (G.pressed.KeyR) startReload();
+    updateWeaponInput(dt); // [items] weapon keys, reload, attack, throw
     if (G.pressed.KeyF) { if (p.vehicle) G.exitVehicle(); else { const v = nearestVehicle(p.pos, 2.4); if (v) G.enterVehicle(v); } }
-    if (G.mouse.l && (!p.vehicle || p.cur === 'revolver' || p.cur === 'tommy')) attack();
   }
   if (p.vehicle) {
     p.pos.copy(p.vehicle.pos); p.speed = 0;
@@ -253,7 +147,7 @@ function updatePlayer(dt) {
   if (!cut) { mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + G.axis.x; mz = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + G.axis.y; }
   const yaw = G.cam.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw);
   let dx = fx * mz - fz * mx, dz = fz * mz + fx * mx;
-  const len = Math.hypot(dx, dz), aiming = G.mouse.r && WEAPONS[p.cur].clip && !cut;
+  const len = Math.hypot(dx, dz), aiming = G.mouse.r && (WEAPONS[p.cur].clip || WEAPONS[p.cur].aimable) && !cut; // [items] aimable: bottle, chair, camera, binoculars
   p.aiming = aiming;
   if (len > 0) {
     dx /= len; dz /= len;
@@ -263,13 +157,13 @@ function updatePlayer(dt) {
     p.pos.x += dx * sp * dt; p.pos.z += dz * sp * dt; p.phase += sp * dt * 2.0;
   } else p.speed = 0;
   if (aiming || p.faceT > 0) p.heading = turnTo(p.heading, yaw, 16 * dt);
-  collide(p.pos, 0.4); clampWorld(p.pos, 0.5);
+  collide(p.pos, 0.4); if (!G.indoor) clampWorld(p.pos, 0.5); // [interiors] rooms sit outside the map
   const gy = groundY(p.pos.x, p.pos.z);
   if (G.pressed.Space && p.pos.y <= gy + 0.01 && !cut) p.vy = 5.2;
   p.vy -= 15 * dt; p.pos.y += p.vy * dt;
   if (p.pos.y <= gy) { p.pos.y = gy; p.vy = 0; }
   p.model.rotation.set(0, p.heading, 0);
-  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: p.cur === 'lathi' });
+  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: !!WEAPONS[p.cur].long }); // [items]
 }
 
 function updateCamera(dt) {
@@ -429,26 +323,34 @@ G.addMarker = (o) => {
 };
 
 // [city] freedom pamphlets hidden around Calcutta
-const PAMPHLETS = ['coffee_house', 'presidency_college', 'kumartuli_works', 'jagannath_ghat', 'burrabazar_chowk', 'nukkad_chai_3', 'sealdah_station', 'lal_dighi',
+const PAMPHLETS = ['coffee_house', 'presidency_college', 'kumartuli_works', 'jagannath_ghat', 'burrabazar_chowk', 'nukkad_chai_4', 'sealdah_station', 'lal_dighi',
   'chinese_temple', 'park_st_cemetery', 'kalighat_temple', 'babughat', 'nukkad_chai_9', 'howrah_station', 'nukkad_chai_14'].map((k) => PLACES[k] || PLACES.nukkad_chai).map((p) => ({ x: p.x, z: p.z }));
 export function placePamphlets() {
   for (const k of G.pickups.filter((q) => q.type === 'pamphlet')) removePickup(k);
   PAMPHLETS.forEach((p, id) => { if (!G.save.pamphlets.includes(id)) G.addPickup({ type: 'pamphlet', id, x: p.x, z: p.z, keep: true }); });
 }
 
-const chaiShop = (k, name) => (PLACES[k] ? [{ ...PLACES[k], type: 'dhaba', name, ch: '☕', color: '#ffd9a0' }] : []);
-const SHOPS = [ // [city]
-  { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f' },
-  { ...PLACES.arms_dealer, type: 'gun', name: 'Loha Bhandar — arms', ch: '⚔', color: '#ff9a5a' },
-  { ...PLACES.tailor, type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff' },
-  ...chaiShop('nukkad_chai', 'Nukkad chai'), ...chaiShop('nukkad_chai_5', 'Nukkad chai'), ...chaiShop('nukkad_chai_10', 'Nukkad chai'), ...chaiShop('nukkad_chai_15', 'Nukkad chai'),
+const SHOPS = [
+  // [interiors] indoor: true = the menu now lives inside the shop's room (src/interiors)
+  { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f', indoor: true },
+  // [city] positions from PLACES
+  { ...PLACES.arms_dealer, type: 'gun', name: "Lala's Godown — arms", ch: '⚔', color: '#ff9a5a', indoor: true },
+  { ...PLACES.tailor, type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff', indoor: true },
+  { x: PLACES.indian_museum.x, z: PLACES.indian_museum.z - 40, type: 'tailor', name: 'Civil Lines Outfitters', ch: '✂', color: '#c9a0ff', indoor: true },
+  { ...PLACES.nukkad_chai, type: 'dhaba', name: 'Irani Chai & Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...PLACES.nukkad_chai_3, type: 'dhaba', name: 'Bunder Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...PLACES.nukkad_chai_2, type: 'dhaba', name: 'Mill Gate Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
   { ...roadPoint(PLACES.garage.x, PLACES.garage.z), type: 'garage', name: 'Ustad Motor Garage', ch: '⚙', color: '#9ad0ff', r: 5 },
+  { ...roadPoint(PLACES.fort_william_gate.x + 30, PLACES.fort_william_gate.z), type: 'garage', name: 'Cantonment Motor Works', ch: '⚙', color: '#9ad0ff', r: 5 },
 ];
+G.SHOPS = SHOPS; // [interiors]
+G.shopMenu = (s) => G.ui.menu(s.name, () => shopItems(s)); // [interiors] shop menus opened from inside rooms
 function initShops() {
-  for (const s of SHOPS) { G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
+  for (const s of SHOPS) if (!s.indoor) { /* [interiors] */ G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
 }
 function buy(price, fn) { return () => { if (G.money < price) { G.ui.toast('Not enough rupees.'); G.sfx.click(); return; } G.money -= price; fn(); G.sfx.cash(); }; }
-function shopItems(s) {
+function shopItems(s) { return G.items && G.items.shopItems ? G.items.shopItems(s, baseShopItems(s)) : baseShopItems(s); } // [items] arms dealer, stash, disguises
+function baseShopItems(s) {
   const p = G.player, mi = G.save.mission, it = [];
   if (s.type === 'safe') return [
     { label: 'Save game', act: () => { G.saveGame(); G.ui.toast('Game saved.'); } },
@@ -476,6 +378,7 @@ function updateShops() {
   if (G.cutscene || G.player.dead) return;
   const p = G.player, pp = G.playerPos();
   for (const s of SHOPS) {
+    if (s.indoor) continue; // [interiors]
     const g = s.type === 'garage';
     if (Math.hypot(s.x - pp.x, s.z - pp.z) > (s.r || 1.5) + 0.6 || g !== !!p.vehicle) continue;
     G.ui.prompt(`E — ${s.name}`);
@@ -502,7 +405,7 @@ function fareSet(stage) {
   G.ui.objective(stage === 1 ? 'SAWARI: pick up the passenger' : `SAWARI: drive the passenger to ${DNAMES[districtAt(rd.x, rd.z)]}`);
 }
 function updateFare(dt) {
-  const p = G.player, v = p.vehicle, ok = v && ['sedan', 'tonga', 'roadster', 'limo'].includes(v.type);
+  const p = G.player, v = p.vehicle, ok = v && (['sedan', 'tonga', 'roadster', 'limo'].includes(v.type) || !!v.spec.fare); // [vehicles] taxis, rickshaws
   if (G.missionActive()) { if (fare.on) { fareSet(0); } return; }
   if (!fare.on) { if (ok && G.pressed.KeyT) { fare.on = true; fareSet(1); G.ui.toast('Sawari job started. Press T to stop.'); } return; }
   if (!ok || G.pressed.KeyT || p.dead) { fareSet(0); G.ui.toast('Sawari job over.'); return; }
@@ -514,27 +417,15 @@ function updateFare(dt) {
 }
 
 // ---- Sky and time ----------------------------------------------------------
-let sun, hemi, lamp, lastDistrict = '';
-const cN = new THREE.Color('#0d1428'), cD = new THREE.Color('#b4cddb'), cS = new THREE.Color('#e9a366'), cR = new THREE.Color('#6f7f8c'), sky = new THREE.Color();
+let lamp, lastDistrict = ''; // [render] sun, sky, image lighting and fog moved to src/render
 export function initSky() {
-  hemi = new THREE.HemisphereLight(0xdfe8f0, 0x8a7a5c, 1.4); G.scene.add(hemi);
-  sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = s.bottom = -75; s.right = s.top = 75; s.near = 10; s.far = 420; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.5;
-  G.scene.add(sun, sun.target);
+  // [render] only the player's lamp stays here
   lamp = new THREE.SpotLight(0xffe2a8, 0, 60, 0.5, 0.6, 1.2); G.scene.add(lamp, lamp.target); // headlights / lantern at night
-  G.scene.fog = new THREE.Fog(0xb4cddb, 90, 620); G.scene.background = sky;
 }
+G.updateSky = (dt) => updateSky(dt); // [ui] photo mode re-lights the scene from its time-of-day slider
 function updateSky(dt) {
-  G.time = (G.time + dt) % 1440;
-  const a = (G.time / 1440) * 6.2832 - 1.5708, el = Math.sin(a), df = clamp((el + 0.12) / 0.4, 0, 1);
-  G.night = 1 - df;
-  sky.copy(cN).lerp(cD, df).lerp(cS, 4 * df * (1 - df) * 0.75); if (G.rain) sky.lerp(cR, 0.6 * df + 0.1);
-  G.scene.fog.color.copy(sky); G.scene.fog.far = G.rain ? 330 : 620;
-  hemi.intensity = 0.42 + df * 1.1; hemi.color.setRGB(0.55 + df * 0.35, 0.62 + df * 0.3, 0.9);
-  sun.intensity = (df > 0.02 ? df * 2.5 : 0.35) * (G.rain ? 0.55 : 1); sun.color.setRGB(1, df > 0.02 ? 0.82 + df * 0.14 : 0.85, df > 0.02 ? 0.62 + df * 0.25 : 1.2);
-  const day = el > -0.12, ca = Math.cos(a) * (day ? 1 : -1), sy = Math.max(0.28, Math.abs(el));
+  G.time = (G.time + dt) % 1440; // [render] G.night is set by src/render from the sun's elevation
   const pp = G.playerPos();
-  sun.target.position.set(pp.x, 0, pp.z); sun.position.set(pp.x + ca * 150, sy * 190, pp.z + 70);
   const v = G.player.vehicle, h = v ? v.heading : G.player.heading, fx = Math.sin(h), fz = Math.cos(h);
   lamp.intensity = G.night > 0.4 ? (v ? 900 : 120) * G.night : 0;
   lamp.position.set(pp.x + fx * (v ? 1.5 : 0.2), v ? 1.3 : 2.4, pp.z + fz * (v ? 1.5 : 0.2)); lamp.target.position.set(pp.x + fx * 16, 0, pp.z + fz * 16);
@@ -552,17 +443,8 @@ export function updateGame(dt) {
   updateSky(dt);
   updateFx(dt);
   const v = G.player.vehicle;
-  G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && v.type === 'tonga');
+  G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && (v.type === 'tonga' || !!v.spec.quiet)); // [vehicles] no engine note for carts, cycles, boats
 }
-/** Step rendering quality down when frames are slow (phones, old laptops). */
-let qEma = 16, qLevel = 0, qCool = 5;
-export function adaptQuality(dt) {
-  qEma += (dt * 1000 - qEma) * 0.05; qCool -= dt;
-  if (qCool > 0 || qEma < 36 || qLevel >= 3) return;
-  qLevel++; qCool = 4; qEma = 20;
-  const r = G.renderer;
-  if (qLevel === 1) r.setPixelRatio(1);
-  else if (qLevel === 2) { sun.castShadow = false; r.shadowMap.autoUpdate = false; }
-  else { r.setPixelRatio(0.7); G.camera.far = 700; G.camera.updateProjectionMatrix(); }
-}
+/** [render] Quality presets are chosen by src/render (automatic + setQuality); no-op kept for main.js. */
+export function adaptQuality() {}
 export { updateCamera };

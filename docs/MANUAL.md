@@ -35,3 +35,307 @@ NEW GAME. Your progress saves at your home and after each mission.
   Armenian, Babu Ghat, Outram and Prinsep Ghat.
 - The full map (M) shows roads, galis, water and every zone. Trams run on rails along
   Chittaranjan Avenue, Chowringhee, Dharamtala, Bowbazar and the other tram roads.
+
+| O | Fullscreen on / off |
+| K | Photo mode |
+| C | Cinematic camera: game / chase / drone / handheld |
+| L | Start / stop recording a clip |
+| J | Save the instant replay (the last 30 seconds or more) |
+
+## Interface (ui)
+
+**Title screen.** CONTINUE, NEW GAME, CHAPTERS, SETTINGS and FULLSCREEN, over the live city.
+
+**HUD.** Top left: the objective and any mission timer. Top right: the clock, your rupees,
+the wanted level as five brass police badges (they blink when the police have lost sight of
+you), and your weapon with rounds in the gun / rounds carried. Bottom left: the minimap in a
+brass compass ring (the red N always points north), then health (red), armour (blue, when
+you wear some) and vehicle condition (gold). The square button bottom right is fullscreen.
+
+**Pause (INTERVAL).** Resume, chapters, settings, photo mode, fullscreen, sound on / off,
+save and quit.
+
+**Chapters.** Every mission you have played can be replayed from the title or the pause
+screen. Replaying never moves your story back. Missions you have not reached are locked.
+
+**Settings** (saved in your browser):
+- Graphics quality: Auto, Low, Medium, High, Ultra. Field of view.
+- Volume for master, music, effects, ambience and voices.
+- Streamer-safe music: only music that is safe to stream or upload.
+- Mouse sensitivity and invert look.
+- Street-talk subtitles on / off and subtitle size (S, M, L, XL).
+- Instant replay buffer on / off.
+- The full list of keys.
+
+**Fullscreen.** Press O or use the FULLSCREEN button. On phones, fullscreen also turns the
+game to landscape. On iPhone, use Share › Add to Home Screen instead.
+
+## Creator tools (for streamers and video makers)
+
+**Photo mode (K, or PHOTO MODE in the pause screen).** The world freezes and the HUD hides.
+Drag with the mouse to look, W A S D to fly, Q / E down / up, Shift to go faster, wheel to
+zoom. The panel sets a filter (Natural, 1940, Noir, Technicolor, Faded, Monsoon, Golden), the
+time of day, field of view, depth of field (when the graphics support it), letterbox,
+vignette and film grain. SAVE PHOTO (or Enter) downloads a PNG. H hides the panel. K or Esc
+leaves photo mode and puts the time of day back.
+
+**Clip recorder (L).** Records the game picture and sound until you press L again, then
+downloads the video (MP4 where the browser can, otherwise WebM). A red REC mark shows at
+the top of the screen while recording; it never appears in the video itself.
+
+**Instant replay (J).** Press J once to turn the replay buffer on (or switch it on in
+Settings). From then on, J saves the last 30 to 60 seconds of play as a video. A blue
+REPLAY mark shows while the buffer runs. It costs some performance, so turn it off on slow
+machines.
+
+**Cinematic camera (C).** Cycles the camera between the normal game camera, a low chase
+camera, a high drone that circles you, and a handheld shoulder camera. Your controls still
+work; press C until it says "off" to go back.
+
+
+## Story: chapters 4–7
+A yellow marker on the map shows where the next mission starts. Fail a mission and you can
+retry it at once; longer missions restart from their last checkpoint.
+
+**Chapter 4 — Chowringhee.** Slip into an Angrez club as a waiter with a hidden camera, ride
+the Esplanade tram line after a thief, race a British officer round the Maidan, take a guest
+out of a Park Street jazz club the back way, and drive an army lorry out of Fort William.
+
+**Chapter 5 — Tiretta and the Docks.** Pay Lin Mei's price in a Tiretta Bazaar gambling den,
+light up a godown at Kidderpore, stop a prison van, follow a lorry from Sealdah to the docks,
+and chase a black car across the city when someone close to you is taken.
+
+**Chapter 6 — The Village and the Sundarbans.** Drive out to Gopalpur village in the monsoon,
+pay the zamindar a night visit, take a boat into the mangrove creeks before the tide turns
+(mind the mud banks), clear a smugglers' camp and get out by boat at dawn.
+
+**Chapter 7 — Durga Puja.** Meet your friends at the pandal, find an Inspector in the Puja
+crowds, set four fires in one night, chase through the immersion procession, and face the
+last tide at Kidderpore. At the end you choose who owns the city: there are two endings.
+
+Mission types you will meet: stealth (stay out of guards' sight; some missions fail if you
+are seen, others just get louder), kidnap (walk up to grab the target, then deliver them),
+chase, race, boat, heist, destroy (desi bombs, key 6) and rescue.
+
+
+## Street life
+Calcutta is busy. Street life wakes up around you as you walk and goes quiet as you
+leave. Most of it follows the clock: stalls open early and shut at night (Park Street
+keeps going until about 2 am), the streets thin out after 11 pm, and the children go
+home when it rains.
+
+**Nukkad chai.** Every chai corner (☕ on the map) has a chai walla pouring from a
+height and men on the benches sipping from clay kulhars, reading the paper, arguing
+and laughing. Walk up to the stall and press **E — Buy chai (₹1) and sit**: +25 health,
+and you slowly heal while you sit. Sit and listen: the bench gossips about the war,
+prices, the cinema, cricket, the Raj and the local gangs, and sometimes about the people
+you are after. Press **E** again or move to get up.
+
+**Other things you can do with E**
+| Where | What |
+| --- | --- |
+| Jhalmuri / fruit cart | Buy a snack for ₹1 (+10 health); flower carts sell garlands |
+| Pavement barber | A shave for ₹2 (+15 health) |
+| Beggar or sadhu | Give ₹1 and get a blessing (the sadhu's is worth +5 health) |
+| Street performer (madari and his monkey) | Toss ₹1 and the crowd cheers |
+| Gali cricket | **E — Steal the ball.** The children follow you and beg for it. **E** again throws it back. Run off with it and they go home in tears |
+
+**Animals.** Cows wander and lie down in the road; traffic waits until they move.
+Pariah dogs bark, follow you and chase cars. Crows sit on the wires and pigeons peck
+in the squares; they burst into the air if you run through or fire a shot. Killing a
+cow is a crime and starts a crowd.
+
+**Crowds.** A gunshot or a bomb sends a wave of panic down the street: people run and
+scream, stallholders pull their shutters down, vendors leave their carts. A fist fight
+draws a ring of onlookers who shout and cheer, and someone soon runs for the police.
+
+
+## Weapons, props and items
+
+### Controls
+| Key | Action |
+| --- | --- |
+| Left click | Attack, shoot, throw (thrown weapons, or what you carry) |
+| Right click | Aim. With a bottle or chair: right click + left click throws it |
+| 1–6 | Weapon slots: 1 melee, 2 pistols, 3 long guns, 4 automatic, 5 thrown, 6 tools (press again to cycle) |
+| Mouse wheel | Next / previous weapon |
+| Tab (hold) | Weapon wheel: move the mouse to a slot, wheel to cycle, release to take it. Also food and disguises |
+| R | Reload |
+| E | Pick up a prop, take a bottle, brick, chair or bat, open a trunk, put down what you carry |
+| B | Eat or drink something from your pockets |
+| I | Pockets: food, disguises, tools, keys, letters, collectibles |
+
+On a phone: hold the WPN button to open the wheel, drag to a slot, lift your finger to take it.
+USE picks up and puts down.
+
+### Finding weapons
+- Sticks, cricket bats, iron rods, knives and knuckles lie in the markets and galis (a golden ring
+  marks them). Walk over one to take it.
+- Enemies drop what they hold: shoot a guard and take his revolver.
+- Rare finds hide around the city (a Mauser in Tiretta, a talwar at Kalighat, a shotgun in the
+  village, a scoped rifle at the Sundarbans camp, a Bren near the Fort, and more).
+- Twelve hidden trunks hold guns, money, disguises and keys. Padlocked trunks need a lockpick or a
+  crowbar.
+- Lala's Godown (⚔) sells guns, ammunition, bombs and tools as the story opens up. The pawn shop
+  (¤) sells tools; the dawakhana (✚) sells bandages and medicine; tailors sell disguises.
+- Your safehouse has a stash. Guns you put away there are safe when the police arrest you
+  (an arrest takes the guns you carry, never your tools).
+
+### Weapons
+| Slot | Weapons |
+| --- | --- |
+| Melee | fists, brass knuckles, chakku, khukri, lathi, cricket bat, iron rod, bottle (breaks after a hit), chair (breaks after two), talwar |
+| Pistols | Webley revolver (.455), Colt 1911 (.45), Mauser C96 (7.63 mm) |
+| Long guns | double-barrel shotgun (12-bore, 9 pellets), Lee-Enfield rifle (.303), scoped hunting rifle (.375, zooms when aiming) |
+| Automatic | Thompson gun (.45, 50-round drum), Bren gun (.303) |
+| Thrown | desi bomb (bursts on impact), Mills grenade (3.5 s fuse, bounces), molotov (fire), smoke bomb (a cloud that hides you), brick |
+| Tools | rope (tie someone up), jute sack (bag someone), lockpick, wire cutters, crowbar (also a weapon, forces trunks), camera (aim and click to photograph), binoculars (aim to zoom), lantern (lights the way at night) |
+
+Guns that share a calibre share ammunition. Aiming tightens the spread; running and firing fast
+widen it. A shot to the head does more than double damage. Pistols and the Thompson gun can be
+fired from a vehicle.
+
+### Props
+Bottles, bricks, kulhars, mangoes, oranges, crates, chairs, lanterns, cricket bats, sacks, matkas
+and baskets lie about. Press E to pick one up; heavy ones go on your head like a coolie's load.
+Click to throw it in an arc. Thrown props knock people down; bottles, matkas, kulhars and
+lanterns shatter (a lantern starts a small fire); crates break and sometimes hold money, ammunition
+or medicine. Fruit stalls, handcarts and pot stands break apart when you drive into them, shoot
+them, blow them up or throw something heavy at them.
+
+### Healing and disguises
+Chai (+20), a food parcel (+40), a bandage (+50) and medicine (+100, then a little more over
+time). Buy chai and food to carry at any dhaba.
+
+Disguises: coolie, police constable, club waiter, British officer and sadhu. Put one on from the
+wheel or your pockets. In a disguise people notice your crimes less, and changing into one out of
+sight of the police shakes off one or two stars. A disguise fits best where it belongs: a coolie at
+the stations and docks, a waiter at the clubs, a constable at Lalbazar.
+
+
+## Sound and music
+- **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
+  (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
+  Calcutta Police Band. Stations play "live", so you join mid-broadcast.
+- **Soundscape**: every district sounds different and the sound changes as you walk: bazaar
+  crowds and vendors in Burrabazar, water and steamer horns by the Hooghly, birds on the
+  Maidan, temple bells at Kalighat (conch and drums at dusk), jungle and insects in the
+  Sundarbans, and swing drifting out of the clubs on Park Street at night. Rain brings thunder.
+- **Hearing the world**: sounds come from where they happen. Buildings between you and a
+  gunshot muffle it, and far shots arrive a moment late.
+- **Volume**: the pause menu's SOUND button mutes everything. Settings hold separate
+  sliders for master, music, effects, ambience and voices.
+- **Streamer mode**: all music and sound in RAJ is CC0 or made for the game, so it is safe
+  to stream. Streamer mode also silences anything that is not CC0.
+
+
+## Story and missions
+The story is told in chapters. A yellow marker (★ and other letters on the map) shows
+where the next mission starts; walk into it on foot. Each mission says what kind it is
+(drive, chase, fight, stealth, kidnap, rescue, escort, heist, boat, defend, talk).
+
+| Chapter | Where | Missions |
+| --- | --- | --- |
+| Prologue — Homecoming | Howrah, Burrabazar | Howrah Platform, Gali Lessons |
+| Chapter 1 — Burrabazar | The bazaar, the river godowns | Nukkad Gossip, Coolie Wages, Hafta, Rooftop Run, The Munim |
+| Chapter 2 — The River | The Hooghly, Howrah Station | Country Boat, Steam and Silver, Ghat Ambush, Launch Chase |
+| Chapter 3 — College Street | College Street, Dalhousie | Ink, The Raid, Coffee House, Lalbazar |
+| Chapters 4–7 | Chowringhee, Tiretta and the docks, the village and the Sundarbans, Durga Puja | coming |
+
+Mission controls and rules:
+- **Enter** advances dialogue. In a cutscene, **Enter** skips a shot and **Space** skips the scene.
+- **Choices**: some talks give you options; press the number or click.
+- **Kidnapping**: come up behind the target (or knock him down first) and press **E** to grab.
+  With fists you carry him over your shoulder; with a gun out you march him in front of you.
+  When he struggles, press **E** to keep your grip or he breaks free. Stand by the vehicle
+  and press **E** to put him in the boot.
+- **Stealth**: guards and lookouts show a sight cone on the ground. It turns yellow, then red,
+  as the suspicion bar fills. Blue rings are hiding spots: stand still in one and you are hidden.
+  A disguise (for example a constable's uniform) makes people slower to notice you, but not up close.
+- **Following**: keep the target in range (the distance bar) without getting too close.
+- **Riding**: on trains and in the back of lorries you can still aim and shoot. **Space** jumps when told.
+- **Failing**: press **Y** to retry at once. Long missions retry from the last checkpoint.
+
+
+## Entering buildings (interiors)
+Walk up to a door and press **E** when the prompt shows "E — enter …". The screen fades for
+a blink and you are inside; walk back to the door and press **E — leave** to step out where
+you came in. Inside, the same **E** key uses things: prompts appear when you stand near them.
+
+- **Named places** have a signboard over the door (and a map icon for homes and shops):
+  Arjun's kholi, Imran's garage, Bhola Da's godown, Mira's press, Lin Mei's gambling den,
+  the Seth's gaddi and mansion, the chai shops and dhabas, the Coffee House, Bharat Talkies,
+  the pawn shop, the tailors, Lala's back room (arms), the dawakhana, the barber, the
+  Kalighat temple courtyard, The Blue Room jazz club on Park Street, the police thana and
+  Lalbazar, Writers' Building, the dock warehouse and opium godown, a railway carriage at
+  Howrah, the zamindar's house and a village hut.
+- **Gali houses**: about one door in five along the lanes opens into someone's home. The
+  family may scream and run, tell you to get out (and fight), or offer you water. Searching
+  their trunk is theft: they run for help and the police hear of it.
+- **Locked doors** say so. A lockpick (from the items in your inventory) opens them, but
+  picking a lock is a crime. Some places open later in the story. Shops and offices keep
+  hours (Writers' Building 9–18, the jazz club from 18:00).
+
+What you can do inside:
+
+| Place | E near… | Does |
+| --- | --- | --- |
+| Arjun's kholi | charpai / almirah / trunk / kitchen | sleep and save / change clothes / stash money / eat (heal) |
+| Chai shops, dhabas, Coffee House | the counter | buy chai or a thali (heal) |
+| Tailors | counter / mirror | new clothes (lose the police) / try on outfits |
+| Lala's back room | the table | buy weapons and ammunition |
+| Dawakhana | counter | medicine (full heal), bandages |
+| Barber | chair | shave and haircut: low wanted levels are forgotten |
+| Pawn shop | counter | sell trinkets stolen from houses |
+| Gambling den | fan-tan table / bar | bet ₹5 (win ₹12) / a drink |
+| Jazz club | bar / stage | a whisky / request a song |
+| Cinema | ticket booth | watch a film (time passes, you rest) |
+| Temple | sanctum / bell | pray (full heal) / ring the bell |
+| Police thana | lock-up gate | open it with the key, a lockpick or later in the story |
+
+Money, food and ammunition lying in rooms are picked up by walking over them.
+
+
+## Light, weather and graphics
+- A full day passes in 24 minutes. The sun follows Calcutta's real path across the sky;
+  at night the moon and stars come out and the street lamps light the road.
+- Weather changes from clear to hazy and humid. Early mornings bring mist over the river.
+  Monsoon storms darken the sky, bring lightning and thunder, and leave the streets wet
+  and full of puddles that reflect the city for a few minutes after the rain stops.
+- Graphics quality (Low, Medium, High, Ultra) is chosen automatically from how fast your
+  computer draws the game, and can be set in the settings menu. High and Ultra add
+  mirror-like puddles and river reflections; Ultra adds motion blur.
+
+
+## Vehicles
+Calcutta's streets carry everything from a Rolls-Royce to a hand-pulled rickshaw. Walk up
+to any vehicle and press **F** to get in (the door swings open); **F** again to get out.
+
+| Key | In a vehicle |
+| --- | --- |
+| W / S | Accelerate / brake, then reverse |
+| A / D | Steer |
+| Space | Handbrake: lock the rear and slide the tail out |
+| H | Horn (bicycle and rickshaw bell, tram gong, launch whistle) |
+| V | Camera: normal, cinematic chase, high chase |
+
+- **Cars and lorries**: Austin Twelve saloons, black Austin taxis, SS roadsters, Wolseley
+  police cars, the Black Maria prison van, Rolls-Royce Phantom limousines, Bedford lorries
+  and army lorries. Heavy vehicles brake late and lean in corners; braking hard tips the
+  nose down and sharpens turn-in. Sliding, locked brakes and handbrake turns leave tyre
+  marks and smoke.
+- **Damage**: crashes dent the panels, knock off bumpers, lamps, spare wheels and doors.
+  A damaged engine steams, then smokes, then catches fire: get out before it blows.
+- **Carts and cycles**: tongas (horse carriage), hand-pulled rickshaws and bicycles are
+  slow and silent and fit down galis. Taxis, tongas and rickshaws take fare jobs (**T**).
+- **Trams**: two-car Calcutta trams run on fixed lines under the overhead wire, stop at
+  stops and ring their gong at anything on the track. Board one with **F** and you drive
+  the motor car: W/S move it along the rails.
+- **Trains**: a steam train of the East Indian Railway runs the Howrah line every few
+  minutes. Do not stand on the track.
+- **Boats**: country boats (nouka) and steam launches work the water. Boats drift when
+  you turn, bob on the waves and leave a wake.
+- **Traffic** keeps to the left, slows and waits its turn at crossings, honks at anything
+  in its way, overtakes slow carts, pulls over if you come up fast behind and honk, and
+  panics (or abandons its car) when shots are fired.
+- At night every vehicle runs with its lamps lit.

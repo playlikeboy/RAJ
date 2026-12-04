@@ -129,7 +129,8 @@ function buildRoads(root) {
       else { Cb.flat(s.x0, s.z0 - hw, s.x1, s.z0 - hw + 0.35, y + 0.004); Cb.flat(s.x0, s.z0 + hw - 0.35, s.x1, s.z0 + hw, y + 0.004); }
       Cb.color([0.85, 0.72, 0.62]);
     }
-    if (s.tram) for (const tc of [-1.6, 1.6]) for (const rc of [-0.72, 0.72]) {
+    // tram rails, poles and wires are laid by src/vehicles/rail.js from TRAM_LINES
+    if (false) for (const tc of [-1.6, 1.6]) for (const rc of [-0.72, 0.72]) {
       const o = tc + rc;
       if (isV) R.box(s.x0 + o - 0.04, y, s.z0, s.x0 + o + 0.04, y + 0.03, s.z1, 32 | 1 | 4 | 2 | 8);
       else R.box(s.x0, y, s.z0 + o - 0.04, s.x1, y + 0.03, s.z0 + o + 0.04, 32 | 1 | 4 | 2 | 8);

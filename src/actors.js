@@ -66,6 +66,18 @@ const KINDS = {
   meera: { faction: 'ally', hp: 320, style: () => ({ skin: '#a56b46', top: '#f1ede2', bottom: '#f1ede2', skirt: '#f1ede2', sleeve: '#2f5f9a' }) },
   pike: { faction: 'enemy', hp: 520, weapon: 'tommy', style: () => ({ skin: '#e3bb9c', top: '#b9ad7a', bottom: '#b9ad7a', belt: '#3a2a1a', hat: 'cap', hatC: '#b9ad7a', hair: '#b08a4a', tache: true }) },
   munim: { faction: 'civ', hp: 60, style: () => ({ skin: '#a56b46', top: '#f4efe2', bottom: '#f4efe2', dhoti: true, vest: '#3a3a3a', hat: 'topi' }) },
+  // [story-a] story cast for the Calcutta campaign (chars agent gives them real looks)
+  bhola: { faction: 'ally', hp: 420, style: () => ({ skin: '#7a4a2e', top: '#f4efe2', bottom: '#f4efe2', dhoti: true, vest: '#5a2a1a', hat: 'band', hatC: '#c9402f', tache: true }) }, // [story-a] Bhola Da
+  ma: { faction: 'civ', hp: 60, style: () => ({ skin: '#9a6240', top: '#f1ede2', bottom: '#f1ede2', skirt: '#f1ede2', sleeve: '#b03a2a', veil: true }) }, // [story-a] Arjun's mother, white sari, red border
+  mira: { faction: 'ally', hp: 320, style: () => ({ skin: '#a56b46', top: '#f1ede2', bottom: '#2f5f9a', skirt: '#2f5f9a', sleeve: '#f1ede2' }) }, // [story-a] Mira Chatterjee
+  chaiwala: { faction: 'civ', hp: 60, style: () => ({ skin: '#7a4a2e', top: '#e8e2d2', bottom: '#cfc7b4', dhoti: true, hat: 'band', hatC: '#e0b23a', tache: true }) }, // [story-a]
+  urchin: { faction: 'civ', hp: 45, style: () => ({ skin: '#8d5a3b', top: '#b89a7a', bottom: '#5a5a4a', hat: '', hair: '#15110e' }) }, // [story-a] Chhotu the pickpocket
+  majhi: { faction: 'ally', hp: 200, style: () => ({ skin: '#6b3f28', top: '#d9d2c0', bottom: '#3f5f8a', dhoti: true, hat: 'band', hatC: '#d9d2c0' }) }, // [story-a] boatman
+  jack: { faction: 'enemy', hp: 300, weapon: 'revolver', style: () => ({ skin: '#b98058', top: '#e9e0c8', bottom: '#2a2a30', vest: '#1f1f24', hat: 'cap', hatC: '#2a2a30', tache: true }) }, // [story-a] Rangoon Jack
+  informer: { faction: 'civ', hp: 60, style: () => ({ skin: '#a56b46', top: '#d9c49a', bottom: '#f1ede2', dhoti: true, hat: 'topi' }) }, // [story-a]
+  student: { faction: 'civ', hp: 60, style: () => ({ skin: '#a56b46', top: '#f4efe2', bottom: '#f4efe2', dhoti: true, hair: '#15110e' }) }, // [story-a]
+  mahajan_man: { faction: 'enemy', hp: 80, style: () => ({ skin: pick(SKIN), top: '#4a2a1a', bottom: '#e8e2d2', dhoti: true, hat: 'band', hatC: '#2a2a30', tache: true }) }, // [story-a] moneylender's collectors
+  sb: { faction: 'enemy', hp: 140, weapon: 'revolver', style: () => ({ skin: pick(SKIN), top: '#e9e0c8', bottom: '#e9e0c8', hat: 'sola', hatC: '#d8cfb8', tache: true }) }, // [story-a] Special Branch plain-clothes
 };
 export const ARJUN = { skin: '#9a6240', top: '#efe8d6', bottom: '#5a5648', vest: '#4a3324', tache: true };
 
@@ -100,7 +112,7 @@ export class Ped {
     this.heading = turnTo(this.heading, Math.atan2(dx, dz), 9 * dt);
     const bx = this.pos.x, bz = this.pos.z;
     this.pos.x += Math.sin(this.heading) * speed * dt; this.pos.z += Math.cos(this.heading) * speed * dt;
-    collide(this.pos, 0.35); clampWorld(this.pos, 0.4);
+    collide(this.pos, 0.35); if (!this.indoor) clampWorld(this.pos, 0.4); // [interiors]
     this.speed = speed;
     if (Math.hypot(this.pos.x - bx, this.pos.z - bz) < speed * dt * 0.3) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt);
   }
@@ -259,13 +271,15 @@ export function updatePeds(dt) {
     if (d > 150 || (p.mode === 'hostile' && G.wanted === 0 && p.faction === 'police' && d > 70)) { p.remove(); continue; }
     if (!p.dead) n++;
   }
-  const dn = districtAt(pp.x, pp.z), max = dn === 'burrabazar' || dn === 'kumartuli' || dn === 'kalighat' ? 42 : dn === 'village' || dn === 'river' || dn === 'sundarbans' || dn === 'outskirts' ? 14 : 30; // [city]
+  const dn = districtAt(pp.x, pp.z);
+  let max = dn === 'burrabazar' || dn === 'kumartuli' || dn === 'kalighat' ? 42 : dn === 'village' || dn === 'river' || dn === 'sundarbans' || dn === 'outskirts' ? 14 : 30; // [city]
+  if (G.pedDensity) max = Math.round(30 * G.pedDensity(pp.x, pp.z)); // [life] zone and hour density
   for (let k = n < max * 0.6 ? 5 : 1; k > 0 && n < max; k--) if (spawnAmbient(pp)) n++;
 }
 function spawnAmbient(pp) {
   const q = pavementPoint(pp.x, pp.z, 45, 115); // [city]
   if (!q) return false;
-  new Ped(ambientKind(q.x, q.z), q.x, q.z, { heading: rand(6.28) });
+  new Ped((G.pedKind && G.pedKind(q.x, q.z)) || ambientKind(q.x, q.z), q.x, q.z, { heading: rand(6.28) }); // [life] zone variety
   return true;
 }
 /** Send nearby civilians running. */

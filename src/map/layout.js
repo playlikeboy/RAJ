@@ -120,6 +120,12 @@ export const BRIDGES = [
 
 // Tram lines for the vehicles agent: polylines of [x, z] on the carriageway centre of the
 // avenues (trams run on the centre tracks; offset ±1.5 m for the two directions).
+/** Railway lines for live trains (src/vehicles/rail.js): Howrah's main line west out of the
+ * station, and the line east out of Sealdah. Platform tracks beside them are scenery. */
+export const RAIL_LINES = [
+  { name: 'East Indian Railway (Howrah)', pts: [[-1200, -610.5], [-871, -610.5]] },
+  { name: 'Eastern Bengal Railway (Sealdah)', pts: [[508, -619.5], [1200, -619.5]] },
+];
 export const TRAM_LINES = [
   { name: 'Shyambazar–Esplanade (Chitpur)', pts: [[-330, -1100], [-330, -330], [-150, -330], [-150, -60]] },
   { name: 'Howrah Bridge–Sealdah (Harrison Rd)', pts: [[-548, -560], [470, -560]] },
