@@ -319,3 +319,15 @@ to any vehicle and press **F** to get in (the door swings open); **F** again to 
   in its way, overtakes slow carts, pulls over if you come up fast behind and honk, and
   panics (or abandons its car) when shots are fired.
 - At night every vehicle runs with its lamps lit.
+
+
+## The countryside and the wild (nature)
+- **Gopalpur village** lies east of the city along the Village track: paddy fields, mud-and-thatch
+  huts, the banyan in the square, the pond with its brick ghat, and the zamindar's two-storey
+  house round a courtyard (gate on the west side). Cows and goats graze between the huts.
+- **The Sundarbans** (south-east, at the end of the Jungle track): mangrove forest on mud banks,
+  tidal creeks whose water rises and falls, the smugglers' camp with its jetty. A tiger walks the
+  far bank; it roars when you come close. Keep your distance. Egrets and kingfishers fly over the
+  creeks, and fireflies come out after dark.
+- Trees, grass and paddy move in the wind, harder in the monsoon rain. Grass and rice bend away
+  as you walk through them. Tree trunks block you; plants and grass do not.
