@@ -78,12 +78,14 @@ const OUTFIT = {
   officer: { top: '#b9ad7a', bottom: '#b9ad7a', hat: '#8f855a', cap: true },
   sadhu: { top: '#e0791f', bottom: '#e0791f', beard: true },
 };
+const DISGUISE_LOOK = { coolie: 'coolie', constable: 'police', waiter: 'babu', officer: 'officer', sadhu: 'lungiwala' };
 function wear(id) {
   if (!ITEMS[id] || ITEMS[id].kind !== 'disguise' || !count(id)) return false;
   undress(true);
   state.disguise = id;
   const ch = G.player.ch;
-  if (ch.setOutfit) ch.setOutfit(id);
+  if (ch.c && G.chars && G.chars.look) { const lk = G.chars.look(DISGUISE_LOOK[id] || 'worker'); if (lk) { ch.c.restyle(lk); outfit = { chars: true }; } } // [lead] skinned player
+  else if (ch.setOutfit) ch.setOutfit(id);
   else if (G.chars && G.chars.setOutfit) G.chars.setOutfit(ch, id);
   else if (ch.P) {
     const o = OUTFIT[id], P = ch.P, m = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
@@ -105,6 +107,7 @@ function undress(silent) {
   const ch = G.player.ch;
   if (ch.setOutfit) ch.setOutfit(null);
   else if (G.chars && G.chars.setOutfit) G.chars.setOutfit(ch, null);
+  if (outfit && outfit.chars) { if (ch.c && G.chars) ch.c.restyle(G.chars.look('arjun')); outfit = null; } // [lead]
   if (outfit) { for (const [k, mt] of outfit.mats) if (ch.P[k] && mt) ch.P[k].material = mt; for (const b of outfit.extra) ch.g.remove(b); outfit = null; }
   state.disguise = null;
   if (!silent) { G.ui.toast?.('Back in your own clothes.'); emit('disguise', { id: null }); }
