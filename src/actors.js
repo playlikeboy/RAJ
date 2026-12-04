@@ -275,7 +275,9 @@ export function updatePeds(dt) {
     if (d > 150 || (p.mode === 'hostile' && G.wanted === 0 && p.faction === 'police' && d > 70)) { p.remove(); continue; }
     if (!p.dead) n++;
   }
-  const dn = districtAt(pp.x, pp.z), max = dn === 'bazaar' ? 42 : dn === 'farm' || dn === 'sea' ? 14 : 30;
+  const dn = districtAt(pp.x, pp.z);
+  let max = dn === 'bazaar' ? 42 : dn === 'farm' || dn === 'sea' ? 14 : 30;
+  if (G.pedDensity) max = Math.round(30 * G.pedDensity(pp.x, pp.z)); // [life] zone and hour density
   for (let k = n < max * 0.6 ? 5 : 1; k > 0 && n < max; k--) if (spawnAmbient(pp)) n++;
 }
 function spawnAmbient(pp) {
@@ -286,7 +288,7 @@ function spawnAmbient(pp) {
   const along = Math.random() < 0.5;
   const sx = pick([-1, 1]) * 7.6, px = along ? clamp(x, -430, 430) : X(i) + sx, pz = along ? Z(j) + sx : clamp(z, -430, 430);
   if (blocked(px, pz) || pz > 436 || Math.hypot(px - pp.x, pz - pp.z) < 40) return false;
-  new Ped(ambientKind(px, pz), px, pz, { heading: rand(6.28) });
+  new Ped((G.pedKind && G.pedKind(px, pz)) || ambientKind(px, pz), px, pz, { heading: rand(6.28) }); // [life] zone variety
   return true;
 }
 /** Send nearby civilians running. */
