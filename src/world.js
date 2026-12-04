@@ -82,10 +82,19 @@ export function rayHitWorld(o, d, max) {
 }
 
 // ---- Water -------------------------------------------------------------------
+const NZ = [ZONES.village, ZONES.sundarbans];
+/** Inside the village or Sundarbans, whose ground and water the nature agent builds. */
+export const inNature = (x, z) => NZ.some((r) => x >= r[0] && x < r[2] && z >= r[1] && z < r[3]);
+/** Water surface height at (x, z), or null on land (boats, splashes). */
+export function waterAt(x, z) {
+  if (inNature(x, z)) return deck(x, z) || !G.nature ? null : G.nature.waterAt(x, z);
+  return isWater(x, z) ? WATER_Y : null;
+}
 let P = null;
-const mask = () => (P || (P = plan())).mask;
+const deck = (x, z) => { const k = (P || (P = plan())).cellIndex(x, z); return k >= 0 && (P.mask[k] & 2) !== 0; };
 /** True over open water (river, canals, creeks, dock basins), false on land, bridges, ghats and jetties. */
 export function isWater(x, z) {
+  if (inNature(x, z)) return !deck(x, z) && !!(G.nature && G.nature.waterAt(x, z) !== null); // ponds and creeks are the nature agent's
   const k = (P || (P = plan())).cellIndex(x, z);
   return k >= 0 && (P.mask[k] & 3) === 1;
 }
@@ -93,7 +102,7 @@ export const walkable = (x, z) => !isWater(x, z) && !blocked(x, z);
 /** Mark a rectangle walkable over water (a deck). */
 export function addDeck(r) {
   const p = P || (P = plan());
-  for (let z = r[1] + 1; z < r[3]; z += 2) for (let x = r[0] + 1; x < r[2]; x += 2) { const k = p.cellIndex(x, z); if (k >= 0) p.mask[k] |= 2; }
+  for (let z = r[1] + 0.25; z < r[3]; z += 1) for (let x = r[0] + 0.25; x < r[2]; x += 1) { const k = p.cellIndex(x, z); if (k >= 0) p.mask[k] |= 2; }
 }
 const DIRS = Array.from({ length: 16 }, (_, i) => [Math.sin((i / 16) * Math.PI * 2), Math.cos((i / 16) * Math.PI * 2)]);
 /** Keep p inside the map and out of the water (unless boat: then keep it on the water). */
@@ -131,6 +140,7 @@ export function groundY(x, z) {
     const h = typeof e.h === 'function' ? e.h(x, z) : e.h;
     if (y === null || h > y) y = h;
   }
+  if (inNature(x, z) && G.nature) { const h = G.nature.heightAt(x, z); return y !== null ? Math.max(y, h) : h; }
   if (y !== null) return y;
   return isWater(x, z) ? WATER_Y - 1.2 : 0.02;
 }

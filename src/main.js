@@ -44,7 +44,7 @@ async function init() {
   G.cam.yaw = Math.PI; G.time = 8 * 60;
   const test = G.params.get('test');
   const tsys = test && SYSTEMS.find((x) => x.name === test);
-  if (tsys && tsys.test) { G.ui.hideTitle(); G.started = true; G.paused = false; await tsys.test({ THREE, G, assets }); }
+  if (tsys && tsys.test) { if (bar) bar.style.display = 'none'; G.ui.hideTitle(); G.started = true; G.paused = false; await tsys.test({ THREE, G, assets }); }
   else G.ui.showTitle(!!localStorage.getItem(SAVE_KEY));
   requestAnimationFrame(loop);
 }

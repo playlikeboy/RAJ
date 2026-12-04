@@ -1,0 +1,10 @@
+{
+ "speeds": {
+  "crouch_walk": 0.75,
+  "jog": 5.357,
+  "sprint": 8.25,
+  "walk_formal": 0.975,
+  "walk": 0.975,
+  "walk_carry": 0.65
+ }
+}

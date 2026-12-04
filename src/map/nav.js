@@ -5,6 +5,7 @@
 import { plan, lotDoor } from '../city/plan.js';
 import { LANDMARKS, BRIDGES, TRAM_DEPOT, eastBank, westBank } from './layout.js';
 import { blocked } from '../world.js';
+import { SQ as NSQ, PONDS as NPONDS, ZAMINDAR as NZAM, JETTY as NJETTY, CAMP as NCAMP } from '../nature/plan.js';
 
 const P = plan();
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -214,6 +215,8 @@ export function driveRoute(pts) {
   for (let i = 0; i < pts.length - 1; i++) out.push(...navPath(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, true));
   return out;
 }
+/** Overwrite places with exact spots from another area (nature's NATURE_PLACES). */
+export function mergePlaces(o) { for (const k in o) if (o[k]) PLACES[k] = o[k]; }
 /** The graph itself, read-only: { nodes, edges }. */
 export const navGraph = () => ({ nodes, edges });
 
@@ -257,8 +260,15 @@ export const PLACES = {
   kidderpore_dock: { x: -360, z: 760, heading: Math.PI },
   steamer_berth: { x: -330, z: 945, heading: 0 },
   sealdah_station: { x: 474, z: -560, heading: Math.PI / 2 },
-  village_square: { x: 950, z: -300 }, village_zamindar_house: { x: 990, z: -230, heading: Math.PI / 2 },
-  sundarbans_jetty: { x: 650, z: 900, heading: Math.PI / 2 }, sundarbans_camp: { x: 1030, z: 1110 },
+  // village and Sundarbans: the nature agent's layout (src/nature/plan.js); exact spots are
+  // merged from NATURE_PLACES when nature has built (mergePlaces in src/city/index.js)
+  village_square: { x: NSQ.x - 9, z: NSQ.z, heading: Math.PI / 2 },
+  village_pond: { x: NPONDS[0].x - NPONDS[0].rx - 8.5, z: NPONDS[0].z, heading: Math.PI / 2 },
+  village_zamindar_house: { x: NZAM.x - NZAM.w / 2 - 5, z: NZAM.z, heading: Math.PI / 2 },
+  village_zamindar_courtyard: { x: NZAM.x, z: NZAM.z, heading: -Math.PI / 2 },
+  sundarbans_jetty: { x: NJETTY.x1 - 1.5, z: NJETTY.z, heading: Math.PI / 2 },
+  sundarbans_camp: { x: NCAMP.x + 2, z: NCAMP.z + 4, heading: 0 },
+  sundarbans_tiger_bank: { x: NJETTY.x1 + 30, z: NJETTY.z + 5 },
   hospital: { x: (L.medical_college[0] + L.medical_college[2]) / 2, z: L.medical_college[1] - 3, heading: 0 },
   police_thana: door('police_thana'), tailor: door('tailor'), arms_dealer: door('arms_dealer'), garage: door('garage'),
   pawn_shop: door('pawn_shop'), cinema: door('cinema'), dawakhana: door('dawakhana'), barber: door('barber'),

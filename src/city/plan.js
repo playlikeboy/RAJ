@@ -48,6 +48,7 @@ const LOCAL = [
   { name: 'Station Road', w: 10, pave: 2, pts: [[470, -660], [470, -460]] },
   { name: 'Fort approach', w: 10, pave: 1, pts: [[-290, 265], [-270, 265]] },
   { name: 'Dock Gate Road', w: 9, pave: 1, pts: [[-409, 966], [-409, 1010]] }, // Dock Road to the south quay of Kidderpore Dock
+  { name: 'Yard Road', w: 8, pave: 1, pts: [[-1010, -722], [-1010, -586]] }, // level crossing over the Howrah main line
 ];
 
 const seg = (a, b, w, pv, kind, name, tram) => ({ x0: Math.min(a[0], b[0]), z0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), z1: Math.max(a[1], b[1]), w, pv, kind, name, tram: !!tram });

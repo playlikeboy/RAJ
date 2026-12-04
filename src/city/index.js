@@ -9,8 +9,13 @@
 //   &t=19 sets the hour (lamps and lit windows after dusk)
 import { register } from '../core/systems.js';
 import { preloadCity } from './mats.js';
-import { navGraph, PLACES } from '../map/nav.js';
-import { warmCity } from '../world.js';
+import { navGraph, PLACES, mergePlaces } from '../map/nav.js';
+import { cityState, lampPositions } from './build.js';
+import { WATER_Y } from '../map/layout.js';
+import { warmCity, isWater, waterAt, colH, groundY, blocked } from '../world.js';
+import { roadPoint, pavementPoint } from '../map/nav.js';
+import { plan } from './plan.js';
+import { storySites } from './story.js';
 
 let view = null;
 
@@ -35,9 +40,33 @@ function chaiView(n) {
   return { from: [s.x + (dx / d) * 5 + (dz / d) * 1.5, 1.9, s.z + (dz / d) * 5 - (dx / d) * 1.5], to: [s.x, 1.1, s.z] };
 }
 
+/** Camera `d` m beyond place a (on the side away from place b), `h` m up, looking at place b. */
+function placeView(a, d, h, b) {
+  const p = PLACES[a], q = PLACES[b] || p, dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz) || 1;
+  return { from: [p.x + (dx / l) * d, h, p.z + (dz / l) * d], to: [q.x, 3, q.z] };
+}
+
 register({
   name: 'city',
+  order: 10, // after render (-100) and nature (5); before life and interiors, which read PLACES
   preload(assets) { preloadCity(assets); },
+  init(ctx) {
+    const { G } = ctx;
+    // story spots on this map (river waypoints, the market roof, the steamer...), then the
+    // village and Sundarbans spots, which are the nature agent's
+    storySites(cityState.root);
+    if (G.nature && G.nature.NATURE_PLACES) mergePlaces(G.nature.NATURE_PLACES);
+    G.city = { PLACES, navGraph, isWater, waterAt, colH, groundY, blocked, roadPoint, pavementPoint, plan };
+    if (G.render) {
+      // gas lamps for the night light pool, and real water on the river, canals and docks
+      G.render.addLamps(lampPositions());
+      const w = cityState.water;
+      if (w && G.render.createWater) {
+        const rw = G.render.createWater(w.geometry, { level: WATER_Y, color: '#4b4a36', mist: false, foamWidth: 0 });
+        rw.name = 'city:river'; w.parent.add(rw); w.visible = false;
+      }
+    }
+  },
   lateUpdate() {
     if (!view) return;
     const cam = view.G.camera;
@@ -51,6 +80,8 @@ register({
       square: { from: [-300, 22, -150], to: [-390, 8, -265] },
       maidan: { from: [-200, 95, 330], to: [-368, 10, 560] },
       chai: chaiView(+G.params.get('n') || 1),
+      roof: placeView('cloth_market_stair', 9, 7, 'cloth_market_roof'),
+      steamer: placeView('steamer_berth', 14, 9, 'steamer_deck'),
     }[which] || galiView();
     view = { ...V, G };
     const ld = document.getElementById('loading'); if (ld) ld.style.display = 'none';

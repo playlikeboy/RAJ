@@ -339,3 +339,26 @@ to any vehicle and press **F** to get in (the door swings open); **F** again to 
   in its way, overtakes slow carts, pulls over if you come up fast behind and honk, and
   panics (or abandons its car) when shots are fired.
 - At night every vehicle runs with its lamps lit.
+
+
+## The countryside and the wild (nature)
+- **Gopalpur village** lies east of the city along the Village track: paddy fields, mud-and-thatch
+  huts, the banyan in the square, the pond with its brick ghat, and the zamindar's two-storey
+  house round a courtyard (gate on the west side). Cows and goats graze between the huts.
+- **The Sundarbans** (south-east, at the end of the Jungle track): mangrove forest on mud banks,
+  tidal creeks whose water rises and falls, the smugglers' camp with its jetty. A tiger walks the
+  far bank; it roars when you come close. Keep your distance. Egrets and kingfishers fly over the
+  creeks, and fireflies come out after dark.
+- Trees, grass and paddy move in the wind, harder in the monsoon rain. Grass and rice bend away
+  as you walk through them. Tree trunks block you; plants and grass do not.
+
+
+## People of the city (chars)
+- Everyone in Calcutta is a real, animated person dressed for 1940: men in dhoti and kurta,
+  lungi and ganji, Gandhi caps, fezzes, Sikh and Marwari turbans; women in saris with the
+  pallu over the shoulder or drawn over the head; coolies with red head pads; constables in
+  khaki shorts and red-banded turbans with lathis; British officers in sola topis.
+- Fists throw a jab–cross–hook combination and finish with a kick (standing still). A lathi
+  swings. Guns are held up when you aim (right click) and recoil when fired; R reloads.
+- People flinch when hit and fall when killed. Arrested, Arjun kneels with his hands up.
+- The tailor's "New clothes" gives Arjun a different outfit (and lowers police interest).

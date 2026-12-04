@@ -8,7 +8,28 @@ import { Batch } from './batch.js';
 import { M, TILE, setNight } from './mats.js';
 import { signIndex, signsOf, SIGNS, POSTERS } from './signs.js';
 import { buildLandmarks } from './landmarks.js';
-import { BOUNDS, WATER_Y, GROUND_AREAS, riverAt, zoneAt } from '../map/layout.js';
+import { BOUNDS, WATER_Y, GROUND_AREAS, ZONES, riverAt, zoneAt } from '../map/layout.js';
+
+// The village and the Sundarbans: the nature agent builds their ground, water and tracks.
+const NATURE = [ZONES.village, ZONES.sundarbans];
+const inNature = (x, z) => NATURE.some((r) => x >= r[0] && x < r[2] && z >= r[1] && z < r[3]);
+/** Rect [x0,z0,x1,z1] minus the nature zones, as a list of rects. */
+function minusNature(q) {
+  let out = [q];
+  for (const n of NATURE) {
+    const next = [];
+    for (const [x0, z0, x1, z1] of out) {
+      if (x1 <= n[0] || x0 >= n[2] || z1 <= n[1] || z0 >= n[3]) { next.push([x0, z0, x1, z1]); continue; }
+      if (z0 < n[1]) next.push([x0, z0, x1, n[1]]);
+      if (z1 > n[3]) next.push([x0, n[3], x1, z1]);
+      const a = Math.max(z0, n[1]), b = Math.min(z1, n[3]);
+      if (x0 < n[0]) next.push([x0, a, n[0], b]);
+      if (x1 > n[2]) next.push([n[2], a, x1, b]);
+    }
+    out = next;
+  }
+  return out;
+}
 
 const CH = 240, DETAIL_IN = 300, DETAIL_OUT = 420, SHELL_FAR = 1100;
 const chunks = new Map();
@@ -92,12 +113,14 @@ function buildTerrain(root) {
   for (let tx = -E; tx < E; tx += T) for (let tz = -E; tz < E; tz += T) {
     let wet = false;
     for (let x = tx - 4; x <= tx + T + 4 && !wet; x += 4) for (let z = tz - 4; z <= tz + T + 4; z += 4) if (terrainH(x, z) < 0) { wet = true; break; }
-    if (!wet) { B.color(groundCol(tx + T / 2, tz + T / 2)); B.flat(tx, tz, tx + T, tz + T, 0); continue; }
+    if (!wet) { B.color(groundCol(tx + T / 2, tz + T / 2)); for (const q of minusNature([tx, tz, tx + T, tz + T])) B.flat(q[0], q[1], q[2], q[3], 0); continue; }
+    if (minusNature([tx, tz, tx + T, tz + T]).length === 0) continue;
     const n = T / F, H = [];
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) H.push(terrainH(tx + i * F, tz + j * F));
-    if (H.every((h) => h === H[0])) { B.color(H[0] < 0 ? [0.42, 0.37, 0.3] : groundCol(tx + T / 2, tz + T / 2)); B.flat(tx, tz, tx + T, tz + T, H[0]); continue; }
+    if (H.every((h) => h === H[0])) { B.color(H[0] < 0 ? [0.42, 0.37, 0.3] : groundCol(tx + T / 2, tz + T / 2)); for (const q of minusNature([tx, tz, tx + T, tz + T])) B.flat(q[0], q[1], q[2], q[3], H[0]); continue; }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x0 = tx + i * F, z0 = tz + j * F, x1 = x0 + F, z1 = z0 + F;
+      if (inNature(x0 + F / 2, z0 + F / 2)) continue;
       const h00 = H[j * (n + 1) + i], h10 = H[j * (n + 1) + i + 1], h01 = H[(j + 1) * (n + 1) + i], h11 = H[(j + 1) * (n + 1) + i + 1];
       const lo = Math.min(h00, h10, h01, h11);
       B.color(lo < 0 ? [0.42, 0.37, 0.3] : groundCol(x0, z0));
@@ -105,10 +128,51 @@ function buildTerrain(root) {
     }
   }
   const m = B.mesh(M.ground, false); m.name = 'terrain'; root.add(m);
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(2 * E + 800, 2 * E + 800).rotateX(-Math.PI / 2), M.water);
+  const w = new THREE.Mesh(waterGeometry(E), M.water);
   w.position.y = WATER_Y; w.name = 'water'; w.receiveShadow = true; root.add(w);
-  M.water.normalMap.repeat.set(220, 220);
+  M.water.normalMap.repeat.set(2.2, 2.2);
   cityState.water = w;
+}
+
+/** Flat (y = 0) geometry over the river, canals and basins: runs of water cells merged into
+ *  rectangles, plus the river beyond the map edge. Nature zones are left out. */
+function waterGeometry(E) {
+  const pos = [], idx = [], uv = [], R = P.RES, rects = [];
+  const quad = (x0, z0, x1, z1) => { const b = pos.length / 3; pos.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x1, 0, z0); uv.push(x0 / 40, z0 / 40, x0 / 40, z1 / 40, x1 / 40, z1 / 40, x1 / 40, z0 / 40); idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+  let open = new Map();
+  for (let j = 0; j <= P.MH; j++) {
+    const runs = new Map();
+    if (j < P.MH) for (let i = 0; i < P.MW; i++) {
+      if (!(P.mask[j * P.MW + i] & 1)) continue;
+      const i0 = i; while (i < P.MW && P.mask[j * P.MW + i] & 1) i++;
+      runs.set(i0 + ',' + i, [i0, i]);
+    }
+    const next = new Map();
+    for (const [k, r] of runs) next.set(k, open.has(k) ? open.get(k) : { i0: r[0], i1: r[1], j0: j });
+    for (const [k, o] of open) if (!runs.has(k)) rects.push([BOUNDS.x0 + o.i0 * R, BOUNDS.z0 + o.j0 * R, BOUNDS.x0 + o.i1 * R, BOUNDS.z0 + j * R]);
+    open = next;
+  }
+  for (const q of rects) for (const r of minusNature(q)) quad(r[0] - 0.6, r[1] - 0.6, r[2] + 0.6, r[3] + 0.6); // overlap the banks a little
+  for (let z = -E; z < E; z += 8) { if (z >= BOUNDS.z0 && z < BOUNDS.z1) continue; const r = riverAt(z + 4); quad(r.cx - r.hw - 2, z, r.cx + r.hw + 2, z + 8); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  g.setIndex(idx); g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+/** Gas lamp positions along avenues and streets ([x, y, z] flat list, at the lantern). */
+export function lampPositions() {
+  const out = [];
+  for (const s of P.roads) {
+    if (!(s.kind === 'avenue' || s.kind === 'street') || !(s.pv > 0) || zoneAt(s.x0, s.z0) === 'river') continue;
+    const isV = s.x0 === s.x1, L = isV ? s.z1 - s.z0 : s.x1 - s.x0, hw = s.w / 2;
+    for (let t = 12, side = 1; t < L - 6; t += s.kind === 'avenue' ? 32 : 40, side = -side) {
+      const o = (hw + 0.4) * side, x = isV ? s.x0 + o : s.x0 + t, z = isV ? s.z0 + t : s.z0 + o;
+      if (api.blocked(x, z) || inNature(x, z)) continue;
+      out.push(x, 3.85, z);
+    }
+  }
+  return out;
 }
 
 // ---- roads, footpaths, rails ------------------------------------------------------
@@ -118,6 +182,7 @@ function buildRoads(root) {
   A.color([0.92, 0.9, 0.86]); Cb.color([0.85, 0.72, 0.62]); Md.color([0.7, 0.62, 0.5]); Pv.color([0.86, 0.82, 0.76]); K.color([0.8, 0.77, 0.72]); R.color([0.55, 0.55, 0.56]);
   for (const s of P.roads) {
     if (s.kind === 'bridge') continue;
+    if (s.kind === 'track' && inNature((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2)) continue; // nature paints its own dirt tracks
     const hw = s.w / 2, isV = s.x0 === s.x1, y = roadY[s.kind] || 0.04;
     const B = s.kind === 'gali' ? Cb : s.kind === 'track' ? Md : A;
     const ext = s.kind === 'gali' ? 0 : hw;
@@ -306,7 +371,7 @@ function buildRiverfront(root) {
   }
   // crossings of canals and dock locks: stone parapets
   for (const c of P.crossings) {
-    if (c.s.kind === 'bridge') continue;
+    if (c.s.kind === 'bridge' || inNature((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2)) continue;
     const [x0, z0, x1, z1] = c.box, isV = c.s.x0 === c.s.x1;
     St.color([0.84, 0.8, 0.72]);
     if (isV) { St.box(x0 - 0.5, 0, z0, x0, 1.1, z1, 32); St.box(x1, 0, z0, x1 + 0.5, 1.1, z1, 32); St.box(x0, -1.6, z0, x1, 0.02, z1, 16); api.addCol(x0 - 0.5, z0, x0, z1, 1.1); api.addCol(x1, z0, x1 + 0.5, z1, 1.1); }
