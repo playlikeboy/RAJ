@@ -8,12 +8,15 @@ import { initGame, initSky, updateGame, updateCamera, adaptQuality, placePamphle
 import { showWeapon } from './actors.js';
 import { initUI, beginUI, updateUI } from './ui.js';
 import { updateMissions, startMission, resetMissions, MISSIONS, _M } from './missions.js';
+import { SYSTEMS, each, eachAsync, renderOverride } from './core/systems.js';
+import * as assets from './core/assets.js';
+import './systems.js';
 
 const SAVE_KEY = 'raj1940.save.v1';
 const $ = (id) => document.getElementById(id);
 let locked = false, everLocked = false, last = 0;
 
-function init() {
+async function init() {
   const renderer = (G.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
   const phone = matchMedia('(pointer: coarse)').matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.25 : 1.5));
@@ -26,13 +29,22 @@ function init() {
   G.camera.position.set(-36, 30, -330);
 
   initUI();
+  // feature areas queue their files, then everything loads behind one progress bar
+  G.assets = assets; G.params = new URLSearchParams(location.search);
+  for (const sys of SYSTEMS) if (sys.preload) { try { sys.preload(assets); } catch (e) { console.error(`[${sys.name}.preload]`, e); } }
+  const bar = document.getElementById('loading');
+  await assets.loadQueued((d, t) => { if (bar && t) bar.textContent = `Building Calcutta… ${Math.round((d / t) * 100)}%`; });
   buildWorld(G.scene);
   initSky();
   initGame();
+  await eachAsync('init', { THREE, G, assets });
   bindInput(); bindTouch();
   G.player.pos.set(pv(5, 1).x, 0, pv(5, 1).z);
   G.cam.yaw = Math.PI; G.time = 8 * 60;
-  G.ui.showTitle(!!localStorage.getItem(SAVE_KEY));
+  const test = G.params.get('test');
+  const tsys = test && SYSTEMS.find((x) => x.name === test);
+  if (tsys && tsys.test) { G.ui.hideTitle(); G.started = true; G.paused = false; await tsys.test({ THREE, G, assets }); }
+  else G.ui.showTitle(!!localStorage.getItem(SAVE_KEY));
   requestAnimationFrame(loop);
 }
 
@@ -71,6 +83,7 @@ function startGame(cont) {
   G.started = true; G.paused = false;
   G.ui.hideTitle(); G.ui.pause(false); G.ui.fade(0);
   lock();
+  each('onStart', !!s);
   if (!s || G.save.mission === 0) startMission(0);
   else if (G.save.mission >= MISSIONS.length) G.ui.toast('The story is told. Suryapur is yours to roam.');
 }
@@ -172,11 +185,13 @@ function loop(now) {
       updateGame(dt);
       updateVehicles(dt);
       updatePeds(dt);
+      each('update', dt);
       if (k > 1) { updateMissions(dt); G.pressed = {}; }
     }
     updateCamera(dt);
     updateWorld(dt);
     adaptQuality(dt);
+    each('lateUpdate', dt);
   } else if (!G.started) { // slow orbit behind the title screen
     const a = now * 0.00004;
     G.camera.position.set(Math.sin(a) * 260, 90, 200 + Math.cos(a) * 260); G.camera.lookAt(0, 0, 150);
@@ -185,10 +200,11 @@ function loop(now) {
   // mission scripts keep ticking through cards so that their dismissal resolves
   if (G.started && !G.paused && !G.menuOpen && !G.ui.mapOpen()) updateMissions(G.dt);
   updateUI(dt, G.dt);
-  G.renderer.render(G.scene, G.camera);
+  const ro = renderOverride();
+  if (ro) ro.render(dt); else G.renderer.render(G.scene, G.camera);
   G.pressed = {}; G.mouse.dx = G.mouse.dy = 0; G.mouse.lp = false; G.mouse.wheel = 0;
 }
 
 window.G = G;
-window.RAJ = { startMission, startGame, M: _M };
+window.RAJ = { startMission, startGame, M: _M, SYSTEMS };
 init();
