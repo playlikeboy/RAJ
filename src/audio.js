@@ -1,86 +1,130 @@
-// All sound is synthesised with WebAudio: no audio files to download.
+// RAJ audio: public API. Recorded CC0 sound bank (assets/audio/), positional voices,
+// zone ambience, vehicle engines, a generated period score and a four-station radio.
+// The engine lives in src/audio/; this file keeps the G.sfx names the game already calls.
+//
+//   import { play, footstep, setVolume, music } from './audio.js'
+//   G.sfx.shot('rifle', pos)  G.sfx.footstep(pos, 'stone')  G.sfx.setVolume('music', 0.5)
 import { G } from './state.js';
+import { A, ensureContext, resume, play, setVolume, getVolume, setMuted, preloadKeys, loadMeta, has, BUSES } from './audio/engine.js';
+import { music, sting, radioNext, radioOff, radioOn, updateMusic } from './audio/music.js';
+import { bellRing, vehState } from './audio/vehicles.js';
+import { zoneAt } from './map/layout.js';
 
-let ac = null, master, nbuf, eng, engG, engF, radioOn = false, radioT = null, radioG, muted = false;
+export { play, setVolume, getVolume, music, has, BUSES };
+G.streamerSafe = G.streamerSafe ?? false;
 
-function init() {
-  if (ac) return;
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-  master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination);
-  nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-  const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  eng = ac.createOscillator(); eng.type = 'sawtooth'; engF = ac.createBiquadFilter(); engF.type = 'lowpass'; engF.frequency.value = 400;
-  engG = ac.createGain(); engG.gain.value = 0; eng.connect(engF).connect(engG).connect(master); eng.start();
-  radioG = ac.createGain(); radioG.gain.value = 0; radioG.connect(master);
+const SURFACES = ['stone', 'dirt', 'grass', 'wood', 'water', 'metal'];
+const SURF_ALIAS = { metal: 'stone', concrete: 'stone', road: 'stone', brick: 'stone', tile: 'stone', sand: 'dirt', mud: 'dirt', earth: 'dirt', gravel: 'dirt', carpet: 'wood', plank: 'wood', boat: 'wood', puddle: 'water', iron: 'metal' };
+/** Best guess of the ground under (x, z): G.surfaceAt (city/nature may provide it) wins, else the zone. */
+export function surfaceAt(x, z) {
+  if (G.surfaceAt) { const s = G.surfaceAt(x, z); if (s) return SURF_ALIAS[s] || s; }
+  const zn = zoneAt(x, z);
+  if (zn === 'village' || zn === 'sundarbans') return G.rain ? 'water' : 'dirt';
+  if (zn === 'maidan' || zn === 'outskirts') return 'grass';
+  if (zn === 'river') return 'wood';
+  return G.rain && Math.random() < 0.35 ? 'water' : 'stone';
 }
-function att(pos) {
-  if (!pos || !G.playerPos) return 1;
-  const p = G.playerPos(), d = Math.hypot(pos.x - p.x, pos.z - p.z);
-  return 1 / (1 + (d / 22) * (d / 22));
-}
-function noise(dur, vol, type, f0, f1, delay = 0) {
-  if (!ac || vol < 0.004) return;
-  const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = nbuf; s.loop = true; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.02);
-}
-function tone(type, f0, f1, dur, vol, delay = 0, out = master) {
-  if (!ac || vol < 0.004) return;
-  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+/**
+ * One footstep at pos on a surface (stone | dirt | grass | wood | water | metal, aliases
+ * like 'concrete' or 'sand' work; 'auto' or omitted guesses). opts: { vol, run, heavy }.
+ */
+export function footstep(pos, surface, opts = {}) {
+  let s = !surface || surface === 'auto' ? surfaceAt(pos.x, pos.z) : SURF_ALIAS[surface] || surface;
+  if (!SURFACES.includes(s) || !has('step_' + s)) s = 'stone';
+  const v = (opts.vol ?? 1) * (opts.run ? 1.25 : 1) * (opts.heavy ? 1.2 : 1);
+  return play('step_' + s, { pos: { x: pos.x, y: 0.05, z: pos.z }, vol: 0.42 * v, rate: opts.heavy ? 0.85 : opts.run ? 1.05 : 1 });
 }
 
-// A small generative "radio": tanpura drone, plucked melody in Raag Yaman, tabla ticks.
-const SA = 146.83, YAMAN = [1, 9 / 8, 5 / 4, 45 / 32, 3 / 2, 27 / 16, 15 / 8, 2, 9 / 4, 5 / 2];
-let deg = 4, beat = 0;
-function radioTick() {
-  if (!ac || !radioOn) return;
-  if (beat % 8 === 0) { tone('sawtooth', SA / 2, SA / 2, 2.4, 0.05, 0, radioG); tone('sawtooth', SA * 0.75, SA * 0.75, 2.2, 0.035, 0.3, radioG); tone('sawtooth', SA, SA, 2.0, 0.03, 0.6, radioG); }
-  if (Math.random() < 0.72) { deg = Math.max(0, Math.min(YAMAN.length - 1, deg + Math.round(Math.random() * 4 - 2))); const f = SA * 2 * YAMAN[deg]; tone('triangle', f * 1.03, f, 0.7, 0.16, 0, radioG); tone('sine', f * 2, f * 2, 0.25, 0.04, 0, radioG); }
-  const b = beat % 8;
-  if (b === 0 || b === 3 || b === 6) tone('sine', 150, 70, 0.22, 0.2, 0, radioG);
-  if (b % 2 === 1 || b === 4) tone('sine', 420, 380, 0.07, 0.1, 0, radioG);
-  beat++;
-}
+const near = (pos) => (pos ? { x: pos.x, y: pos.y ?? 1.3, z: pos.z } : null);
+const SHOT = { revolver: 'shot_revolver', pistol: 'shot_pistol', colt: 'shot_pistol', mauser: 'shot_pistol', rifle: 'shot_rifle', enfield: 'shot_rifle', tommy: 'shot_tommy', bren: 'shot_tommy', shotgun: 'shot_shotgun' };
 
 Object.assign(G.sfx, {
-  init,
-  mute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55; return muted; },
+  /** Call from a user gesture (it starts the AudioContext). Safe to call often. */
+  init() { resume(); loadMeta().then(() => preloadKeys()).catch((e) => console.warn('[audio]', e.message)); },
+  /** Toggle master mute; returns true when muted. */
+  mute() { return setMuted(!A.muted); },
+  setVolume, getVolume, play, footstep, surfaceAt, music,
+
   shot(kind, pos) {
-    const v = att(pos);
-    if (kind === 'rifle') { noise(0.4, 0.75 * v, 'lowpass', 2600, 200); tone('square', 120, 40, 0.18, 0.4 * v); }
-    else if (kind === 'tommy') { noise(0.1, 0.5 * v, 'lowpass', 3400, 600); tone('square', 190, 70, 0.06, 0.25 * v); }
-    else { noise(0.2, 0.6 * v, 'lowpass', 3000, 350); tone('square', 160, 50, 0.1, 0.32 * v); }
+    const k = SHOT[kind] || 'shot_revolver';
+    const p = near(pos);
+    play(k, { pos: p });
+    // far listeners hear the crack roll off the buildings
+    if (p && G.player && Math.hypot(p.x - G.player.pos.x, p.z - G.player.pos.z) > 60) play('shot_far', { pos: p, vol: 0.5 });
   },
-  punch(pos, hard) { const v = att(pos); noise(0.08, (hard ? 0.5 : 0.35) * v, 'lowpass', 900, 160); tone('sine', 130, 60, 0.08, 0.3 * v); },
-  swing() { noise(0.12, 0.12, 'bandpass', 500, 1600); },
-  boom(pos) { const v = Math.max(0.15, att(pos)); noise(1.3, 0.95 * v, 'lowpass', 1100, 40); tone('sine', 95, 24, 1.0, 0.9 * v); },
-  crash(pos, sp) { const v = att(pos) * Math.min(1, sp / 16); noise(0.3, 0.7 * v, 'bandpass', 1400, 260); tone('square', 90, 50, 0.12, 0.3 * v); },
-  pickup() { tone('sine', 660, 660, 0.09, 0.2); tone('sine', 990, 990, 0.14, 0.2, 0.08); },
-  cash() { tone('triangle', 1320, 1320, 0.06, 0.2); tone('triangle', 1760, 1760, 0.12, 0.2, 0.06); },
-  click() { noise(0.03, 0.25, 'highpass', 2500, 2500); },
-  reload() { noise(0.04, 0.3, 'highpass', 1800, 1800); noise(0.05, 0.3, 'highpass', 2400, 2400, 0.5); },
-  door() { noise(0.09, 0.3, 'lowpass', 500, 120); },
-  horn(pos, tonga) { const v = att(pos) * 0.3; if (tonga) { tone('sine', 1500, 1500, 0.12, v); tone('sine', 1500, 1500, 0.12, v, 0.18); } else { tone('sawtooth', 330, 330, 0.4, v); tone('sawtooth', 415, 415, 0.4, v * 0.8); } },
-  bell() { tone('sine', 1560, 1560, 0.3, 0.07); tone('sine', 2340, 2340, 0.2, 0.03); },
-  alarm() { tone('square', 620, 620, 0.12, 0.1); tone('square', 830, 830, 0.16, 0.1, 0.14); },
-  pass() { [1, 5 / 4, 3 / 2, 2].forEach((r, i) => { tone('triangle', 294 * r, 294 * r, 0.5, 0.22, i * 0.16); tone('sine', 588 * r, 588 * r, 0.3, 0.07, i * 0.16); }); },
-  fail() { [1, 0.89, 0.75, 0.667].forEach((r, i) => tone('sawtooth', 220 * r, 220 * r, 0.42, 0.09, i * 0.2)); },
-  engine(speed, on, tonga) {
-    if (!ac) return;
-    const t = ac.currentTime;
-    engG.gain.setTargetAtTime(on && !tonga ? 0.035 + Math.min(0.05, speed * 0.003) : 0, t, 0.1);
-    eng.frequency.setTargetAtTime(42 + speed * 4.6, t, 0.08); engF.frequency.setTargetAtTime(260 + speed * 26, t, 0.1);
-    if (on && tonga && speed > 1 && Math.random() < speed * 0.012) noise(0.04, 0.16, 'bandpass', 900, 700);
-    if (!on && radioOn) G.sfx.radio();
+  punch(pos, hard) { play(hard ? 'punch_hard' : 'punch', { pos: near(pos) }); if (Math.random() < 0.35) play('hurt', { pos: near(pos), delay: 0.05 }); },
+  swing(pos) { play('swing', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  whoosh(pos) { play('whoosh', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  boom(pos) { play('boom', { pos: near(pos) }); if (G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 0.3); },
+  crash(pos, sp = 10) { play('crash', { pos: near(pos), vol: Math.min(1, 0.35 + sp / 20) }); if (sp > 12) play('glass', { pos: near(pos), vol: 0.5, delay: 0.05 }); },
+  bodyfall(pos) { play('bodyfall', { pos: near(pos) }); },
+  glass(pos) { play('glass', { pos: near(pos) }); },
+  woodbreak(pos) { play('wood', { pos: near(pos) }); },
+  wood(pos) { play('wood', { pos: near(pos) }); },
+  metal(pos) { play('metal', { pos: near(pos) }); },
+  splash(pos) { play('splash', { pos: near(pos) }); },
+  hurt(pos) { play('hurt', { pos: near(pos) }); },
+  cloth(pos) { play('cloth', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  pickup() { play('ui_pickup'); },
+  cash() { play('coin'); },
+  click() { play('ui_click'); },
+  reload() { play('reload', { pos: G.player && near(G.player.pos) }); },
+  dryfire() { play('dryfire', { pos: G.player && near(G.player.pos) }); },
+  door(pos) { play('door', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  horn(pos, tonga) { if (tonga) bellRing('bike_bell', near(pos)); else play('horn', { pos: near(pos) }); },
+  /** Police car / alarm bell (called repeatedly during a chase). Rings at the nearest chasing police car. */
+  bell(pos) {
+    let p = near(pos);
+    if (!p && G.player) { let best = 1e9; for (const v of G.vehicles || []) if (v.cop && !v.dead) { const d = Math.hypot(v.pos.x - G.player.pos.x, v.pos.z - G.player.pos.z); if (d < best) { best = d; p = near(v.pos); } } }
+    play('tram_bell', { pos: p, rate: 1.25, vol: 0.45, cool: 0 });
   },
-  radio() {
-    init(); if (!ac) return;
-    radioOn = !radioOn;
-    radioG.gain.setTargetAtTime(radioOn ? 0.8 : 0, ac.currentTime, 0.2);
-    clearInterval(radioT); if (radioOn) { radioT = setInterval(radioTick, 260); G.ui.toast('♪ All India Radio — Raag Yaman'); }
+  tramBell(pos) { bellRing('tram_bell', near(pos), 2); },
+  bikeBell(pos) { bellRing('bike_bell', near(pos)); },
+  whistle(pos) { play('whistle', { pos: near(pos) }); },
+  shipHorn(pos) { play('ship_horn', { pos: near(pos) }); },
+  steamWhistle(pos) { play('steam_whistle', { pos: near(pos) }); },
+  thunder(far = 0.5) { play('thunder', { delay: 0.3 + far * 3, vol: 0.5 + 0.5 * (1 - far), lp: 1500 + (1 - far) * 8000 }); },
+  chai(pos) { play('pour', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  pour(pos) { play('pour', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  shout(pos) { play('shout', { pos: near(pos) }); },
+  crowdShout(pos, n = 3) { for (let i = 0; i < n; i++) play('shout', { pos: near(pos), delay: i * (0.1 + Math.random() * 0.3), cool: 0 }); },
+  vendor(pos) { play('vendor', { pos: near(pos) }); },
+  crow(pos) { play('crow', { pos: near(pos) }); },
+  dog(pos) { play('dog', { pos: near(pos) }); },
+  tiger(pos) { play('tiger', { pos: near(pos) }); },
+  templeBell(pos, n = 3) { for (let i = 0; i < n; i++) play('temple_bell', { pos: near(pos), delay: i * 0.45, cool: 0 }); },
+  conch(pos) { play('conch', { pos: near(pos) }); },
+  dhaak(pos) { play('dhaak', { pos: near(pos) }); },
+  alarm() { play('ui_alarm'); },
+  pass() { sting('victory'); },
+  fail() { sting('fail'); },
+  /** Player vehicle engine (called every frame by game.js); the loops run in src/audio/vehicles.js. */
+  engine(speed, on) {
+    vehState.player.speed = speed; vehState.player.on = on;
+    if (!on && radioOn()) radioOff();
   },
+  /** Car radio: cycles off -> 4 stations -> off. */
+  radio() { resume(); radioNext(); staticBurst(); },
+  radioOff,
+  isRadioOn: radioOn,
 });
+// Object.assign would freeze a getter's value, so define it on G.sfx directly
+Object.defineProperty(G.sfx, 'radioOn', { get: radioOn, configurable: true });
+G.audio = { A, play, footstep, setVolume, getVolume, music, sting, BUSES };
+
+/** A short burst of tuning static (a filtered noise buffer, made once). */
+let staticBuf = null;
+function staticBurst() {
+  const c = A.ctx; if (!c) return;
+  if (!staticBuf) {
+    staticBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.4), c.sampleRate);
+    const d = staticBuf.getChannelData(0); let w = 0;
+    for (let i = 0; i < d.length; i++) { const t = i / d.length; w = 0.6 * w + 0.4 * (Math.random() * 2 - 1); d[i] = w * (0.25 + 0.2 * Math.sin(t * 60 + Math.sin(t * 13) * 4)) * (1 - t); }
+  }
+  const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+  f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8; g.gain.value = 0.35;
+  s.buffer = staticBuf; s.connect(f).connect(g).connect(A.buses.music); s.start();
+}
+
+ensureContext();
+export { updateMusic };
