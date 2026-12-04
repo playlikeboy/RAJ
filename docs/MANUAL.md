@@ -191,3 +191,19 @@ Disguises: coolie, police constable, club waiter, British officer and sadhu. Put
 wheel or your pockets. In a disguise people notice your crimes less, and changing into one out of
 sight of the police shakes off one or two stars. A disguise fits best where it belongs: a coolie at
 the stations and docks, a waiter at the clubs, a constable at Lalbazar.
+
+
+## Sound and music
+- **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
+  (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
+  Calcutta Police Band. Stations play "live", so you join mid-broadcast.
+- **Soundscape**: every district sounds different and the sound changes as you walk: bazaar
+  crowds and vendors in Burrabazar, water and steamer horns by the Hooghly, birds on the
+  Maidan, temple bells at Kalighat (conch and drums at dusk), jungle and insects in the
+  Sundarbans, and swing drifting out of the clubs on Park Street at night. Rain brings thunder.
+- **Hearing the world**: sounds come from where they happen. Buildings between you and a
+  gunshot muffle it, and far shots arrive a moment late.
+- **Volume**: the pause menu's SOUND button mutes everything. Settings hold separate
+  sliders for master, music, effects, ambience and voices.
+- **Streamer mode**: all music and sound in RAJ is CC0 or made for the game, so it is safe
+  to stream. Streamer mode also silences anything that is not CC0.
