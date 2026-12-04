@@ -527,6 +527,7 @@ export function initSky() {
   lamp = new THREE.SpotLight(0xffe2a8, 0, 60, 0.5, 0.6, 1.2); G.scene.add(lamp, lamp.target); // headlights / lantern at night
   G.scene.fog = new THREE.Fog(0xb4cddb, 90, 620); G.scene.background = sky;
 }
+G.updateSky = (dt) => updateSky(dt); // [ui] photo mode re-lights the scene from its time-of-day slider
 function updateSky(dt) {
   G.time = (G.time + dt) % 1440;
   const a = (G.time / 1440) * 6.2832 - 1.5708, el = Math.sin(a), df = clamp((el + 0.12) / 0.4, 0, 1);
