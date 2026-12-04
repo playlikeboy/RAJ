@@ -12,6 +12,7 @@ export const DEFAULTS = {
   sens: 1, invertY: false,
   master: 0.9, music: 0.8, sfx: 1, ambience: 0.8, voice: 1,
   subtitles: true, subSize: 1,
+  tts: true, // spoken dialogue (browser text-to-speech)
   streamerSafe: false,
   replay: false, // instant replay buffer (keeps the last 30+ s ready to save)
 };
@@ -77,7 +78,8 @@ export function renderSettings() {
     '<h4>Controls</h4>',
     range('sens', 'Mouse sensitivity', 0.25, 3, 0.05, FMT.sens),
     tog('invertY', 'Invert look up / down'),
-    '<h4>Subtitles</h4>',
+    '<h4>Subtitles and voices</h4>',
+    tog('tts', 'Spoken dialogue', 'Characters speak their lines aloud (your browser\'s voices; Indian English where installed)'),
     tog('subtitles', 'Street-talk subtitles', 'Lines overheard during play. Story scenes always show text'),
     seg('subSize', 'Subtitle size', [[0.85, 'S'], [1, 'M'], [1.25, 'L'], [1.5, 'XL']]),
     '<h4>Creator</h4>',

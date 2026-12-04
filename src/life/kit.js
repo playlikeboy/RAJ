@@ -213,6 +213,7 @@ class Bubbles {
     g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
     lines.forEach((l, i) => g.fillText(l, BW / 2, y0 + 29 + i * 36, BW - 44));
     b.tex.needsUpdate = true;
+    G.tts?.bubble(who, text);
     b.t = dur; b.who = who;
     b.sp.scale.set(2.8, 2.8 * (BH / BW), 1); b.sp.visible = true; b.sp.material.opacity = 1;
   }

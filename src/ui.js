@@ -93,14 +93,14 @@ Object.assign(G.ui, {
   /** lines: [[speaker, text], ...]. passive = plays over gameplay. */
   dialog(lines, passive = false) { dlg = { lines, i: 0, t: 0, passive }; showLine(); },
   dialogActive: () => !!dlg && !dlg.passive,
-  clearDialog() { dlg = null; el.sub.style.display = 'none'; },
+  clearDialog() { dlg = null; el.sub.style.display = 'none'; G.tts?.stop(); },
   card(title, text) { card = true; el.card.style.display = 'flex'; el.card.querySelector('h2').textContent = title; el.card.querySelector('p').textContent = text; },
   cardActive: () => card,
   menu(title, fn) { menu = { title, fn }; menuJust = true; G.menuOpen = true; el.menu.style.display = 'flex'; renderMenu(); },
   closeMenu() { menu = null; G.menuOpen = false; el.menu.style.display = 'none'; },
   showTitle(hasSave) { photoMode(false); closeOverlays(); el.title.style.display = 'flex'; el.hud.style.display = 'none'; $('continue').style.display = hasSave ? '' : 'none'; el.loading.style.display = 'none'; },
   hideTitle() { closeOverlays(); el.title.style.display = 'none'; el.hud.style.display = 'block'; el.loading.style.display = 'none'; },
-  pause(on) { if (on) photoMode(false); else closeOverlays(); el.pause.style.display = on ? 'flex' : 'none'; },
+  pause(on) { if (on) { photoMode(false); G.tts?.stop(); } else closeOverlays(); el.pause.style.display = on ? 'flex' : 'none'; },
   mapOpen: () => mapOpen,
   // ---- added by the ui area ----
   openSettings: () => openOverlay('settings'),
@@ -121,6 +121,10 @@ function showLine() {
   el.sub.style.display = hide ? 'none' : 'block';
   el.sub.innerHTML = `<span class="ln"><b style="color:${speakerColor(l[0])}">${esc(l[0])}</b>${esc(l[1])}${dlg.passive ? '' : '<small>ENTER ▸</small>'}</span>`;
   dlg.t = Math.max(2.4, l[1].length * 0.062);
+  // spoken line: hold it while it is spoken, move on soon after the voice ends
+  const d = dlg, i = d.i;
+  const said = G.tts?.line(l[0], l[1], d.passive, () => { if (dlg === d && d.i === i) d.t = Math.min(d.t, d.passive ? 0.5 : 0.9); });
+  if (said) d.t = Math.max(d.t, said + 0.6);
 }
 
 // ---- Minimap: a brass-ringed survey map --------------------------------------------

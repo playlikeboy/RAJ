@@ -9,6 +9,7 @@ import { updateVehicles } from './vehicles.js';
 import { updateMusic } from './music.js';
 import { footstep } from '../audio.js';
 import { runTest } from './test.js';
+import './tts.js';
 
 // Footsteps for the player and the nearest walkers until the chars area calls
 // footstep() from its animation events; it sets G.sfx.autoFootsteps = false then.

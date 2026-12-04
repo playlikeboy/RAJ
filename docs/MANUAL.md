@@ -50,6 +50,7 @@ screen. Replaying never moves your story back. Missions you have not reached are
 - Volume for master, music, effects, ambience and voices.
 - Streamer-safe music: only music that is safe to stream or upload.
 - Mouse sensitivity and invert look.
+- Spoken dialogue on / off (text-to-speech voices).
 - Street-talk subtitles on / off and subtitle size (S, M, L, XL).
 - Instant replay buffer on / off.
 - The full list of keys.
@@ -350,6 +351,13 @@ work; press C until it says "off" to go back.
 
 ## Sound and music
 
+- **Spoken dialogue**: every character speaks their lines aloud, through your browser's built-in
+  text-to-speech. Each person keeps the same voice, pitch and pace all game. Indian English voices
+  are used where your computer has them, British voices for the Raj officers. Passers-by speak
+  their street lines too, quieter the farther away they are. Story speech never gets cut off by
+  street talk. The voice follows the Voices volume; turn it off in Settings › Subtitles and voices.
+  Voices depend on your system: Chrome and Edge on Windows include Indian English voices (Heera,
+  Ravi, Neerja), and Android includes en-IN voices. A voice line moves on to the next one when it ends.
 - **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
   (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
   Calcutta Police Band. Stations play "live", so you join mid-broadcast.
