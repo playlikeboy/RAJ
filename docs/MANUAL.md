@@ -331,3 +331,14 @@ to any vehicle and press **F** to get in (the door swings open); **F** again to 
   creeks, and fireflies come out after dark.
 - Trees, grass and paddy move in the wind, harder in the monsoon rain. Grass and rice bend away
   as you walk through them. Tree trunks block you; plants and grass do not.
+
+
+## People of the city (chars)
+- Everyone in Calcutta is a real, animated person dressed for 1940: men in dhoti and kurta,
+  lungi and ganji, Gandhi caps, fezzes, Sikh and Marwari turbans; women in saris with the
+  pallu over the shoulder or drawn over the head; coolies with red head pads; constables in
+  khaki shorts and red-banded turbans with lathis; British officers in sola topis.
+- Fists throw a jab–cross–hook combination and finish with a kick (standing still). A lathi
+  swings. Guns are held up when you aim (right click) and recoil when fired; R reloads.
+- People flinch when hit and fall when killed. Arrested, Arjun kneels with his hands up.
+- The tailor's "New clothes" gives Arjun a different outfit (and lowers police interest).

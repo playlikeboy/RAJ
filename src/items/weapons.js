@@ -111,6 +111,7 @@ function noiseAfterShot(pp) {
 function fireGun(w) {
   const p = G.player, id = p.cur;
   if (p.clip[id] <= 0) { if (ammoOf(id) > 0) startReload(); else { sfx('dryfire', [], 'click', []); p.cool = 0.3; } return; }
+  if (p.ch.c && !p.vehicle) p.ch.c.shoot(); // [chars]
   p.clip[id]--; p.cool = w.rate; p.faceT = 0.7; if (!p.vehicle) p.heading = G.cam.yaw;
   const pp = G.playerPos();
   _o.copy(G.camera.position); G.camera.getWorldDirection(_dir);
@@ -260,7 +261,7 @@ function useTool(w) {
 function startReload() {
   const p = G.player, w = WEAPONS[p.cur];
   if (!w.clip || p.reload > 0 || p.clip[p.cur] >= w.clip || ammoOf(p.cur) <= 0) return;
-  p.reload = w.reload || 1.4; p.reloadFor = p.cur;
+  p.reload = w.reload || 1.4; p.reloadFor = p.cur; if (p.ch.c) p.ch.c.reload(); // [chars]
   G.sfx.reload?.(p.cur);
 }
 function finishReload() {
