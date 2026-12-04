@@ -274,3 +274,14 @@ What you can do inside:
 | Police thana | lock-up gate | open it with the key, a lockpick or later in the story |
 
 Money, food and ammunition lying in rooms are picked up by walking over them.
+
+
+## Light, weather and graphics
+- A full day passes in 24 minutes. The sun follows Calcutta's real path across the sky;
+  at night the moon and stars come out and the street lamps light the road.
+- Weather changes from clear to hazy and humid. Early mornings bring mist over the river.
+  Monsoon storms darken the sky, bring lightning and thunder, and leave the streets wet
+  and full of puddles that reflect the city for a few minutes after the rain stops.
+- Graphics quality (Low, Medium, High, Ultra) is chosen automatically from how fast your
+  computer draws the game, and can be set in the settings menu. High and Ultra add
+  mirror-like puddles and river reflections; Ultra adds motion blur.

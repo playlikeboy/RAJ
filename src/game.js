@@ -69,12 +69,7 @@ function updateFx(dt) {
   }
   for (const t of tracers) if (t.life > 0) { t.life -= dt; t.l.material.opacity = t.life / 0.07; if (t.life <= 0) t.l.visible = false; }
   flash.intensity *= Math.exp(-14 * dt);
-  rainPts.visible = G.rain;
-  if (G.rain) {
-    const a = rainPts.geometry.attributes.position, c = G.camera.position;
-    for (let i = 0; i < a.count; i++) { let y = a.getY(i) - 34 * dt; if (y < 0) y += 30; a.setY(i, y); }
-    a.needsUpdate = true; rainPts.position.set(c.x, c.y - 12, c.z);
-  }
+  rainPts.visible = false; // [render] rain is drawn by src/render/weather.js
 }
 
 // ---- Player ----------------------------------------------------------------
@@ -421,28 +416,15 @@ function updateFare(dt) {
 }
 
 // ---- Sky and time ----------------------------------------------------------
-let sun, hemi, lamp, lastDistrict = '';
-const cN = new THREE.Color('#0d1428'), cD = new THREE.Color('#b4cddb'), cS = new THREE.Color('#e9a366'), cR = new THREE.Color('#6f7f8c'), sky = new THREE.Color();
+let lamp, lastDistrict = ''; // [render] sun, sky, image lighting and fog moved to src/render
 export function initSky() {
-  hemi = new THREE.HemisphereLight(0xdfe8f0, 0x8a7a5c, 1.4); G.scene.add(hemi);
-  sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = s.bottom = -75; s.right = s.top = 75; s.near = 10; s.far = 420; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.5;
-  G.scene.add(sun, sun.target);
+  // [render] only the player's lamp stays here
   lamp = new THREE.SpotLight(0xffe2a8, 0, 60, 0.5, 0.6, 1.2); G.scene.add(lamp, lamp.target); // headlights / lantern at night
-  G.scene.fog = new THREE.Fog(0xb4cddb, 90, 620); G.scene.background = sky;
 }
 G.updateSky = (dt) => updateSky(dt); // [ui] photo mode re-lights the scene from its time-of-day slider
 function updateSky(dt) {
-  G.time = (G.time + dt) % 1440;
-  const a = (G.time / 1440) * 6.2832 - 1.5708, el = Math.sin(a), df = clamp((el + 0.12) / 0.4, 0, 1);
-  G.night = 1 - df;
-  sky.copy(cN).lerp(cD, df).lerp(cS, 4 * df * (1 - df) * 0.75); if (G.rain) sky.lerp(cR, 0.6 * df + 0.1);
-  G.scene.fog.color.copy(sky); G.scene.fog.far = G.rain ? 330 : 620;
-  hemi.intensity = 0.42 + df * 1.1; hemi.color.setRGB(0.55 + df * 0.35, 0.62 + df * 0.3, 0.9);
-  sun.intensity = (df > 0.02 ? df * 2.5 : 0.35) * (G.rain ? 0.55 : 1); sun.color.setRGB(1, df > 0.02 ? 0.82 + df * 0.14 : 0.85, df > 0.02 ? 0.62 + df * 0.25 : 1.2);
-  const day = el > -0.12, ca = Math.cos(a) * (day ? 1 : -1), sy = Math.max(0.28, Math.abs(el));
+  G.time = (G.time + dt) % 1440; // [render] G.night is set by src/render from the sun's elevation
   const pp = G.playerPos();
-  sun.target.position.set(pp.x, 0, pp.z); sun.position.set(pp.x + ca * 150, sy * 190, pp.z + 70);
   const v = G.player.vehicle, h = v ? v.heading : G.player.heading, fx = Math.sin(h), fz = Math.cos(h);
   lamp.intensity = G.night > 0.4 ? (v ? 900 : 120) * G.night : 0;
   lamp.position.set(pp.x + fx * (v ? 1.5 : 0.2), v ? 1.3 : 2.4, pp.z + fz * (v ? 1.5 : 0.2)); lamp.target.position.set(pp.x + fx * 16, 0, pp.z + fz * 16);
@@ -462,15 +444,6 @@ export function updateGame(dt) {
   const v = G.player.vehicle;
   G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && v.type === 'tonga');
 }
-/** Step rendering quality down when frames are slow (phones, old laptops). */
-let qEma = 16, qLevel = 0, qCool = 5;
-export function adaptQuality(dt) {
-  qEma += (dt * 1000 - qEma) * 0.05; qCool -= dt;
-  if (qCool > 0 || qEma < 36 || qLevel >= 3) return;
-  qLevel++; qCool = 4; qEma = 20;
-  const r = G.renderer;
-  if (qLevel === 1) r.setPixelRatio(1);
-  else if (qLevel === 2) { sun.castShadow = false; r.shadowMap.autoUpdate = false; }
-  else { r.setPixelRatio(0.7); G.camera.far = 700; G.camera.updateProjectionMatrix(); }
-}
+/** [render] Quality presets are chosen by src/render (automatic + setQuality); no-op kept for main.js. */
+export function adaptQuality() {}
 export { updateCamera };
