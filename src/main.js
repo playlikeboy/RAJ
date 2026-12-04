@@ -85,7 +85,7 @@ function startGame(cont) {
   lock();
   each('onStart', !!s);
   if (!s || G.save.mission === 0) startMission(0);
-  else if (G.save.mission >= MISSIONS.length) G.ui.toast('The story is told. Suryapur is yours to roam.');
+  else if (G.save.mission >= MISSIONS.length) G.ui.toast('The story is told. Calcutta is yours to roam.');
 }
 function lock() { if (G.touch) return; const c = G.renderer.domElement; if (c.requestPointerLock) { try { const r = c.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignore */ } } }
 function setPause(on) {
