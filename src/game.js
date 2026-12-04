@@ -5,15 +5,9 @@ import { X, Z, HALF, CELL, N, pv, rm, collide, colH, los, clampWorld, rayHitWorl
 import { Ped, makeChar, animChar, showWeapon, ARJUN, panic } from './actors.js';
 import { Vehicle, nearestVehicle } from './vehicles.js';
 
-export const WEAPONS = {
-  fist: { name: 'Fists', melee: true, dmg: 15, range: 1.9, rate: 0.4 },
-  lathi: { name: 'Lathi', melee: true, dmg: 36, range: 2.6, rate: 0.58 },
-  revolver: { name: 'Webley Revolver', dmg: 40, range: 75, rate: 0.4, clip: 6, spread: 0.012 },
-  rifle: { name: 'Lee-Enfield Rifle', dmg: 95, range: 190, rate: 1.0, clip: 5, spread: 0.003 },
-  tommy: { name: 'Thompson Gun', dmg: 25, range: 65, rate: 0.085, clip: 30, spread: 0.03 },
-  bomb: { name: 'Desi Bomb', thrown: true, rate: 0.9 },
-};
-export const WORDER = ['fist', 'lathi', 'revolver', 'rifle', 'tommy', 'bomb'];
+// [items] WEAPONS, WORDER, giveWeapon and the attack / hitscan / reload logic live in src/items/.
+import { WEAPONS, WORDER, giveWeapon, updateWeaponInput } from './items/weapons.js';
+export { WEAPONS, WORDER, giveWeapon };
 export const HOSPITAL = pv(8, 4, -1), CHOWKI = pv(8, 9, -1), SAFEHOUSE = pv(4, 4, -1);
 
 // ---- Effects ---------------------------------------------------------------
@@ -101,18 +95,6 @@ export function initGame() {
   G.playerSpeed = () => (G.player.vehicle ? Math.abs(G.player.vehicle.fs) : G.player.speed);
   initShops();
 }
-export function giveWeapon(w, n = 0) {
-  const p = G.player;
-  if (w !== 'bomb' && !p.owned[w]) { p.owned[w] = true; if (WEAPONS[w].clip) { p.clip[w] = WEAPONS[w].clip; } p.cur = w; showWeapon(p.ch, w); }
-  if (w === 'bomb') p.owned.bomb = true;
-  if (n) p.ammo[w] = (p.ammo[w] || 0) + n;
-}
-function switchWeapon(w) {
-  const p = G.player;
-  if (!p.owned[w] || (w === 'bomb' && p.ammo.bomb <= 0)) return;
-  p.cur = w; p.reload = 0; showWeapon(p.ch, w); G.sfx.click();
-}
-
 G.enterVehicle = (v) => {
   const p = G.player;
   if (v.locked) { G.ui.toast('It is locked.'); return; }
@@ -137,82 +119,6 @@ G.exitVehicle = (force) => {
   G.sfx.door();
 };
 
-const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3();
-function hitscan(o, d, range, minT) {
-  let best = rayHitWorld(o, d, range), hit = null;
-  const sphere = (cx, cy, cz, r) => {
-    const ox = cx - o.x, oy = cy - o.y, oz = cz - o.z, t = ox * d.x + oy * d.y + oz * d.z;
-    if (t < minT || t > best) return false;
-    return ox * ox + oy * oy + oz * oz - t * t < r * r ? ((best = t), true) : false;
-  };
-  for (const p of G.peds) { if (p.dead || p.riding) continue; if (sphere(p.pos.x, 1.4, p.pos.z, 0.42) | sphere(p.pos.x, 0.6, p.pos.z, 0.42)) hit = p; }
-  for (const v of G.vehicles) { if (v === G.player.vehicle || v.dead) continue; if (sphere(v.pos.x, 1.0, v.pos.z, v.spec.r + 0.45)) hit = v; }
-  for (const t of G.targets) { if (t.hp > 0 && sphere(t.pos.x, 1.5, t.pos.z, t.r)) hit = t; }
-  return { t: best, hit };
-}
-function attack() {
-  const p = G.player, w = WEAPONS[p.cur];
-  if (p.cool > 0 || p.reload > 0) return;
-  const yaw = G.cam.yaw;
-  if (w.melee) {
-    if (p.vehicle) return;
-    p.cool = w.rate; p.punch = 1; p.faceT = 0.5; p.heading = yaw;
-    let best = null, bd = w.range;
-    for (const q of G.peds) {
-      if (q.dead || q.riding) continue;
-      const dx = q.pos.x - p.pos.x, dz = q.pos.z - p.pos.z, d = Math.hypot(dx, dz);
-      if (d < bd && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / (d || 1) > 0.25) { bd = d; best = q; }
-    }
-    if (best) { best.damage(w.dmg * rand(0.85, 1.2), p); G.sfx.punch(p.pos, true); if (p.cur === 'lathi') G.cam.shake = 0.08; } else G.sfx.swing();
-    return;
-  }
-  if (w.thrown) {
-    if (p.vehicle || p.ammo.bomb <= 0) return;
-    p.cool = w.rate; p.punch = 1; p.faceT = 0.5; p.ammo.bomb--;
-    G.camera.getWorldDirection(_d);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat('#2a2420')); mesh.position.set(p.pos.x, 1.6, p.pos.z); G.scene.add(mesh);
-    G.projectiles.push({ mesh, vx: _d.x * 17, vy: _d.y * 17 + 5.5, vz: _d.z * 17, life: 2.6 });
-    if (p.ammo.bomb <= 0) switchWeapon('fist');
-    return;
-  }
-  if (p.clip[p.cur] <= 0) { if (p.ammo[p.cur] > 0) startReload(); else { G.sfx.click(); p.cool = 0.3; } return; }
-  p.clip[p.cur]--; p.cool = w.rate; p.faceT = 0.7; if (!p.vehicle) p.heading = yaw;
-  G.camera.getWorldDirection(_d); _d.x += rand(-1, 1) * w.spread; _d.y += rand(-1, 1) * w.spread; _d.z += rand(-1, 1) * w.spread; _d.normalize();
-  _o.copy(G.camera.position);
-  if (G.touch) { // aim assist: snap to the nearest threat near the centre of the screen
-    let best = 0.9, tgt = null;
-    for (const q of G.peds) {
-      if (q.dead || q.riding || (q.mode !== 'hostile' && q.faction !== 'enemy')) continue;
-      _t.set(q.pos.x - _o.x, 1.2 - _o.y, q.pos.z - _o.z); const dq = _t.length(); if (dq > w.range) continue;
-      const c = _t.dot(_d) / dq; if (c > best && los(_o.x, _o.z, q.pos.x, q.pos.z)) { best = c; tgt = q; }
-    }
-    if (tgt) { _d.set(tgt.pos.x - _o.x + rand(-1, 1) * w.spread * 20, 1.2 - _o.y, tgt.pos.z - _o.z + rand(-1, 1) * w.spread * 20).normalize(); G.cam.yaw = turnTo(G.cam.yaw, Math.atan2(_d.x, _d.z), 0.25); }
-  }
-  const pp = G.playerPos(), minT = Math.hypot(_o.x - pp.x, _o.z - pp.z) * 0.8 + (p.vehicle ? 2 : 0.4);
-  const r = hitscan(_o, _d, w.range, minT);
-  _t.copy(_o).addScaledVector(_d, r.t);
-  const mx = pp.x + Math.sin(yaw) * 0.7, mz = pp.z + Math.cos(yaw) * 0.7;
-  G.fx.tracer(new THREE.Vector3(mx, 1.45, mz), _t.clone()); G.fx.flash(mx, 1.5, mz, 60); G.sfx.shot(p.cur, pp);
-  G.cam.pitch += 0.008; G.cam.shake = Math.max(G.cam.shake, p.cur === 'rifle' ? 0.12 : 0.05);
-  if (r.hit instanceof Ped) r.hit.damage(w.dmg * rand(0.9, 1.15), p);
-  else if (r.hit instanceof Vehicle) { r.hit.hp -= w.dmg * 0.45; G.fx.spark(_t); if (r.hit.driver && r.hit.ai === 'traffic' && Math.random() < 0.3) G.crime(1); }
-  else if (r.hit) { r.hit.damage(w.dmg * 0.5); G.fx.spark(_t); }
-  else if (r.t < w.range) G.fx.spark(_t);
-  panic(pp, 45);
-  for (const q of G.peds) if (!q.dead && q.faction === 'police' && !q.mission && dist(q.pos, pp) < 55) { if (Math.random() < 0.25) G.crime(1); break; }
-  for (const q of G.peds) if (!q.dead && q.guard && q.mode === 'stand' && dist(q.pos, pp) < 60) q.alert();
-  if (p.clip[p.cur] <= 0 && p.ammo[p.cur] > 0) startReload();
-}
-function startReload() {
-  const p = G.player, w = WEAPONS[p.cur];
-  if (!w.clip || p.reload > 0 || p.clip[p.cur] >= w.clip || p.ammo[p.cur] <= 0) return;
-  p.reload = p.cur === 'tommy' ? 1.8 : 1.3; G.sfx.reload();
-}
-function finishReload() {
-  const p = G.player, w = WEAPONS[p.cur], n = Math.min(w.clip - p.clip[p.cur], p.ammo[p.cur]);
-  p.clip[p.cur] += n; p.ammo[p.cur] -= n;
-}
-
 G.explode = (pos, r, dmg, byPlayer) => {
   const pl = G.player, pp = G.playerPos();
   G.fx.boom(pos, r); G.sfx.boom(pos);
@@ -231,16 +137,9 @@ function updatePlayer(dt) {
   p.cool -= dt; p.god -= dt; p.faceT -= dt;
   if (p.punch > 0) p.punch = Math.max(0, p.punch - dt * 3.4);
   if (p.dead) { p.model.rotation.x = Math.max(-1.5708, p.model.rotation.x - dt * 5); return; }
-  if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) finishReload(); }
   if (!cut) {
-    for (let i = 0; i < 6; i++) if (G.pressed['Digit' + (i + 1)]) switchWeapon(WORDER[i]);
-    if (G.mouse.wheel) {
-      const own = WORDER.filter((w) => p.owned[w] && (w !== 'bomb' || p.ammo.bomb > 0));
-      switchWeapon(own[(own.indexOf(p.cur) + Math.sign(G.mouse.wheel) + own.length) % own.length]);
-    }
-    if (G.pressed.KeyR) startReload();
+    updateWeaponInput(dt); // [items] weapon keys, reload, attack, throw
     if (G.pressed.KeyF) { if (p.vehicle) G.exitVehicle(); else { const v = nearestVehicle(p.pos, 2.4); if (v) G.enterVehicle(v); } }
-    if (G.mouse.l && (!p.vehicle || p.cur === 'revolver' || p.cur === 'tommy')) attack();
   }
   if (p.vehicle) {
     p.pos.copy(p.vehicle.pos); p.speed = 0;
@@ -252,7 +151,7 @@ function updatePlayer(dt) {
   if (!cut) { mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + G.axis.x; mz = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + G.axis.y; }
   const yaw = G.cam.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw);
   let dx = fx * mz - fz * mx, dz = fz * mz + fx * mx;
-  const len = Math.hypot(dx, dz), aiming = G.mouse.r && WEAPONS[p.cur].clip && !cut;
+  const len = Math.hypot(dx, dz), aiming = G.mouse.r && (WEAPONS[p.cur].clip || WEAPONS[p.cur].aimable) && !cut; // [items] aimable: bottle, chair, camera, binoculars
   p.aiming = aiming;
   if (len > 0) {
     dx /= len; dz /= len;
@@ -268,7 +167,7 @@ function updatePlayer(dt) {
   p.vy -= 15 * dt; p.pos.y += p.vy * dt;
   if (p.pos.y <= gy) { p.pos.y = gy; p.vy = 0; }
   p.model.rotation.set(0, p.heading, 0);
-  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: p.cur === 'lathi' });
+  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: !!WEAPONS[p.cur].long }); // [items]
 }
 
 function updateCamera(dt) {
@@ -451,7 +350,8 @@ function initShops() {
   for (const s of SHOPS) { G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
 }
 function buy(price, fn) { return () => { if (G.money < price) { G.ui.toast('Not enough rupees.'); G.sfx.click(); return; } G.money -= price; fn(); G.sfx.cash(); }; }
-function shopItems(s) {
+function shopItems(s) { return G.items && G.items.shopItems ? G.items.shopItems(s, baseShopItems(s)) : baseShopItems(s); } // [items] arms dealer, stash, disguises
+function baseShopItems(s) {
   const p = G.player, mi = G.save.mission, it = [];
   if (s.type === 'safe') return [
     { label: 'Save game', act: () => { G.saveGame(); G.ui.toast('Game saved.'); } },
