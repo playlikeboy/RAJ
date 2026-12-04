@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import { mat, rand, pick, clamp, dist, turnTo } from './util.js';
-import { X, Z, HALF, CELL, N, collide, los, clampWorld, roadStep, districtAt, groundY, blocked } from './world.js';
+import { collide, los, clampWorld, districtAt, groundY } from './world.js';
+import { navStep, wanderNext, pavementPoint } from './map/nav.js'; // [city] road + gali graph replaces the grid
+import { createCharacter } from './chars/index.js'; // [chars]
 
 // ---- Character models ------------------------------------------------------
 const geoCache = {};
@@ -9,7 +11,11 @@ function bg(w, h, d, ty) { const k = [w, h, d, ty].join(); return geoCache[k] ||
 function m(w, h, d, color, x, y, z, ty = 0) { const o = new THREE.Mesh(bg(w, h, d, ty), mat(color)); o.position.set(x, y, z); o.castShadow = true; return o; }
 const stickG = new THREE.CylinderGeometry(0.028, 0.028, 1.5, 6).rotateX(Math.PI / 2);
 
-export function makeChar(s) {
+// [chars] makeChar(style, kind) returns a skinned character ({ g, P, c }) when the chars assets
+// loaded; the box person below is the fallback.
+export function makeChar(s, kind) {
+  const c = createCharacter(kind || s); // [chars]
+  if (c) return { g: c.root, P: {}, c }; // [chars]
   const g = new THREE.Group(), P = {};
   const lw = s.dhoti ? 0.22 : 0.18;
   P.legL = m(lw, 0.88, 0.22, s.bottom, 0.11, 0.88, 0, -0.44); P.legR = m(lw, 0.88, 0.22, s.bottom, -0.11, 0.88, 0, -0.44);
@@ -36,11 +42,21 @@ export function makeChar(s) {
   return { g, P };
 }
 export function showWeapon(ch, w) {
+  if (ch.c) return ch.c.setWeapon(w); // [chars]
   ch.P.gun.visible = w === 'revolver' || w === 'rifle' || w === 'tommy';
   ch.P.gun.scale.z = w === 'rifle' ? 2.6 : w === 'tommy' ? 1.7 : 1;
   ch.P.stick.visible = w === 'lathi';
 }
 export function animChar(ch, o) {
+  if (ch.c) { // [chars] drive the animation state machine
+    const c = ch.c;
+    if (c.down) c.revive();
+    c.speed = o.speed !== undefined ? o.speed : o.amp > 0.9 ? 5 : o.amp > 0 ? 1.4 : 0;
+    c.aim = !!o.aim; c.airborne = !!o.air;
+    if ((o.punch || 0) > (ch.lastPunch || 0) + 0.3) c.attack();
+    ch.lastPunch = o.punch || 0;
+    return;
+  }
   const P = ch.P, s = Math.sin(o.phase) * o.amp;
   P.legL.rotation.x = s; P.legR.rotation.x = -s; P.armL.rotation.x = -s * 0.8;
   P.armR.rotation.x = o.aim ? -1.5 : o.punch > 0 ? -1.9 * Math.sin(o.punch * Math.PI) : o.carry ? -0.45 + s * 0.2 : s * 0.8;
@@ -91,7 +107,7 @@ export class Ped {
     const K = KINDS[kind];
     this.kind = kind; this.faction = o.faction || K.faction; this.hp = o.hp || K.hp; this.maxHp = this.hp;
     this.weapon = o.weapon !== undefined ? o.weapon : K.weapon || null;
-    this.ch = makeChar(K.style()); this.model = this.ch.g; this.pos = this.model.position;
+    this.ch = makeChar(K.style(), kind); this.model = this.ch.g; this.pos = this.model.position; // [chars] kind picks the look
     this.pos.set(x, groundY(x, z), z); this.heading = o.heading || 0;
     this.mode = o.mode || 'wander'; this.mission = !!o.mission; this.name = o.name || null;
     this.acc = o.acc || 1; this.alertR = o.alertR === undefined ? 20 : o.alertR; this.guard = !!o.guard; this.target = o.target || null;
@@ -102,33 +118,16 @@ export class Ped {
     if (this.mode === 'wander') this.initCorner();
   }
 
-  // Pedestrians walk block corner to block corner along the pavements.
-  initCorner() {
-    const i = clamp(Math.round((this.pos.x + HALF) / CELL), 0, N), j = clamp(Math.round((this.pos.z + HALF) / CELL), 0, N);
-    let sx = this.pos.x >= X(i) ? 1 : -1, sz = this.pos.z >= Z(j) ? 1 : -1;
-    if (i + (sx > 0 ? 0 : -1) < 0) sx = 1; if (i + (sx > 0 ? 0 : -1) > N - 1) sx = -1;
-    if (j + (sz > 0 ? 0 : -1) < 0) sz = 1; if (j + (sz > 0 ? 0 : -1) > N - 1) sz = -1;
-    this.c = { i, j, sx, sz }; this.prev = null;
-  }
-  nextCorner() {
-    const { i, j, sx, sz } = this.c;
-    const opts = [{ i: i + sx, j, sx: -sx, sz, w: 4 }, { i, j: j + sz, sx, sz: -sz, w: 4 }, { i, j, sx: -sx, sz, w: 1 }, { i, j, sx, sz: -sz, w: 1 }].filter((c) => {
-      const bx = c.i + (c.sx > 0 ? 0 : -1), bz = c.j + (c.sz > 0 ? 0 : -1);
-      if (bx < 0 || bx > N - 1 || bz < 0 || bz > N - 1) return false;
-      return !(this.prev && c.i === this.prev.i && c.j === this.prev.j && c.sx === this.prev.sx && c.sz === this.prev.sz);
-    });
-    if (!opts.length) { this.prev = null; return; }
-    let t = Math.random() * opts.reduce((a, c) => a + c.w, 0), ch = opts[0];
-    for (const c of opts) { t -= c.w; if (t <= 0) { ch = c; break; } }
-    this.prev = this.c; this.c = ch;
-  }
+  // Pedestrians walk junction to junction along the footpaths and galis. [city]
+  initCorner() { this.c = wanderNext({ x: this.pos.x, z: this.pos.z, node: null, prev: null }); }
+  nextCorner() { this.c = wanderNext({ x: this.pos.x, z: this.pos.z, node: this.c.node, prev: this.c.prev }); }
 
   move(tx, tz, speed, dt) {
     const dx = tx - this.pos.x, dz = tz - this.pos.z;
     this.heading = turnTo(this.heading, Math.atan2(dx, dz), 9 * dt);
     const bx = this.pos.x, bz = this.pos.z;
     this.pos.x += Math.sin(this.heading) * speed * dt; this.pos.z += Math.cos(this.heading) * speed * dt;
-    collide(this.pos, 0.35); clampWorld(this.pos, 0.4);
+    collide(this.pos, 0.35); if (!this.indoor) clampWorld(this.pos, 0.4); // [interiors]
     this.speed = speed;
     if (Math.hypot(this.pos.x - bx, this.pos.z - bz) < speed * dt * 0.3) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt);
   }
@@ -138,7 +137,7 @@ export class Ped {
     if (this.wpT <= 0) {
       this.wpT = 0.4;
       const d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
-      this.wp = d < 9 || los(this.pos.x, this.pos.z, tx, tz) ? null : roadStep(this.pos.x, this.pos.z, tx, tz);
+      this.wp = d < 9 || los(this.pos.x, this.pos.z, tx, tz) ? null : navStep(this.pos.x, this.pos.z, tx, tz); // [city]
     }
     if (this.wp) this.move(this.wp.x, this.wp.z, speed, dt); else this.move(tx, tz, speed, dt);
   }
@@ -146,7 +145,7 @@ export class Ped {
   update(dt) {
     if (this.dead) {
       this.deadT += dt;
-      this.model.rotation.x = -Math.min(1.5708, this.deadT * 5); this.pos.y = groundY(this.pos.x, this.pos.z) + Math.min(0.14, this.deadT);
+      if (!this.ch.c) { this.model.rotation.x = -Math.min(1.5708, this.deadT * 5); this.pos.y = groundY(this.pos.x, this.pos.z) + Math.min(0.14, this.deadT); } // [chars] skinned bodies play a death clip
       if (this.deadT > 28 && !this.mission) this.remove();
       return;
     }
@@ -155,7 +154,7 @@ export class Ped {
     this.speed = 0;
     switch (this.mode) {
       case 'wander': {
-        const tx = X(this.c.i) + this.c.sx * 7.6, tz = Z(this.c.j) + this.c.sz * 7.6;
+        const tx = this.c.x, tz = this.c.z; // [city]
         if (Math.hypot(tx - this.pos.x, tz - this.pos.z) < 0.9) this.nextCorner();
         else this.move(tx, tz, 1.35, dt);
         if (this.stuckT > 2.5) { this.stuckT = 0; this.nextCorner(); }
@@ -191,7 +190,7 @@ export class Ped {
     this.model.rotation.y = this.heading;
     if (this.punch > 0) this.punch = Math.max(0, this.punch - dt * 3.2);
     this.phase += this.speed * dt * 2.1;
-    animChar(this.ch, { phase: this.phase, amp: this.speed > 3 ? 0.95 : this.speed > 0 ? 0.55 : 0, punch: this.punch, aim: this.aiming, carry: this.weapon === 'lathi' });
+    animChar(this.ch, { phase: this.phase, amp: this.speed > 3 ? 0.95 : this.speed > 0 ? 0.55 : 0, punch: this.punch, aim: this.aiming, carry: this.weapon === 'lathi', speed: this.speed }); // [chars] speed
   }
 
   alert() {
@@ -234,6 +233,7 @@ export class Ped {
           const hit = Math.random() < clamp((0.72 - d / 85 - sp * 0.022) * this.acc, 0.06, 0.8);
           const a = new THREE.Vector3(this.pos.x, 1.45, this.pos.z), b = new THREE.Vector3(tp.x + (hit ? 0 : rand(-1.5, 1.5)), hit ? 1.1 : rand(0.2, 2.4), tp.z + (hit ? 0 : rand(-1.5, 1.5)));
           G.fx.tracer(a, b); G.sfx.shot(this.weapon, this.pos);
+          if (this.ch.c) this.ch.c.shoot(); // [chars]
           if (hit) { if (t === pl && pl.vehicle) { pl.vehicle.hp -= w.dmg * 0.6; if (Math.random() < 0.4) t.damage(w.dmg * 0.5, this); } else t.damage(w.dmg * rand(0.8, 1.2), this); }
         }
       } else { this.aiming = false; this.nav(tp.x, tp.z, 5, dt); }
@@ -246,13 +246,14 @@ export class Ped {
     G.fx.blood(this.pos);
     const byPlayer = from === G.player;
     if (this.hp <= 0) return this.die(byPlayer);
+    if (this.ch.c) this.ch.c.hit(n > 30); // [chars]
     if (this.faction === 'civ') { if (this.mode !== 'stand' || !this.mission) this.flee(from ? from.pos || G.playerPos() : this.pos, 9); if (byPlayer) G.crime(1); }
     else if (this.faction === 'police') { if (byPlayer && !this.mission) G.crime(4); this.mode = 'hostile'; }
     else if (this.faction === 'enemy') { if (this.mode === 'stand') this.alert(); if (this.mode !== 'hostile') this.mode = 'hostile'; }
   }
   die(byPlayer) {
     this.dead = true; this.mode = 'dead'; this.aiming = false; this.model.visible = true; this.riding = false;
-    animChar(this.ch, { phase: 0, amp: 0 });
+    if (this.ch.c) this.ch.c.die(); else animChar(this.ch, { phase: 0, amp: 0 }); // [chars]
     if (byPlayer) { if (this.faction === 'civ') G.crime(3); else if (this.faction === 'police' && !this.mission) G.crime(6); }
     if (this.faction !== 'ally' && !this.noDrop) {
       const gun = this.weapon === 'revolver' || this.weapon === 'rifle' || this.weapon === 'tommy';
@@ -263,6 +264,7 @@ export class Ped {
   flee(from, t) { if (this.dead || this.riding) return; this.mode = 'flee'; this.from = { x: from.x, z: from.z }; this.fleeT = t; }
   remove() {
     G.scene.remove(this.model);
+    if (this.ch.c) this.ch.c.dispose(); // [chars]
     const i = G.peds.indexOf(this); if (i >= 0) G.peds.splice(i, 1);
   }
 }
@@ -272,8 +274,8 @@ let spawnT = 0;
 function ambientKind(x, z) {
   const d = districtAt(x, z), r = Math.random();
   if (r < 0.045) return 'police';
-  if (d === 'civil' || d === 'parade' || d === 'fort' || d === 'cantt') return r < 0.3 ? 'sahib' : r < 0.42 ? 'memsahib' : r < 0.52 && d === 'cantt' ? 'soldier' : r < 0.75 ? 'civ_m' : 'civ_f';
-  if (d === 'docks' || d === 'mills' || d === 'railway') return r < 0.6 ? 'worker' : r < 0.85 ? 'civ_m' : 'civ_f';
+  if (d === 'chowringhee' || d === 'park_st' || d === 'dalhousie' || d === 'maidan') return r < 0.3 ? 'sahib' : r < 0.42 ? 'memsahib' : r < 0.52 && d === 'maidan' ? 'soldier' : r < 0.75 ? 'civ_m' : 'civ_f'; // [city] zone names
+  if (d === 'kidderpore' || d === 'howrah' || d === 'sealdah') return r < 0.6 ? 'worker' : r < 0.85 ? 'civ_m' : 'civ_f';
   return r < 0.55 ? 'civ_m' : r < 0.88 ? 'civ_f' : 'worker';
 }
 export function updatePeds(dt) {
@@ -288,19 +290,14 @@ export function updatePeds(dt) {
     if (!p.dead) n++;
   }
   const dn = districtAt(pp.x, pp.z);
-  let max = dn === 'bazaar' ? 42 : dn === 'farm' || dn === 'sea' ? 14 : 30;
+  let max = dn === 'burrabazar' || dn === 'kumartuli' || dn === 'kalighat' ? 42 : dn === 'village' || dn === 'river' || dn === 'sundarbans' || dn === 'outskirts' ? 14 : 30; // [city]
   if (G.pedDensity) max = Math.round(30 * G.pedDensity(pp.x, pp.z)); // [life] zone and hour density
   for (let k = n < max * 0.6 ? 5 : 1; k > 0 && n < max; k--) if (spawnAmbient(pp)) n++;
 }
 function spawnAmbient(pp) {
-  const a = rand(6.283), d = rand(45, 115), x = pp.x + Math.sin(a) * d, z = pp.z + Math.cos(a) * d;
-  const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
-  if (i < 0 || i > N || j < 0 || j > N) return false;
-  // a pavement point beside the nearest road line
-  const along = Math.random() < 0.5;
-  const sx = pick([-1, 1]) * 7.6, px = along ? clamp(x, -430, 430) : X(i) + sx, pz = along ? Z(j) + sx : clamp(z, -430, 430);
-  if (blocked(px, pz) || pz > 436 || Math.hypot(px - pp.x, pz - pp.z) < 40) return false;
-  new Ped((G.pedKind && G.pedKind(px, pz)) || ambientKind(px, pz), px, pz, { heading: rand(6.28) }); // [life] zone variety
+  const q = pavementPoint(pp.x, pp.z, 45, 115); // [city]
+  if (!q) return false;
+  new Ped((G.pedKind && G.pedKind(q.x, q.z)) || ambientKind(q.x, q.z), q.x, q.z, { heading: rand(6.28) }); // [life] zone variety
   return true;
 }
 /** Send nearby civilians running. */

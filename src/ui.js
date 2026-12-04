@@ -1,5 +1,5 @@
 import { G } from './state.js';
-import { mapCanvas } from './world.js';
+import { mapCanvas, MAP } from './world.js';
 import { WEAPONS } from './game.js';
 import { S, initSettings, renderSettings, set as setSetting } from './ui/settings.js';
 import { initFullscreen, toggleFullscreen, isFullscreen } from './ui/fullscreen.js';
@@ -132,7 +132,7 @@ function drawMini() {
   g.beginPath(); g.arc(MC, MC, R, 0, 6.283); g.clip();
   g.fillStyle = '#b9a67c'; g.fillRect(0, 0, MS, MS);
   g.translate(MC, MC); g.rotate(Math.PI + yaw); g.scale(S, S); g.translate(-pp.x, -pp.z);
-  g.drawImage(mapCanvas, -550, -550);
+  g.drawImage(mapCanvas, MAP.x0, MAP.z0, MAP.size, MAP.size); // [city] 2 m per map pixel
   g.restore();
   // sepia wash and inner shadow, like an old survey sheet
   g.save(); g.beginPath(); g.arc(MC, MC, R, 0, 6.283); g.clip();
@@ -164,15 +164,15 @@ function drawMini() {
   g.beginPath(); g.moveTo(0, -9); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fillStyle = '#fff3cf'; g.strokeStyle = '#1a0f08'; g.lineWidth = 2; g.stroke(); g.fill(); g.restore();
 }
 function drawMap() {
-  const c = el.map.querySelector('canvas'), g = c.getContext('2d'), k = 900 / 1100, pp = G.playerPos();
+  const c = el.map.querySelector('canvas'), g = c.getContext('2d'), k = 900 / MAP.size, pp = G.playerPos();
   g.drawImage(mapCanvas, 0, 0, 900, 900);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const b of G.blips) {
-    const p = bpos(b), x = (p.x + 550) * k, y = (p.z + 550) * k;
+    const p = bpos(b), x = (p.x - MAP.x0) * k, y = (p.z - MAP.z0) * k;
     g.font = `${b.small ? 20 : 28}px Teko, sans-serif`; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(b.ch, x, y + 1); g.fillStyle = b.color; g.fillText(b.ch, x, y + 1);
   }
   const h = G.player.vehicle ? G.player.vehicle.heading : G.player.heading;
-  g.save(); g.translate((pp.x + 550) * k, (pp.z + 550) * k); g.rotate(Math.PI - h);
+  g.save(); g.translate((pp.x - MAP.x0) * k, (pp.z - MAP.z0) * k); g.rotate(Math.PI - h);
   g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.stroke(); g.fill(); g.restore();
 }
 

@@ -2,6 +2,33 @@
 
 Every asset shipped with RAJ, its source and its licence. Each area appends its own section.
 
+## City (assets/city/)
+Textures from Poly Haven (https://polyhaven.com), CC0. Resized to 1024 px (diffuse, normal)
+and 512 px (AO/roughness/metal), converted to WebP.
+
+| File | Poly Haven asset |
+| --- | --- |
+| tex/plaster_* | white_plaster_rough_02 |
+| tex/plaster_old_* | rough_plaster_brick_02 |
+| tex/brick_* | large_red_bricks |
+| tex/stone_* | white_sandstone_bricks |
+| tex/wood_* | brown_planks_05 |
+| tex/roof_* | clay_roof_tiles_02 |
+| tex/cobble_* | cobblestone_floor_08 |
+| tex/asphalt_* | asphalt_02 |
+| tex/paving_* | rectangular_paving |
+| tex/mud_* | brown_mud_02 |
+| tex/rust_* | rust_coarse_01 |
+| tex/tin_* | rusty_corrugated_iron |
+
+Fonts for shop signs, subset to the sign text with pyftsubset (SIL Open Font License 1.1):
+- fonts/rozha-sub.woff2: Rozha One, Indian Type Foundry (Google Fonts), OFL 1.1
+- fonts/hindsiliguri-sub.woff2: Hind Siliguri Bold, Indian Type Foundry (Google Fonts), OFL 1.1
+- fonts/nastaliq-sub.woff2: Noto Nastaliq Urdu, Google, OFL 1.1
+
+All buildings, landmarks, signs, posters and street furniture are made in code
+(src/city/*). Shop names and posters are invented, except real landmarks.
+
 ## ui — fonts (`assets/fonts/`)
 All from the Google Fonts repository (https://github.com/google/fonts), SIL Open Font
 License 1.1 (licence texts in `assets/fonts/OFL-*.txt`). Subset to the scripts the game uses
@@ -130,3 +157,74 @@ site's public HQ previews of CC0 sounds. Music in `assets/audio/music/` is synth
 - tram_hiroshima.wav by Heigh-hoo (https://freesound.org/people/Heigh-hoo/sounds/25824/, CC0): eng_tram
 - z-moo01.wav by Zozzy (https://freesound.org/people/Zozzy/sounds/59245/, CC0): cow
 <!-- audio:end -->
+
+## Interiors (`assets/interiors/`)
+All CC0 (public domain) from Poly Haven, https://polyhaven.com, licence https://polyhaven.com/license.
+Models re-packed to single GLB files with textures resized to 512 px (colour) / 256 px (other maps).
+
+Models: Ceiling Fan (`ceiling_fan`), Gothic Cabinet 01 (`GothicCabinet_01`), Painted Wooden Chair 01
+(`painted_wooden_chair_01`), Wooden Table 01 (`WoodenTable_01`), Sofa 02 (`sofa_02`), Barrel 01 (`Barrel_01`),
+Chinese Armchair (`chinese_armchair`), Chinese Tea Table (`chinese_tea_table`), Chinese Screen Panels
+(`chinese_screen_panels`), Brass Pot 01 (`brass_pot_01`), Arm Chair 01 (`ArmChair_01`), Wooden Crate 01
+(`wooden_crate_01`), Barber Shop Chair 01 (`BarberShopChair_01`), Cash Register 01 (`CashRegister_01`),
+Brass Diya Lantern (`brass_diya_lantern`). URL pattern: https://polyhaven.com/a/<id>.
+
+Textures (`assets/interiors/tex/`, diffuse + OpenGL normal): Worn Plaster Wall, Old Wood Floor, Marble Tiles,
+Clay Floor 001, Dark Wooden Planks, Red Brick, Rusty Corrugated Iron, Terracotta Floor Tiles
+(https://polyhaven.com/a/worn_plaster_wall etc.).
+
+Everything else in the rooms (charpais, almirahs, trunks, shrines, the printing press, signs, posters,
+rugs, lamps) is modelled in code (`src/interiors/`).
+
+## Render (`assets/render/`)
+
+HDRI environment lighting, all from [Poly Haven](https://polyhaven.com), licence
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Downloaded at 1k, then
+box-filtered to 512x256, the sun clipped (the game draws its own) and normalised for
+image-based lighting, saved as RLE `.hdr`.
+
+| File | Source | Authors |
+| --- | --- | --- |
+| `hdri/clear.hdr` | [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest |
+| `hdri/hazy.hdr` | [Kloofendal 43d Clear (Pure Sky)](https://polyhaven.com/a/kloofendal_43d_clear_puresky) | Greg Zaal |
+| `hdri/dusk.hdr` | [Kloppenheim 06 (Pure Sky)](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal, Jarod Guest |
+| `hdri/monsoon.hdr` | [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) | Sergej Majboroda, Jarod Guest |
+| `hdri/night.hdr` | [Kloppenheim 02 (Pure Sky)](https://polyhaven.com/a/kloppenheim_02_puresky) | Greg Zaal, Jarod Guest |
+
+Code libraries used by the render area (npm, bundled): [postprocessing](https://github.com/pmndrs/postprocessing)
+(zlib licence) and [n8ao](https://github.com/N8python/n8ao) (ISC licence). The sky shader
+follows three.js `examples/jsm/objects/Sky.js` (MIT). Water normals, clouds, stars, the
+moon, rain and lightning are generated in code.
+
+## Vehicles (`assets/vehicles/`)
+All vehicle, tram, train and boat models are made in code (`src/vehicles/models.js`).
+Textures, resized and converted to WebP:
+
+| File | Source | Author | Licence |
+| --- | --- | --- | --- |
+| `planks_diff.webp`, `planks_nor.webp`, `planks_rough.webp` | Poly Haven, "Weathered Planks" — https://polyhaven.com/a/weathered_planks | Dario Barresi, Dimitrios Savva | CC0 |
+| `leather_diff.webp`, `leather_nor.webp` | Poly Haven, "Brown Leather" — https://polyhaven.com/a/brown_leather | Rob Tuytel | CC0 |
+
+## Nature (`assets/nature/`)
+- Poly Haven (CC0, https://polyhaven.com): textures `bark_brown_02`, `palm_tree_bark`, `brown_mud_leaves_01`,
+  `brown_mud_02`, `muddy_tracks`, `sparse_grass`, `leafy_grass`, `thatch_roof_angled`, `clay_plaster`,
+  `red_brick_03`, `yellow_plaster`, `weathered_planks` (1k diffuse + normal, re-encoded as webp).
+- ez-tree by Daniel Greenheck (MIT, https://github.com/dgreenheck/ez-tree): leaf textures
+  `leaf_ash.webp`, `leaf_aspen.webp`, `leaf_oak.webp` (from `src/lib/assets/leaves`, resized to 512 px).
+  Tree generation in `src/nature/species.js` is our own code, inspired by ez-tree's approach.
+- Painted in code at load (no files): palm, date, banana, bamboo, mango and mangrove leaves, gulmohar
+  flowers, lotus, water hyacinth, reeds, paddy rows. Animals (tiger, cows, goats, birds) are modelled
+  and animated in code.
+
+## chars (assets/chars/)
+All CC0 1.0 (public domain), by Quaternius (https://quaternius.com):
+- `base_male.glb`, `base_female.glb`, `base_*_lod1.glb`, `hair.glb`: Universal Base Characters
+  [Standard] (https://quaternius.itch.io/universal-base-characters). Textures resized to
+  1024 px WebP, meshopt-compressed; LOD1 simplified with meshoptimizer.
+- `anims.glb`, `anims.json`: Universal Animation Library [Standard]
+  (https://quaternius.itch.io/universal-animation-library) and Universal Animation Library 2
+  [Standard] (https://quaternius.itch.io/universal-animation-library-2), trimmed to the clips
+  the game uses, rotation tracks only (plus pelvis translation), resampled, meshopt.
+  Walk/run speeds measured from the root-motion versions.
+- Clothing, turbans, caps, hats, moustaches and hand props are generated in code
+  (`src/chars/garments.js`, `src/chars/material.js`). Rebuild script: `src/chars/build/build-assets.mjs`.

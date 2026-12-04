@@ -111,6 +111,7 @@ function noiseAfterShot(pp) {
 function fireGun(w) {
   const p = G.player, id = p.cur;
   if (p.clip[id] <= 0) { if (ammoOf(id) > 0) startReload(); else { sfx('dryfire', [], 'click', []); p.cool = 0.3; } return; }
+  if (p.ch.c && !p.vehicle) p.ch.c.shoot(); // [chars]
   p.clip[id]--; p.cool = w.rate; p.faceT = 0.7; if (!p.vehicle) p.heading = G.cam.yaw;
   const pp = G.playerPos();
   _o.copy(G.camera.position); G.camera.getWorldDirection(_dir);
@@ -260,7 +261,7 @@ function useTool(w) {
 function startReload() {
   const p = G.player, w = WEAPONS[p.cur];
   if (!w.clip || p.reload > 0 || p.clip[p.cur] >= w.clip || ammoOf(p.cur) <= 0) return;
-  p.reload = w.reload || 1.4; p.reloadFor = p.cur;
+  p.reload = w.reload || 1.4; p.reloadFor = p.cur; if (p.ch.c) p.ch.c.reload(); // [chars]
   G.sfx.reload?.(p.cur);
 }
 function finishReload() {
@@ -306,11 +307,16 @@ function anchorOf(ch) {
   const a = new THREE.Group(); a.position.set(0, -0.62, 0.02); arm.add(a);
   return (ch[ANCH] = a);
 }
+// items weapon id -> nearest chars prop (src/chars/character.js WEAPON_PROP)
+const CHAR_PROP = { fist: null, knuckles: null, knife: 'knife', khukri: 'knife', lathi: 'lathi', bat: 'bat', rod: 'lathi', bottle: 'bottle', chair: null, talwar: 'lathi',
+  revolver: 'revolver', colt: 'revolver', mauser: 'revolver', shotgun: 'rifle', rifle: 'rifle', hunting: 'rifle', tommy: 'tommy', bren: 'tommy',
+  bomb: 'bomb', grenade: 'bomb', molotov: 'bottle', smoke: 'bomb', brick: null, rope: null, sack: null, lockpick: null, cutters: null, crowbar: 'lathi', camera: null, binoculars: null, lantern: 'lantern' };
 /** Put the model for weapon id in this character's right hand (null = empty hand). */
 export function hold(ch, id) {
   if (!ch || ch._held === id) return;
   ch._held = id;
   if (ch._heldObj) { ch._heldObj.parent?.remove(ch._heldObj); ch._heldObj = null; }
+  if (ch.c) { ch.c.setWeapon(id && WEAPONS[id] ? (CHAR_PROP[id] !== undefined ? CHAR_PROP[id] : null) : null); return; } // [lead] skinned character draws its own prop
   if (ch.P) { if (ch.P.gun) ch.P.gun.visible = false; if (ch.P.stick) ch.P.stick.visible = false; }
   if (!id || id === 'fist' || !WEAPONS[id]) return;
   const obj = weaponModel(id);

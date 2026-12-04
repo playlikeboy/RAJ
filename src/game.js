@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import { rand, pick, clamp, dist, turnTo, lerp, mat } from './util.js';
-import { X, Z, HALF, CELL, N, pv, rm, collide, colH, los, clampWorld, rayHitWorld, groundY, blocked, districtAt, DNAMES } from './world.js';
+import { collide, colH, los, clampWorld, rayHitWorld, groundY, blocked, districtAt, DNAMES } from './world.js';
+import { PLACES, trafficSpawn, pavementPoint, roadPoint } from './map/nav.js'; // [city] places and roads of Calcutta
 import { Ped, makeChar, animChar, showWeapon, ARJUN, panic } from './actors.js';
 import { Vehicle, nearestVehicle } from './vehicles.js';
 
 // [items] WEAPONS, WORDER, giveWeapon and the attack / hitscan / reload logic live in src/items/.
 import { WEAPONS, WORDER, giveWeapon, updateWeaponInput } from './items/weapons.js';
 export { WEAPONS, WORDER, giveWeapon };
-export const HOSPITAL = pv(8, 4, -1), CHOWKI = pv(8, 9, -1), SAFEHOUSE = pv(4, 4, -1);
+export const HOSPITAL = PLACES.hospital, CHOWKI = PLACES.police_thana, SAFEHOUSE = PLACES.home; // [city]
 
 // ---- Effects ---------------------------------------------------------------
 const parts = [], tracers = [];
@@ -69,18 +70,13 @@ function updateFx(dt) {
   }
   for (const t of tracers) if (t.life > 0) { t.life -= dt; t.l.material.opacity = t.life / 0.07; if (t.life <= 0) t.l.visible = false; }
   flash.intensity *= Math.exp(-14 * dt);
-  rainPts.visible = G.rain;
-  if (G.rain) {
-    const a = rainPts.geometry.attributes.position, c = G.camera.position;
-    for (let i = 0; i < a.count; i++) { let y = a.getY(i) - 34 * dt; if (y < 0) y += 30; a.setY(i, y); }
-    a.needsUpdate = true; rainPts.position.set(c.x, c.y - 12, c.z);
-  }
+  rainPts.visible = false; // [render] rain is drawn by src/render/weather.js
 }
 
 // ---- Player ----------------------------------------------------------------
 export function initGame() {
   initFx();
-  const ch = makeChar(ARJUN); G.scene.add(ch.g);
+  const ch = makeChar(ARJUN, 'arjun'); G.scene.add(ch.g); // [chars] Arjun's look
   G.player = {
     ch, model: ch.g, pos: ch.g.position, heading: 0, hp: 100, maxHp: 100, vehicle: null, lastVehicle: null, dead: false,
     owned: { fist: true }, ammo: { revolver: 0, rifle: 0, tommy: 0, bomb: 0 }, clip: { revolver: 0, rifle: 0, tommy: 0 },
@@ -88,6 +84,7 @@ export function initGame() {
     damage(n, from) {
       if (this.dead || G.cutscene || this.god > 0) return;
       this.hp -= n; G.ui.hurt(); G.cam.shake = Math.max(G.cam.shake, 0.12);
+      if (this.ch.c && this.hp > 0 && !this.vehicle) this.ch.c.hit(n > 30); // [chars]
       if (this.hp <= 0) { this.hp = 0; G.playerDown('wasted'); }
     },
   };
@@ -136,7 +133,7 @@ function updatePlayer(dt) {
   const p = G.player, k = G.keys, cut = G.cutscene;
   p.cool -= dt; p.god -= dt; p.faceT -= dt;
   if (p.punch > 0) p.punch = Math.max(0, p.punch - dt * 3.4);
-  if (p.dead) { p.model.rotation.x = Math.max(-1.5708, p.model.rotation.x - dt * 5); return; }
+  if (p.dead) { if (!p.ch.c) p.model.rotation.x = Math.max(-1.5708, p.model.rotation.x - dt * 5); return; } // [chars] skinned bodies play a death clip
   if (!cut) {
     updateWeaponInput(dt); // [items] weapon keys, reload, attack, throw
     if (G.pressed.KeyF) { if (p.vehicle) G.exitVehicle(); else { const v = nearestVehicle(p.pos, 2.4); if (v) G.enterVehicle(v); } }
@@ -161,13 +158,13 @@ function updatePlayer(dt) {
     p.pos.x += dx * sp * dt; p.pos.z += dz * sp * dt; p.phase += sp * dt * 2.0;
   } else p.speed = 0;
   if (aiming || p.faceT > 0) p.heading = turnTo(p.heading, yaw, 16 * dt);
-  collide(p.pos, 0.4); clampWorld(p.pos, 0.5);
+  collide(p.pos, 0.4); if (!G.indoor) clampWorld(p.pos, 0.5); // [interiors] rooms sit outside the map
   const gy = groundY(p.pos.x, p.pos.z);
   if (G.pressed.Space && p.pos.y <= gy + 0.01 && !cut) p.vy = 5.2;
   p.vy -= 15 * dt; p.pos.y += p.vy * dt;
   if (p.pos.y <= gy) { p.pos.y = gy; p.vy = 0; }
   p.model.rotation.set(0, p.heading, 0);
-  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: !!WEAPONS[p.cur].long }); // [items]
+  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: !!WEAPONS[p.cur].long, speed: p.speed, air: p.pos.y > gy + 0.25 }); // [chars] // [items]
 }
 
 function updateCamera(dt) {
@@ -234,12 +231,10 @@ function updateHeat(dt) {
   if (w <= 2 && near && (!pl.vehicle || Math.abs(pl.vehicle.fs) < 1.5)) { arrestT += dt; if (arrestT > 2) G.playerDown('busted'); }
   else arrestT = Math.max(0, arrestT - dt * 0.6);
 }
-function spawnCopCar(pp, w) {
-  const i0 = Math.round((pp.x + HALF) / CELL), j0 = Math.round((pp.z + HALF) / CELL);
-  for (let k = 0; k < 8; k++) {
-    const o = pick([[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-1, 2], [1, -2], [-2, -1]]), i = i0 + o[0], j = j0 + o[1];
-    if (i < 0 || i > N || j < 0 || j > N) continue;
-    const x = X(i), z = Z(j);
+function spawnCopCar(pp, w) { // [city]
+  for (let k = 0; k < 4; k++) {
+    const q = trafficSpawn(pp.x, pp.z, 60, 140); if (!q) continue;
+    const { x, z } = q;
     if (G.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 10)) continue;
     const army = w >= 5 && Math.random() < 0.6;
     const v = new Vehicle(army ? 'armylorry' : 'police', x, z, Math.atan2(pp.x - x, pp.z - z), { ai: 'chase', ambient: true, occupants: army ? 4 : 2, occKind: army ? 'soldier' : 'police' });
@@ -249,7 +244,7 @@ function spawnCopCar(pp, w) {
 function spawnCopFoot(pp, w) {
   for (let k = 0; k < 8; k++) {
     const a = rand(6.283), d = rand(45, 75), x = pp.x + Math.sin(a) * d, z = pp.z + Math.cos(a) * d;
-    if (blocked(x, z) || z > 448 || Math.abs(x) > 460 || z < -460) continue;
+    if (blocked(x, z) || !pavementPoint(x, z, 0, 6)) continue; // [city]
     if (k < 5 && los(x, z, pp.x, pp.z)) continue;
     const s = w >= 5 && Math.random() < 0.5;
     new Ped(s ? 'soldier' : 'police', x, z, { mode: 'hostile', weapon: s ? 'rifle' : G.copWeapon() }); return;
@@ -262,6 +257,7 @@ G.playerDown = (kind) => {
   p.dead = true; downT = 3.6; downKind = kind;
   if (p.vehicle) G.exitVehicle(true);
   if (kind === 'busted') p.model.rotation.x = 0;
+  if (p.ch.c) { if (kind === 'busted') p.ch.c.surrender(); else p.ch.c.die(); } // [chars]
   G.ui.banner(kind === 'busted' ? 'ARRESTED' : 'KHATAM', kind === 'busted' ? 'The Raj has you.' : 'You are finished.', kind === 'busted' ? '#6fa3ff' : '#c9402f', 3.4);
   G.sfx.fail();
   if (G.onPlayerDown) G.onPlayerDown(kind);
@@ -328,26 +324,31 @@ G.addMarker = (o) => {
   G.markers.push(mk); return mk;
 };
 
-const PAMPHLETS = [pv(7, 1), pv(2, 3, 1), pv(0, 6), pv(3, 5, 1), pv(6, 4), pv(9, 2, 1), pv(11, 5), pv(7, 7, 1), pv(4, 9), pv(1, 10, 1), pv(10, 9), pv(8, 11, 1),
-  { x: X(4), z: 512 }, { x: X(8), z: 512 }, { x: X(9) + 36, z: Z(4) + 30 }];
+// [city] freedom pamphlets hidden around Calcutta
+const PAMPHLETS = ['coffee_house', 'presidency_college', 'kumartuli_works', 'jagannath_ghat', 'burrabazar_chowk', 'nukkad_chai_4', 'sealdah_station', 'lal_dighi',
+  'chinese_temple', 'park_st_cemetery', 'kalighat_temple', 'babughat', 'nukkad_chai_9', 'howrah_station', 'nukkad_chai_14'].map((k) => PLACES[k] || PLACES.nukkad_chai).map((p) => ({ x: p.x, z: p.z }));
 export function placePamphlets() {
   for (const k of G.pickups.filter((q) => q.type === 'pamphlet')) removePickup(k);
   PAMPHLETS.forEach((p, id) => { if (!G.save.pamphlets.includes(id)) G.addPickup({ type: 'pamphlet', id, x: p.x, z: p.z, keep: true }); });
 }
 
 const SHOPS = [
-  { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f' },
-  { ...pv(3, 11, -1), type: 'gun', name: "Lala's Godown — arms", ch: '⚔', color: '#ff9a5a' },
-  { ...pv(4, 7, -1), type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff' },
-  { ...pv(9, 5, -1), type: 'tailor', name: 'Civil Lines Outfitters', ch: '✂', color: '#c9a0ff' },
-  { ...pv(6, 6, 1), type: 'dhaba', name: 'Irani Chai & Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...pv(7, 11, 1), type: 'dhaba', name: 'Bunder Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...pv(1, 5, 1), type: 'dhaba', name: 'Mill Gate Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...rm(2, 8), type: 'garage', name: 'Ustad Motor Garage', ch: '⚙', color: '#9ad0ff', r: 5 },
-  { ...rm(9, 2), type: 'garage', name: 'Cantonment Motor Works', ch: '⚙', color: '#9ad0ff', r: 5 },
+  // [interiors] indoor: true = the menu now lives inside the shop's room (src/interiors)
+  { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f', indoor: true },
+  // [city] positions from PLACES
+  { ...PLACES.arms_dealer, type: 'gun', name: "Lala's Godown — arms", ch: '⚔', color: '#ff9a5a', indoor: true },
+  { ...PLACES.tailor, type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff', indoor: true },
+  { x: PLACES.indian_museum.x, z: PLACES.indian_museum.z - 40, type: 'tailor', name: 'Civil Lines Outfitters', ch: '✂', color: '#c9a0ff', indoor: true },
+  { ...PLACES.nukkad_chai, type: 'dhaba', name: 'Irani Chai & Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...PLACES.nukkad_chai_3, type: 'dhaba', name: 'Bunder Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...PLACES.nukkad_chai_2, type: 'dhaba', name: 'Mill Gate Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...roadPoint(PLACES.garage.x, PLACES.garage.z), type: 'garage', name: 'Ustad Motor Garage', ch: '⚙', color: '#9ad0ff', r: 5 },
+  { ...roadPoint(PLACES.fort_william_gate.x + 30, PLACES.fort_william_gate.z), type: 'garage', name: 'Cantonment Motor Works', ch: '⚙', color: '#9ad0ff', r: 5 },
 ];
+G.SHOPS = SHOPS; // [interiors]
+G.shopMenu = (s) => G.ui.menu(s.name, () => shopItems(s)); // [interiors] shop menus opened from inside rooms
 function initShops() {
-  for (const s of SHOPS) { G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
+  for (const s of SHOPS) if (!s.indoor) { /* [interiors] */ G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
 }
 function buy(price, fn) { return () => { if (G.money < price) { G.ui.toast('Not enough rupees.'); G.sfx.click(); return; } G.money -= price; fn(); G.sfx.cash(); }; }
 function shopItems(s) { return G.items && G.items.shopItems ? G.items.shopItems(s, baseShopItems(s)) : baseShopItems(s); } // [items] arms dealer, stash, disguises
@@ -362,7 +363,7 @@ function baseShopItems(s) {
     { label: 'Full thali  (full health)', price: 3, act: buy(3, () => { p.hp = p.maxHp; }) },
   ];
   if (s.type === 'tailor') return [
-    { label: 'New clothes — the police will not know you', price: 15, act: buy(15, () => { p.ch.P.body.material = mat(pick(['#efe8d6', '#c9b79a', '#9aa886', '#8aa0b0', '#d9c49a', '#b03a5a'])); clearHeat(); G.ui.closeMenu(); }) },
+    { label: 'New clothes — the police will not know you', price: 15, act: buy(15, () => { if (p.ch.c) p.ch.c.restyle(G.chars.look(pick(['bengali', 'babu', 'lungiwala', 'student', 'muslim']))); else p.ch.P.body.material = mat(pick(['#efe8d6', '#c9b79a', '#9aa886', '#8aa0b0', '#d9c49a', '#b03a5a'])); showWeapon(p.ch, p.cur); clearHeat(); G.ui.closeMenu(); }) }, // [chars] a new outfit
   ];
   if (s.type === 'garage') return [
     { label: 'Repair this vehicle', price: 25, act: buy(25, () => { if (p.vehicle) p.vehicle.hp = p.vehicle.maxHp; G.ui.closeMenu(); }) },
@@ -379,6 +380,7 @@ function updateShops() {
   if (G.cutscene || G.player.dead) return;
   const p = G.player, pp = G.playerPos();
   for (const s of SHOPS) {
+    if (s.indoor) continue; // [interiors]
     const g = s.type === 'garage';
     if (Math.hypot(s.x - pp.x, s.z - pp.z) > (s.r || 1.5) + 0.6 || g !== !!p.vehicle) continue;
     G.ui.prompt(`E — ${s.name}`);
@@ -391,21 +393,21 @@ function updateShops() {
 const fare = { on: false, stage: 0, pos: null, blip: null, mk: null, t: 0, d: 0 };
 function fareTarget(min, max) {
   const pp = G.playerPos();
-  for (let k = 0; k < 40; k++) { const q = pv(Math.floor(rand(0, 12)), Math.floor(rand(1, 12)), pick([-1, 1])), d = Math.hypot(q.x - pp.x, q.z - pp.z); if (d > min && d < max && !blocked(q.x, q.z)) return q; }
-  return pv(5, 6);
+  const q = pavementPoint(pp.x, pp.z, min, max); // [city]
+  return q || PLACES.burrabazar_chowk;
 }
 function fareSet(stage) {
   if (fare.blip) { G.blips.splice(G.blips.indexOf(fare.blip), 1); fare.mk.remove(); fare.blip = null; }
   fare.stage = stage; if (!stage) { fare.on = false; G.ui.objective(''); return; }
   fare.pos = stage === 1 ? fareTarget(60, 220) : fareTarget(200, 520);
-  const rd = { x: fare.pos.x, z: fare.pos.z - Math.sign(fare.pos.z - Z(Math.round((fare.pos.z + HALF) / CELL))) * 4 };
+  const rd = roadPoint(fare.pos.x, fare.pos.z); // [city]
   fare.pos = rd; fare.t = 0; fare.d = dist(rd, G.playerPos());
   fare.blip = { x: rd.x, z: rd.z, ch: stage === 1 ? '☻' : '⚑', color: '#7fd6ff' }; G.blips.push(fare.blip);
   fare.mk = G.addMarker({ x: rd.x, z: rd.z, r: 5, h: 1.4, color: '#7fd6ff' });
   G.ui.objective(stage === 1 ? 'SAWARI: pick up the passenger' : `SAWARI: drive the passenger to ${DNAMES[districtAt(rd.x, rd.z)]}`);
 }
 function updateFare(dt) {
-  const p = G.player, v = p.vehicle, ok = v && ['sedan', 'tonga', 'roadster', 'limo'].includes(v.type);
+  const p = G.player, v = p.vehicle, ok = v && (['sedan', 'tonga', 'roadster', 'limo'].includes(v.type) || !!v.spec.fare); // [vehicles] taxis, rickshaws
   if (G.missionActive()) { if (fare.on) { fareSet(0); } return; }
   if (!fare.on) { if (ok && G.pressed.KeyT) { fare.on = true; fareSet(1); G.ui.toast('Sawari job started. Press T to stop.'); } return; }
   if (!ok || G.pressed.KeyT || p.dead) { fareSet(0); G.ui.toast('Sawari job over.'); return; }
@@ -417,28 +419,15 @@ function updateFare(dt) {
 }
 
 // ---- Sky and time ----------------------------------------------------------
-let sun, hemi, lamp, lastDistrict = '';
-const cN = new THREE.Color('#0d1428'), cD = new THREE.Color('#b4cddb'), cS = new THREE.Color('#e9a366'), cR = new THREE.Color('#6f7f8c'), sky = new THREE.Color();
+let lamp, lastDistrict = ''; // [render] sun, sky, image lighting and fog moved to src/render
 export function initSky() {
-  hemi = new THREE.HemisphereLight(0xdfe8f0, 0x8a7a5c, 1.4); G.scene.add(hemi);
-  sun = new THREE.DirectionalLight(0xfff0d0, 2.4); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = s.bottom = -75; s.right = s.top = 75; s.near = 10; s.far = 420; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.5;
-  G.scene.add(sun, sun.target);
+  // [render] only the player's lamp stays here
   lamp = new THREE.SpotLight(0xffe2a8, 0, 60, 0.5, 0.6, 1.2); G.scene.add(lamp, lamp.target); // headlights / lantern at night
-  G.scene.fog = new THREE.Fog(0xb4cddb, 90, 620); G.scene.background = sky;
 }
 G.updateSky = (dt) => updateSky(dt); // [ui] photo mode re-lights the scene from its time-of-day slider
 function updateSky(dt) {
-  G.time = (G.time + dt) % 1440;
-  const a = (G.time / 1440) * 6.2832 - 1.5708, el = Math.sin(a), df = clamp((el + 0.12) / 0.4, 0, 1);
-  G.night = 1 - df;
-  sky.copy(cN).lerp(cD, df).lerp(cS, 4 * df * (1 - df) * 0.75); if (G.rain) sky.lerp(cR, 0.6 * df + 0.1);
-  G.scene.fog.color.copy(sky); G.scene.fog.far = G.rain ? 330 : 620;
-  hemi.intensity = 0.42 + df * 1.1; hemi.color.setRGB(0.55 + df * 0.35, 0.62 + df * 0.3, 0.9);
-  sun.intensity = (df > 0.02 ? df * 2.5 : 0.35) * (G.rain ? 0.55 : 1); sun.color.setRGB(1, df > 0.02 ? 0.82 + df * 0.14 : 0.85, df > 0.02 ? 0.62 + df * 0.25 : 1.2);
-  const day = el > -0.12, ca = Math.cos(a) * (day ? 1 : -1), sy = Math.max(0.28, Math.abs(el));
+  G.time = (G.time + dt) % 1440; // [render] G.night is set by src/render from the sun's elevation
   const pp = G.playerPos();
-  sun.target.position.set(pp.x, 0, pp.z); sun.position.set(pp.x + ca * 150, sy * 190, pp.z + 70);
   const v = G.player.vehicle, h = v ? v.heading : G.player.heading, fx = Math.sin(h), fz = Math.cos(h);
   lamp.intensity = G.night > 0.4 ? (v ? 900 : 120) * G.night : 0;
   lamp.position.set(pp.x + fx * (v ? 1.5 : 0.2), v ? 1.3 : 2.4, pp.z + fz * (v ? 1.5 : 0.2)); lamp.target.position.set(pp.x + fx * 16, 0, pp.z + fz * 16);
@@ -456,17 +445,8 @@ export function updateGame(dt) {
   updateSky(dt);
   updateFx(dt);
   const v = G.player.vehicle;
-  G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && v.type === 'tonga');
+  G.sfx.engine(v ? Math.abs(v.fs) : 0, !!v && !v.dead, v && (v.type === 'tonga' || !!v.spec.quiet)); // [vehicles] no engine note for carts, cycles, boats
 }
-/** Step rendering quality down when frames are slow (phones, old laptops). */
-let qEma = 16, qLevel = 0, qCool = 5;
-export function adaptQuality(dt) {
-  qEma += (dt * 1000 - qEma) * 0.05; qCool -= dt;
-  if (qCool > 0 || qEma < 36 || qLevel >= 3) return;
-  qLevel++; qCool = 4; qEma = 20;
-  const r = G.renderer;
-  if (qLevel === 1) r.setPixelRatio(1);
-  else if (qLevel === 2) { sun.castShadow = false; r.shadowMap.autoUpdate = false; }
-  else { r.setPixelRatio(0.7); G.camera.far = 700; G.camera.updateProjectionMatrix(); }
-}
+/** [render] Quality presets are chosen by src/render (automatic + setQuality); no-op kept for main.js. */
+export function adaptQuality() {}
 export { updateCamera };

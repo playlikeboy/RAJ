@@ -13,11 +13,18 @@ export const between = (a, b) => { const h = hour(); return a <= b ? h >= a && h
 // ---- Poses -----------------------------------------------------------------
 // Life peds ask the character system for a state through ped.setState?.(state, opt).
 // Until the chars area provides it, a fallback poses the box limbs of makeChar().
+// life state -> chars STATES name (src/chars/character.js); unknown states fall back to idle locomotion
+const CHAR_STATE = { sit: 'sit', drink: 'drink', read: 'sit', talk: 'talk', laugh: 'sit_talk', squat: 'crouch', sweep: 'farm',
+  carry_head: 'carry', cheer: 'dance', watch: 'fold', play_cricket_bat: 'idle', bowl: 'idle', pour_chai: 'drink', beg: 'sit_ground',
+  pray: 'kneel', serve: 'talk', push_cart: 'push', shave: 'idle', carrom: 'sit_ground', perform: 'dance', hang_laundry: 'idle',
+  fly_kite: 'hands_up', cower: 'crouch', lean: 'rail', shout: 'talk', catch: 'idle', idle: 'idle' };
 /** Ask for an animation state. state null = back to normal locomotion. */
 export function setPose(ped, state, opt) {
   if (!ped || ped._lp === state) return;
   ped._lp = state; ped._lpT = 0; ped._lpO = opt || null;
   if (ped.setState) { try { ped.setState(state, opt); } catch (e) { /* chars API mismatch */ } }
+  const c = ped.ch && ped.ch.c; // [lead] skinned character from the chars area
+  if (c) { const seated = opt && opt.seated; c.setState(state ? (CHAR_STATE[state] || (seated ? 'sit' : null)) : null); return; }
   if (!state) resetLimbs(ped);
 }
 function resetLimbs(ped) {
@@ -32,7 +39,7 @@ export function applyPose(ped, dt, y0) {
   if (!st) return;
   ped._lpT += dt;
   const P = ped.ch && ped.ch.P;
-  if (ped.setState || !P || ped.dead) return; // the chars area animates it
+  if (ped.setState || !P || !P.armL || (ped.ch && ped.ch.c) || ped.dead) return; // the chars area animates it
   const t = ped._lpT, o = ped._lpO || {}, s = Math.sin;
   P.armL.rotation.z = P.armR.rotation.z = 0; P.body.rotation.x = 0; P.head.rotation.x = 0;
   const sit = () => { P.legL.rotation.x = P.legR.rotation.x = -1.45; ped.pos.y += (o.seatY === undefined ? 0.45 : o.seatY) - 0.86; P.armL.rotation.x = P.armR.rotation.x = -0.35; };
@@ -80,7 +87,7 @@ export function hold(ped, mesh, slot = 'R') {
   const P = ped.ch && ped.ch.P;
   if (slot === 'head') { mesh.position.set(0, 1.97, 0); ped.model.add(mesh); }
   else if (slot === 'face') { mesh.position.set(0, 1.56, 0.14); ped.model.add(mesh); }
-  else if (P) { mesh.position.set(0, -0.66, 0.05); (slot === 'L' ? P.armL : P.armR).add(mesh); }
+  else if (P && P.armL) { mesh.position.set(0, -0.66, 0.05); (slot === 'L' ? P.armL : P.armR).add(mesh); } // [city] box-limb fallback only
   else { mesh.position.set(slot === 'L' ? 0.3 : -0.3, 1.05, 0.25); ped.model.add(mesh); }
   mesh.userData.lifeHeld = ped;
   return mesh;
@@ -114,7 +121,7 @@ const OUTFITS = {
 const _mats = new Map();
 function lm(c) { let m = _mats.get(c); if (!m) { m = new THREE.MeshLambertMaterial({ color: c }); _mats.set(c, m); } return m; }
 function recolor(p, name) {
-  const P = p.ch && p.ch.P, o = OUTFITS[name]; if (!P || !o) return;
+  const P = p.ch && p.ch.P, o = OUTFITS[name]; if (!P || !P.body || !o) return; // [city] skinned characters have no box limbs (P = {})
   if (o.top) { P.body.material = lm(o.top); P.armL.material = P.armR.material = lm(o.top); }
   if (o.bottom) P.legL.material = P.legR.material = lm(o.bottom);
   if (o.skin) P.head.material = lm(o.skin);

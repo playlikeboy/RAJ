@@ -1,60 +1,169 @@
-// The map contract for Calcutta 1940. x = east, z = south, metres. Owner: city agent.
-// Zones are rough rectangles [x0, z0, x1, z1]; the city and nature agents shape the
-// real content inside them. Other areas read only ZONES names, PLACES (in nav.js)
-// and zoneAt().
+// The map contract for Calcutta 1940. x = east, z = south (north is -z), metres.
+// Owner: city agent. Other areas read ZONES names, zoneAt(), the water helpers,
+// GROUND_AREAS, TRAM_LINES and PLACES (in nav.js). Everything here is plain data:
+// no THREE, no DOM, so any module can import it.
 export const BOUNDS = { x0: -1200, z0: -1200, x1: 1200, z1: 1200 };
+/** Water surface height. Land and roads are at y = 0. */
+export const WATER_Y = -0.9;
 
-// The Hooghly runs north-south on the west side. Polyline of [x, z, halfWidth].
-export const RIVER = [[-640, -1200, 95], [-655, -600, 100], [-630, 0, 110], [-600, 600, 120], [-560, 1200, 130]];
+// The Hooghly runs north-south on the west side. Polyline of [centreX, z, halfWidth], z ascending.
+export const RIVER = [[-655, -1300, 100], [-660, -600, 105], [-650, 0, 105], [-640, 600, 105], [-610, 1300, 110]];
+/** River centre and half width at z. */
+export function riverAt(z) {
+  const R = RIVER;
+  if (z <= R[0][1]) return { cx: R[0][0], hw: R[0][2] };
+  for (let i = 1; i < R.length; i++) if (z <= R[i][1]) {
+    const a = R[i - 1], b = R[i], t = (z - a[1]) / (b[1] - a[1]);
+    return { cx: a[0] + (b[0] - a[0]) * t, hw: a[2] + (b[2] - a[2]) * t };
+  }
+  const l = R[R.length - 1]; return { cx: l[0], hw: l[2] };
+}
+/** x of the east (Calcutta) and west (Howrah) river banks at z. */
+export const eastBank = (z) => { const r = riverAt(z); return r.cx + r.hw; };
+export const westBank = (z) => { const r = riverAt(z); return r.cx - r.hw; };
+
+// Canals and tidal creeks: polylines of [x, z] with a width. Tolly's Nullah (the Adi Ganga)
+// leaves the Hooghly at Hastings, passes Kalighat and runs out to the Sundarbans creeks.
+export const CHANNELS = [
+  { name: "Tolly's Nullah", w: 16, pts: [[-560, 706], [-150, 706], [40, 730], [150, 800], [190, 900], [250, 1010], [380, 1080], [560, 1090], [700, 1000], [860, 1040], [1000, 960], [1200, 990]] },
+  { name: 'Circular Canal', w: 14, pts: [[-560, -1120], [-100, -1120], [400, -1120], [760, -1100], [760, -1200]] },
+  { name: 'Beliaghata Khal', w: 10, pts: [[760, -1100], [800, -700], [860, -420], [1200, -380]] },
+  { name: 'Village khal', w: 8, pts: [[860, -420], [900, -100], [870, 200], [930, 560], [1000, 700]] },
+  { name: 'Matla creek', w: 22, pts: [[520, 1200], [600, 1120], [700, 1000], [820, 860], [980, 760], [1200, 720]] },
+  { name: 'Bidya creek', w: 14, pts: [[820, 860], [880, 1000], [960, 1100], [1100, 1200]] },
+  { name: 'Gosaba creek', w: 10, pts: [[980, 760], [1040, 880], [1200, 900]] },
+];
+// Ponds and dock basins: rectangles of water [x0, z0, x1, z1].
+export const BASINS = [
+  { name: 'Kidderpore Dock No. 1', r: [-440, 770, -270, 930] },
+  { name: 'Kidderpore Dock lock', r: [-530, 836, -436, 856] },
+  { name: 'Lal Dighi', r: [-420, -255, -297, -187] },
+  { name: 'Victoria Memorial tank', r: [-360, 482, -300, 500] },
+];
 
 export const ZONES = {
-  howrah: [-1200, -1000, -760, -200],
-  river: [-760, -1200, -520, 1200],
-  kumartuli: [-520, -1100, -250, -800],
-  burrabazar: [-520, -800, -150, -300],
-  college_st: [-150, -800, 250, -350],
-  sealdah: [250, -800, 650, -300],
-  dalhousie: [-520, -300, -150, -60],
-  tiretta: [-150, -350, 150, -60],
-  chowringhee: [-150, -60, 300, 300],
-  maidan: [-520, -60, -150, 700],
-  park_st: [300, -60, 700, 400],
-  kalighat: [-150, 700, 400, 1000],
-  kidderpore: [-520, 700, -150, 1200],
-  village: [700, -900, 1200, 300],
+  howrah: [-1200, -1050, -740, -150],
+  river: [-770, -1300, -548, 1300],
+  kumartuli: [-548, -1100, -150, -800],
+  burrabazar: [-548, -800, -150, -330],
+  college_st: [-150, -1100, 250, -330],
+  sealdah: [250, -1100, 700, -330],
+  dalhousie: [-548, -330, -150, -60],
+  tiretta: [-150, -330, 250, -60],
+  chowringhee: [-150, -60, 250, 400],
+  park_st: [250, -330, 700, 400],
+  maidan: [-548, -60, -150, 700],
+  bhowanipore: [-150, 400, 700, 600],
+  kalighat: [-150, 600, 400, 1000],
+  kidderpore: [-548, 700, -150, 1200],
+  village: [700, -1050, 1200, 600],
   sundarbans: [400, 600, 1200, 1200],
 };
 
 export function zoneAt(x, z) {
-  for (const [name, [x0, z0, x1, z1]] of Object.entries(ZONES)) if (x >= x0 && x < x1 && z >= z0 && z < z1) return name;
+  if (x < eastBank(z) && x > westBank(z)) return 'river';
+  for (const [name, [x0, z0, x1, z1]] of Object.entries(ZONES)) if (name !== 'river' && x >= x0 && x < x1 && z >= z0 && z < z1) return name;
   return 'outskirts';
 }
 
 export const ZONE_NAMES = {
   howrah: 'Howrah', river: 'The Hooghly', kumartuli: 'Kumartuli', burrabazar: 'Burrabazar', college_st: 'College Street',
   sealdah: 'Sealdah', dalhousie: 'Dalhousie Square', tiretta: 'Tiretta Bazaar', chowringhee: 'Chowringhee', maidan: 'The Maidan',
-  park_st: 'Park Street', kalighat: 'Kalighat', kidderpore: 'Kidderpore Docks', village: 'Gopalpur village', sundarbans: 'The Sundarbans',
-  outskirts: 'Outskirts',
+  park_st: 'Park Street', bhowanipore: 'Bhowanipore', kalighat: 'Kalighat', kidderpore: 'Kidderpore Docks', village: 'Gopalpur village',
+  sundarbans: 'The Sundarbans', outskirts: 'Outskirts',
 };
 
-// Main avenues: polylines of [x, z] with a road width in metres. Tram lines run on
-// the ones marked tram. Galis (3–5 m lanes) are generated by the city agent inside zones.
+/** Open ground for the nature agent (grass, trees, paddy, mangroves): rectangles per area.
+ *  The city leaves these as plain ground; roads, water and landmarks inside them stay. */
+export const GROUND_AREAS = {
+  maidan: [[-548, -60, -150, 700]],
+  village: [[700, -1050, 1200, 600]],
+  sundarbans: [[400, 1000, 1200, 1200], [700, 600, 1200, 1000]],
+  outskirts: [[-150, 1000, 400, 1200], [-1200, -150, -770, 1200], [-1200, -1200, -770, -1050]],
+};
+
+// Main roads. Every segment is axis-aligned: pts are [x, z] corners. w = carriageway
+// width, pave = footpath width each side. Streets and galis (3–5 m lanes) inside the
+// zones are generated by src/city/plan.js from a fixed seed.
 export const AVENUES = [
-  { name: 'Chitpur Road', w: 14, tram: true, pts: [[-300, -1100], [-280, -300], [-240, 200]] },
-  { name: 'Strand Road', w: 16, pts: [[-515, -1100], [-515, 1100]] },
-  { name: 'Harrison Road', w: 16, tram: true, pts: [[-760, -560], [-515, -560], [650, -560]] },
-  { name: 'Chowringhee Road', w: 20, tram: true, pts: [[-140, -300], [-140, 700]] },
-  { name: 'Dharamtala', w: 16, tram: true, pts: [[-515, -60], [650, -60]] },
-  { name: 'Park Street', w: 14, pts: [[-140, 250], [700, 250]] },
-  { name: 'College Street', w: 12, tram: true, pts: [[60, -800], [60, -60]] },
-  { name: 'Circular Road', w: 18, pts: [[650, -1000], [650, 700], [-140, 700]] },
-  { name: 'Kalighat Road', w: 14, pts: [[-140, 700], [-140, 1000], [400, 1000]] },
-  { name: 'Garden Reach', w: 14, pts: [[-515, 700], [-515, 1150]] },
-  { name: 'Village track', w: 7, pts: [[650, -300], [950, -300], [950, 200]] },
-  { name: 'Jungle track', w: 6, pts: [[400, 1000], [700, 900], [900, 1100]] },
+  { name: 'Strand Road', w: 14, pave: 3, pts: [[-522, -1110], [-522, 690]] },
+  { name: 'Chitpur Road', w: 12, pave: 2, tram: true, pts: [[-330, -1110], [-330, -330]] },
+  { name: 'Chittaranjan Avenue', w: 20, pave: 3, tram: true, pts: [[-150, -1110], [-150, -60]] },
+  { name: 'Chowringhee Road', w: 20, pave: 4, tram: true, pts: [[-150, -60], [-150, 600]] },
+  { name: 'Russa Road', w: 16, pave: 3, tram: true, pts: [[-150, 600], [-150, 1000]] },
+  { name: 'College Street', w: 12, pave: 3, tram: true, pts: [[60, -1110], [60, -60]] },
+  { name: 'Upper Circular Road', w: 18, pave: 3, tram: true, pts: [[690, -1110], [690, 400]] },
+  { name: 'Harrison Road', w: 16, pave: 3, tram: true, pts: [[-548, -560], [470, -560]] },
+  { name: 'Bowbazar Street', w: 14, pave: 3, tram: true, pts: [[-548, -330], [690, -330]] },
+  { name: 'Dharamtala Street', w: 16, pave: 3, tram: true, pts: [[-548, -60], [690, -60]] },
+  { name: 'Park Street', w: 14, pave: 3, pts: [[-150, 250], [690, 250]] },
+  { name: 'Lower Circular Road', w: 16, pave: 3, tram: true, pts: [[-150, 400], [690, 400]] },
+  { name: 'Hazra Road', w: 12, pave: 2, pts: [[-150, 800], [400, 800]] },
+  { name: 'Kalighat Road', w: 12, pave: 2, pts: [[-150, 980], [400, 980]] },
+  { name: 'Hastings Road', w: 14, pave: 3, tram: true, pts: [[-522, 690], [-150, 690]] },
+  { name: 'Garden Reach Road', w: 14, pave: 3, tram: true, pts: [[-475, 690], [-475, 1160]] },
+  { name: 'Dock Road', w: 12, pave: 2, pts: [[-475, 1010], [-150, 1010]] },
+  { name: 'Kingsway', w: 16, pave: 2, pts: [[-270, -60], [-270, 690]] },
+  { name: 'Mayo Road', w: 10, pave: 2, pts: [[-522, 120], [-150, 120]] },
+  { name: 'Grand Trunk Road', w: 12, pave: 2, pts: [[-800, -1040], [-800, -160]] },
+  { name: 'Howrah Station Road', w: 14, pave: 3, pts: [[-845, -560], [-768, -560]] },
+  { name: 'Village track', w: 6, pave: 0, track: true, pts: [[690, -300], [950, -300], [950, 250]] },
+  { name: 'Jungle track', w: 5, pave: 0, track: true, pts: [[400, 980], [560, 980], [560, 900], [660, 900]] },
 ];
-// River crossings: the pontoon bridge carries traffic; the cantilever bridge is a construction site.
+
+// River crossings. The pontoon bridge carries traffic (deck at y = 0). The cantilever
+// bridge is a construction site: steel towers on both banks, arms reaching out, cranes.
 export const BRIDGES = [
-  { name: 'Pontoon Bridge', z: -560, w: 12, open: true },
-  { name: 'Howrah Bridge works', z: -620, w: 22, open: false },
+  { name: 'Pontoon Bridge', z: -560, w: 12, x0: -768, x1: -548, open: true },
+  { name: 'Howrah Bridge works', z: -660, w: 22, x0: -775, x1: -535, open: false },
 ];
+
+// Tram lines for the vehicles agent: polylines of [x, z] on the carriageway centre of the
+// avenues (trams run on the centre tracks; offset ±1.5 m for the two directions).
+/** Railway lines for live trains (src/vehicles/rail.js): Howrah's main line west out of the
+ * station, and the line east out of Sealdah. Platform tracks beside them are scenery. */
+export const RAIL_LINES = [
+  { name: 'East Indian Railway (Howrah)', pts: [[-1200, -610.5], [-871, -610.5]] },
+  { name: 'Eastern Bengal Railway (Sealdah)', pts: [[508, -619.5], [1200, -619.5]] },
+];
+export const TRAM_LINES = [
+  { name: 'Shyambazar–Esplanade (Chitpur)', pts: [[-330, -1100], [-330, -330], [-150, -330], [-150, -60]] },
+  { name: 'Howrah Bridge–Sealdah (Harrison Rd)', pts: [[-548, -560], [470, -560]] },
+  { name: 'College Street–Esplanade', pts: [[60, -1100], [60, -60], [-150, -60]] },
+  { name: 'Esplanade–Kalighat', pts: [[-150, -60], [-150, 1000]] },
+  { name: 'Esplanade–Kidderpore', pts: [[-150, -60], [-150, 690], [-475, 690], [-475, 1150]] },
+  { name: 'Dharamtala–Sealdah', pts: [[-150, -60], [690, -60], [690, -560], [470, -560]] },
+  { name: 'Bowbazar', pts: [[-330, -330], [690, -330]] },
+  { name: 'Lower Circular Road', pts: [[-150, 400], [690, 400], [690, -60]] },
+];
+/** The tram depot at Esplanade (sheds and terminus loops). */
+export const TRAM_DEPOT = { x: -206, z: -29, heading: -Math.PI / 2 };
+
+// Fixed sites the plan keeps free of ordinary houses: [x0, z0, x1, z1]. Built by src/city/landmarks.js.
+export const LANDMARKS = {
+  howrah_station: [-1200, -640, -830, -440],
+  howrah_bridge_w: [-792, -690, -740, -630],
+  howrah_bridge_e: [-548, -690, -455, -630],
+  pontoon_e: [-548, -572, -530, -548],
+  writers: [-500, -318, -285, -282],
+  lal_dighi: [-438, -265, -279, -177],
+  gpo: [-508, -262, -456, -182],
+  lalbazar: [-258, -262, -166, -180],
+  govt_house: [-480, -160, -300, -76],
+  great_eastern: [-258, -160, -168, -76],
+  tram_depot: [-245, -48, -168, -10],
+  ochterlony: [-240, 30, -220, 50],
+  fort_william: [-505, 150, -285, 380],
+  victoria: [-450, 440, -285, 670],
+  grand_hotel: [-136, 30, -70, 140],
+  indian_museum: [-136, 180, -70, 238],
+  sealdah_station: [480, -660, 676, -460],
+  presidency: [70, -548, 165, -420],
+  medical_college: [170, -548, 240, -420],
+  coffee_house: [10, -520, 48, -485],
+  chinese_temple: [-20, -215, 30, -180],
+  park_cemetery: [560, 262, 676, 388],
+  kalighat_temple: [205, 820, 270, 870],
+  kidderpore_docks: [-462, 735, -250, 965],
+  kumartuli_works: [-510, -990, -440, -905],
+};

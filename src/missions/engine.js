@@ -569,6 +569,8 @@ export const A = {
     if (keep) keep();
     M.disguise = kind;
     if (!kind) { M.disguiseUndo = null; return; }
+    const c = G.player.ch.c; // [lead] skinned player: swap the whole look
+    if (c && G.chars) { const lk = G.chars.look(kind) || G.chars.look(colors.look || 'police'); if (lk) c.restyle(lk); M.disguiseUndo = () => c.restyle(G.chars.look('arjun')); return; }
     const old = { body: P.body.material, armL: P.armL.material, armR: P.armR.material, legL: P.legL.material, legR: P.legR.material };
     const top = mat(colors.top || '#27375e'), bottom = mat(colors.bottom || colors.top || '#27375e');
     P.body.material = top; P.armL.material = top; P.armR.material = top; P.legL.material = bottom; P.legR.material = bottom;
