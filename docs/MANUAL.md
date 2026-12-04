@@ -33,6 +33,12 @@ NEW GAME. Your progress saves at your home and after each mission.
   (☕ on the map) sell chai and thali to heal you.
 - Ghats with steps lead down to the river: Nimtala, Kumartuli, Ahiritola, Jagannath,
   Armenian, Babu Ghat, Outram and Prinsep Ghat.
+- Off Chitpur Road near the Burrabazar chowk, a stone stair climbs the front of a bazaar
+  house to its flat roof: walk up it. A paddle steamer lies moored at the north quay of
+  Kidderpore Dock: walk up the gangplank onto its deck. Yard Road crosses the Howrah main
+  line at a level crossing west of the station.
+- East of the city, the village and the Sundarbans are open country: walk or drive out
+  along the village track (from Upper Circular Road) or the jungle track (from Kalighat Road).
 - The full map (M) shows roads, galis, water and every zone. Trams run on rails along
   Chittaranjan Avenue, Chowringhee, Dharamtala, Bowbazar and the other tram roads.
 

@@ -62,7 +62,7 @@ register({
       G.render.addLamps(lampPositions());
       const w = cityState.water;
       if (w && G.render.createWater) {
-        const rw = G.render.createWater(w.geometry, { level: WATER_Y, color: '#4b4a36', mist: false, foamWidth: 0 });
+        const rw = G.render.createWater(w.geometry, { level: WATER_Y, color: '#4b4a36', mist: false, foamWidth: 1 }); // no 'shore' attribute, so no bank foam
         rw.name = 'city:river'; w.parent.add(rw); w.visible = false;
       }
     }

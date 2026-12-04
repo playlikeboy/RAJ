@@ -145,7 +145,7 @@ function marketRoof(root, P, put) {
       const t0 = s0[6] - need; // shift the origin so the stair ends at the far end of this lot
       const s = [s0[0] + s0[2] * t0, s0[1] + s0[3] * t0, s0[2], s0[3], s0[4], s0[5], need + 0];
       let ok = true;
-      for (let t = -0.8; t <= need + 3.2 && ok; t += 0.5) for (const o of [0.3, 1.0, 1.6, 2.4]) {
+      for (let t = -0.8; t <= need + 3.2 && ok; t += 0.5) for (const o of [0.3, 1.0, 1.6, 2.4, 3.4, 4.6]) {
         const x = s[0] + s[2] * t + s[4] * o, z = s[1] + s[3] * t + s[5] * o;
         if (colH(x, z) > 0 || isWater(x, z) || groundY(x, z) > 0.3) { ok = false; break; }
       }

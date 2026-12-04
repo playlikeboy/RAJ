@@ -87,7 +87,7 @@ export function hold(ped, mesh, slot = 'R') {
   const P = ped.ch && ped.ch.P;
   if (slot === 'head') { mesh.position.set(0, 1.97, 0); ped.model.add(mesh); }
   else if (slot === 'face') { mesh.position.set(0, 1.56, 0.14); ped.model.add(mesh); }
-  else if (P) { mesh.position.set(0, -0.66, 0.05); (slot === 'L' ? P.armL : P.armR).add(mesh); }
+  else if (P && P.armL) { mesh.position.set(0, -0.66, 0.05); (slot === 'L' ? P.armL : P.armR).add(mesh); } // [city] box-limb fallback only
   else { mesh.position.set(slot === 'L' ? 0.3 : -0.3, 1.05, 0.25); ped.model.add(mesh); }
   mesh.userData.lifeHeld = ped;
   return mesh;
@@ -121,7 +121,7 @@ const OUTFITS = {
 const _mats = new Map();
 function lm(c) { let m = _mats.get(c); if (!m) { m = new THREE.MeshLambertMaterial({ color: c }); _mats.set(c, m); } return m; }
 function recolor(p, name) {
-  const P = p.ch && p.ch.P, o = OUTFITS[name]; if (!P || !o) return;
+  const P = p.ch && p.ch.P, o = OUTFITS[name]; if (!P || !P.body || !o) return; // [city] skinned characters have no box limbs (P = {})
   if (o.top) { P.body.material = lm(o.top); P.armL.material = P.armR.material = lm(o.top); }
   if (o.bottom) P.legL.material = P.legR.material = lm(o.bottom);
   if (o.skin) P.head.material = lm(o.skin);
