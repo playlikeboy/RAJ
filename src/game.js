@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import { rand, pick, clamp, dist, turnTo, lerp, mat } from './util.js';
-import { X, Z, HALF, CELL, N, pv, rm, collide, colH, los, clampWorld, rayHitWorld, groundY, blocked, districtAt, DNAMES } from './world.js';
+import { collide, colH, los, clampWorld, rayHitWorld, groundY, blocked, districtAt, DNAMES } from './world.js';
+import { PLACES, trafficSpawn, pavementPoint, roadPoint } from './map/nav.js'; // [city] places and roads of Calcutta
 import { Ped, makeChar, animChar, showWeapon, ARJUN, panic } from './actors.js';
 import { Vehicle, nearestVehicle } from './vehicles.js';
 
@@ -14,7 +15,7 @@ export const WEAPONS = {
   bomb: { name: 'Desi Bomb', thrown: true, rate: 0.9 },
 };
 export const WORDER = ['fist', 'lathi', 'revolver', 'rifle', 'tommy', 'bomb'];
-export const HOSPITAL = pv(8, 4, -1), CHOWKI = pv(8, 9, -1), SAFEHOUSE = pv(4, 4, -1);
+export const HOSPITAL = PLACES.hospital, CHOWKI = PLACES.police_thana, SAFEHOUSE = PLACES.home; // [city]
 
 // ---- Effects ---------------------------------------------------------------
 const parts = [], tracers = [];
@@ -335,12 +336,10 @@ function updateHeat(dt) {
   if (w <= 2 && near && (!pl.vehicle || Math.abs(pl.vehicle.fs) < 1.5)) { arrestT += dt; if (arrestT > 2) G.playerDown('busted'); }
   else arrestT = Math.max(0, arrestT - dt * 0.6);
 }
-function spawnCopCar(pp, w) {
-  const i0 = Math.round((pp.x + HALF) / CELL), j0 = Math.round((pp.z + HALF) / CELL);
-  for (let k = 0; k < 8; k++) {
-    const o = pick([[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-1, 2], [1, -2], [-2, -1]]), i = i0 + o[0], j = j0 + o[1];
-    if (i < 0 || i > N || j < 0 || j > N) continue;
-    const x = X(i), z = Z(j);
+function spawnCopCar(pp, w) { // [city]
+  for (let k = 0; k < 4; k++) {
+    const q = trafficSpawn(pp.x, pp.z, 60, 140); if (!q) continue;
+    const { x, z } = q;
     if (G.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 10)) continue;
     const army = w >= 5 && Math.random() < 0.6;
     const v = new Vehicle(army ? 'armylorry' : 'police', x, z, Math.atan2(pp.x - x, pp.z - z), { ai: 'chase', ambient: true, occupants: army ? 4 : 2, occKind: army ? 'soldier' : 'police' });
@@ -350,7 +349,7 @@ function spawnCopCar(pp, w) {
 function spawnCopFoot(pp, w) {
   for (let k = 0; k < 8; k++) {
     const a = rand(6.283), d = rand(45, 75), x = pp.x + Math.sin(a) * d, z = pp.z + Math.cos(a) * d;
-    if (blocked(x, z) || z > 448 || Math.abs(x) > 460 || z < -460) continue;
+    if (blocked(x, z) || !pavementPoint(x, z, 0, 6)) continue; // [city]
     if (k < 5 && los(x, z, pp.x, pp.z)) continue;
     const s = w >= 5 && Math.random() < 0.5;
     new Ped(s ? 'soldier' : 'police', x, z, { mode: 'hostile', weapon: s ? 'rifle' : G.copWeapon() }); return;
@@ -429,23 +428,21 @@ G.addMarker = (o) => {
   G.markers.push(mk); return mk;
 };
 
-const PAMPHLETS = [pv(7, 1), pv(2, 3, 1), pv(0, 6), pv(3, 5, 1), pv(6, 4), pv(9, 2, 1), pv(11, 5), pv(7, 7, 1), pv(4, 9), pv(1, 10, 1), pv(10, 9), pv(8, 11, 1),
-  { x: X(4), z: 512 }, { x: X(8), z: 512 }, { x: X(9) + 36, z: Z(4) + 30 }];
+// [city] freedom pamphlets hidden around Calcutta
+const PAMPHLETS = ['coffee_house', 'presidency_college', 'kumartuli_works', 'jagannath_ghat', 'burrabazar_chowk', 'nukkad_chai_3', 'sealdah_station', 'lal_dighi',
+  'chinese_temple', 'park_st_cemetery', 'kalighat_temple', 'babughat', 'nukkad_chai_9', 'howrah_station', 'nukkad_chai_14'].map((k) => PLACES[k] || PLACES.nukkad_chai).map((p) => ({ x: p.x, z: p.z }));
 export function placePamphlets() {
   for (const k of G.pickups.filter((q) => q.type === 'pamphlet')) removePickup(k);
   PAMPHLETS.forEach((p, id) => { if (!G.save.pamphlets.includes(id)) G.addPickup({ type: 'pamphlet', id, x: p.x, z: p.z, keep: true }); });
 }
 
-const SHOPS = [
+const chaiShop = (k, name) => (PLACES[k] ? [{ ...PLACES[k], type: 'dhaba', name, ch: '☕', color: '#ffd9a0' }] : []);
+const SHOPS = [ // [city]
   { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f' },
-  { ...pv(3, 11, -1), type: 'gun', name: "Lala's Godown — arms", ch: '⚔', color: '#ff9a5a' },
-  { ...pv(4, 7, -1), type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff' },
-  { ...pv(9, 5, -1), type: 'tailor', name: 'Civil Lines Outfitters', ch: '✂', color: '#c9a0ff' },
-  { ...pv(6, 6, 1), type: 'dhaba', name: 'Irani Chai & Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...pv(7, 11, 1), type: 'dhaba', name: 'Bunder Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...pv(1, 5, 1), type: 'dhaba', name: 'Mill Gate Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...rm(2, 8), type: 'garage', name: 'Ustad Motor Garage', ch: '⚙', color: '#9ad0ff', r: 5 },
-  { ...rm(9, 2), type: 'garage', name: 'Cantonment Motor Works', ch: '⚙', color: '#9ad0ff', r: 5 },
+  { ...PLACES.arms_dealer, type: 'gun', name: 'Loha Bhandar — arms', ch: '⚔', color: '#ff9a5a' },
+  { ...PLACES.tailor, type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff' },
+  ...chaiShop('nukkad_chai', 'Nukkad chai'), ...chaiShop('nukkad_chai_5', 'Nukkad chai'), ...chaiShop('nukkad_chai_10', 'Nukkad chai'), ...chaiShop('nukkad_chai_15', 'Nukkad chai'),
+  { ...roadPoint(PLACES.garage.x, PLACES.garage.z), type: 'garage', name: 'Ustad Motor Garage', ch: '⚙', color: '#9ad0ff', r: 5 },
 ];
 function initShops() {
   for (const s of SHOPS) { G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
@@ -491,14 +488,14 @@ function updateShops() {
 const fare = { on: false, stage: 0, pos: null, blip: null, mk: null, t: 0, d: 0 };
 function fareTarget(min, max) {
   const pp = G.playerPos();
-  for (let k = 0; k < 40; k++) { const q = pv(Math.floor(rand(0, 12)), Math.floor(rand(1, 12)), pick([-1, 1])), d = Math.hypot(q.x - pp.x, q.z - pp.z); if (d > min && d < max && !blocked(q.x, q.z)) return q; }
-  return pv(5, 6);
+  const q = pavementPoint(pp.x, pp.z, min, max); // [city]
+  return q || PLACES.burrabazar_chowk;
 }
 function fareSet(stage) {
   if (fare.blip) { G.blips.splice(G.blips.indexOf(fare.blip), 1); fare.mk.remove(); fare.blip = null; }
   fare.stage = stage; if (!stage) { fare.on = false; G.ui.objective(''); return; }
   fare.pos = stage === 1 ? fareTarget(60, 220) : fareTarget(200, 520);
-  const rd = { x: fare.pos.x, z: fare.pos.z - Math.sign(fare.pos.z - Z(Math.round((fare.pos.z + HALF) / CELL))) * 4 };
+  const rd = roadPoint(fare.pos.x, fare.pos.z); // [city]
   fare.pos = rd; fare.t = 0; fare.d = dist(rd, G.playerPos());
   fare.blip = { x: rd.x, z: rd.z, ch: stage === 1 ? '☻' : '⚑', color: '#7fd6ff' }; G.blips.push(fare.blip);
   fare.mk = G.addMarker({ x: rd.x, z: rd.z, r: 5, h: 1.4, color: '#7fd6ff' });

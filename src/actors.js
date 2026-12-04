@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import { mat, rand, pick, clamp, dist, turnTo } from './util.js';
-import { X, Z, HALF, CELL, N, collide, los, clampWorld, roadStep, districtAt, groundY, blocked } from './world.js';
+import { collide, los, clampWorld, districtAt, groundY } from './world.js';
+import { navStep, wanderNext, pavementPoint } from './map/nav.js'; // [city] road + gali graph replaces the grid
 
 // ---- Character models ------------------------------------------------------
 const geoCache = {};
@@ -90,26 +91,9 @@ export class Ped {
     if (this.mode === 'wander') this.initCorner();
   }
 
-  // Pedestrians walk block corner to block corner along the pavements.
-  initCorner() {
-    const i = clamp(Math.round((this.pos.x + HALF) / CELL), 0, N), j = clamp(Math.round((this.pos.z + HALF) / CELL), 0, N);
-    let sx = this.pos.x >= X(i) ? 1 : -1, sz = this.pos.z >= Z(j) ? 1 : -1;
-    if (i + (sx > 0 ? 0 : -1) < 0) sx = 1; if (i + (sx > 0 ? 0 : -1) > N - 1) sx = -1;
-    if (j + (sz > 0 ? 0 : -1) < 0) sz = 1; if (j + (sz > 0 ? 0 : -1) > N - 1) sz = -1;
-    this.c = { i, j, sx, sz }; this.prev = null;
-  }
-  nextCorner() {
-    const { i, j, sx, sz } = this.c;
-    const opts = [{ i: i + sx, j, sx: -sx, sz, w: 4 }, { i, j: j + sz, sx, sz: -sz, w: 4 }, { i, j, sx: -sx, sz, w: 1 }, { i, j, sx, sz: -sz, w: 1 }].filter((c) => {
-      const bx = c.i + (c.sx > 0 ? 0 : -1), bz = c.j + (c.sz > 0 ? 0 : -1);
-      if (bx < 0 || bx > N - 1 || bz < 0 || bz > N - 1) return false;
-      return !(this.prev && c.i === this.prev.i && c.j === this.prev.j && c.sx === this.prev.sx && c.sz === this.prev.sz);
-    });
-    if (!opts.length) { this.prev = null; return; }
-    let t = Math.random() * opts.reduce((a, c) => a + c.w, 0), ch = opts[0];
-    for (const c of opts) { t -= c.w; if (t <= 0) { ch = c; break; } }
-    this.prev = this.c; this.c = ch;
-  }
+  // Pedestrians walk junction to junction along the footpaths and galis. [city]
+  initCorner() { this.c = wanderNext({ x: this.pos.x, z: this.pos.z, node: null, prev: null }); }
+  nextCorner() { this.c = wanderNext({ x: this.pos.x, z: this.pos.z, node: this.c.node, prev: this.c.prev }); }
 
   move(tx, tz, speed, dt) {
     const dx = tx - this.pos.x, dz = tz - this.pos.z;
@@ -126,7 +110,7 @@ export class Ped {
     if (this.wpT <= 0) {
       this.wpT = 0.4;
       const d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
-      this.wp = d < 9 || los(this.pos.x, this.pos.z, tx, tz) ? null : roadStep(this.pos.x, this.pos.z, tx, tz);
+      this.wp = d < 9 || los(this.pos.x, this.pos.z, tx, tz) ? null : navStep(this.pos.x, this.pos.z, tx, tz); // [city]
     }
     if (this.wp) this.move(this.wp.x, this.wp.z, speed, dt); else this.move(tx, tz, speed, dt);
   }
@@ -143,7 +127,7 @@ export class Ped {
     this.speed = 0;
     switch (this.mode) {
       case 'wander': {
-        const tx = X(this.c.i) + this.c.sx * 7.6, tz = Z(this.c.j) + this.c.sz * 7.6;
+        const tx = this.c.x, tz = this.c.z; // [city]
         if (Math.hypot(tx - this.pos.x, tz - this.pos.z) < 0.9) this.nextCorner();
         else this.move(tx, tz, 1.35, dt);
         if (this.stuckT > 2.5) { this.stuckT = 0; this.nextCorner(); }
@@ -260,8 +244,8 @@ let spawnT = 0;
 function ambientKind(x, z) {
   const d = districtAt(x, z), r = Math.random();
   if (r < 0.045) return 'police';
-  if (d === 'civil' || d === 'parade' || d === 'fort' || d === 'cantt') return r < 0.3 ? 'sahib' : r < 0.42 ? 'memsahib' : r < 0.52 && d === 'cantt' ? 'soldier' : r < 0.75 ? 'civ_m' : 'civ_f';
-  if (d === 'docks' || d === 'mills' || d === 'railway') return r < 0.6 ? 'worker' : r < 0.85 ? 'civ_m' : 'civ_f';
+  if (d === 'chowringhee' || d === 'park_st' || d === 'dalhousie' || d === 'maidan') return r < 0.3 ? 'sahib' : r < 0.42 ? 'memsahib' : r < 0.52 && d === 'maidan' ? 'soldier' : r < 0.75 ? 'civ_m' : 'civ_f'; // [city] zone names
+  if (d === 'kidderpore' || d === 'howrah' || d === 'sealdah') return r < 0.6 ? 'worker' : r < 0.85 ? 'civ_m' : 'civ_f';
   return r < 0.55 ? 'civ_m' : r < 0.88 ? 'civ_f' : 'worker';
 }
 export function updatePeds(dt) {
@@ -275,18 +259,13 @@ export function updatePeds(dt) {
     if (d > 150 || (p.mode === 'hostile' && G.wanted === 0 && p.faction === 'police' && d > 70)) { p.remove(); continue; }
     if (!p.dead) n++;
   }
-  const dn = districtAt(pp.x, pp.z), max = dn === 'bazaar' ? 42 : dn === 'farm' || dn === 'sea' ? 14 : 30;
+  const dn = districtAt(pp.x, pp.z), max = dn === 'burrabazar' || dn === 'kumartuli' || dn === 'kalighat' ? 42 : dn === 'village' || dn === 'river' || dn === 'sundarbans' || dn === 'outskirts' ? 14 : 30; // [city]
   for (let k = n < max * 0.6 ? 5 : 1; k > 0 && n < max; k--) if (spawnAmbient(pp)) n++;
 }
 function spawnAmbient(pp) {
-  const a = rand(6.283), d = rand(45, 115), x = pp.x + Math.sin(a) * d, z = pp.z + Math.cos(a) * d;
-  const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
-  if (i < 0 || i > N || j < 0 || j > N) return false;
-  // a pavement point beside the nearest road line
-  const along = Math.random() < 0.5;
-  const sx = pick([-1, 1]) * 7.6, px = along ? clamp(x, -430, 430) : X(i) + sx, pz = along ? Z(j) + sx : clamp(z, -430, 430);
-  if (blocked(px, pz) || pz > 436 || Math.hypot(px - pp.x, pz - pp.z) < 40) return false;
-  new Ped(ambientKind(px, pz), px, pz, { heading: rand(6.28) });
+  const q = pavementPoint(pp.x, pp.z, 45, 115); // [city]
+  if (!q) return false;
+  new Ped(ambientKind(q.x, q.z), q.x, q.z, { heading: rand(6.28) });
   return true;
 }
 /** Send nearby civilians running. */

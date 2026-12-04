@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import { Geo, SHAPES, mat, rand, pick, clamp, dist, angDiff } from './util.js';
-import { X, Z, HALF, CELL, N, collide, los, clampWorld, roadStep, districtAt } from './world.js';
+import { collide, los, clampWorld, districtAt } from './world.js';
+import { navStep, nearestEdge, trafficSpawn, trafficNext, lanePoint, driveRoute } from './map/nav.js'; // [city] road graph replaces the grid
 import { Ped } from './actors.js';
 
 const { cyl, sph } = SHAPES;
@@ -82,18 +83,15 @@ export class Vehicle {
     G.scene.add(this.model); G.vehicles.push(this);
   }
 
-  setTraffic(a, b) { this.ai = 'traffic'; this.driver = true; this.na = a; this.nb = b; }
+  // [city] traffic follows edges of the road graph (src/map/nav.js)
+  setTraffic(edge, dir) { this.ai = 'traffic'; this.driver = true; this.edge = edge; this.dir = dir; }
   nearestTraffic() {
-    const i = clamp(Math.round((this.pos.x + HALF) / CELL), 0, N), j = clamp(Math.round((this.pos.z + HALF) / CELL), 0, N);
-    this.setTraffic({ i, j }, { i, j }); this.pickNext();
+    const e = nearestEdge(this.pos.x, this.pos.z, true);
+    if (!e) { this.ai = null; this.driver = false; return; }
+    const d = (e.b.x - e.a.x) * Math.sin(this.heading) + (e.b.z - e.a.z) * Math.cos(this.heading) >= 0 ? 1 : -1;
+    this.setTraffic(e, d);
   }
-  pickNext() {
-    const A = this.na, B = this.nb;
-    const c = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([di, dj]) => ({ i: B.i + di, j: B.j + dj }))
-      .filter((n) => n.i >= 0 && n.i <= N && n.j >= 0 && n.j <= N && !(n.i === A.i && n.j === A.j));
-    const straight = c.find((n) => n.i - B.i === B.i - A.i && n.j - B.j === B.j - A.j);
-    this.na = B; this.nb = straight && Math.random() < 0.5 ? straight : pick(c);
-  }
+  pickNext() { const n = trafficNext(this.edge, this.dir); this.edge = n.edge; this.dir = n.dir; }
   setRoute(pts, speed) { this.ai = 'route'; this.driver = true; this.route = pts; this.ri = 0; this.routeSpeed = speed; this.arrived = false; }
 
   blockedAhead() {
@@ -111,14 +109,18 @@ export class Vehicle {
   }
   think(dt) {
     this.ignoreT -= dt;
-    if (this.ai === 'traffic') {
-      const A = this.na, B = this.nb, ax = X(A.i), az = Z(A.j), dx = Math.sign(X(B.i) - ax), dz = Math.sign(Z(B.j) - az);
-      const s = (this.pos.x - ax) * dx + (this.pos.z - az) * dz;
-      if (s > CELL - 9 || (!dx && !dz)) { this.pickNext(); return { thr: 0, steer: 0, hb: false }; }
-      const ts = Math.min(s + 9, CELL);
-      let want = s > CELL - 22 || s < 8 ? 5.5 : this.cruise;
+    if (this.ai === 'traffic') { // [city]
+      let e = this.edge, A, B, len, s;
+      for (let k = 0; k < 4; k++) {
+        e = this.edge; A = this.dir > 0 ? e.a : e.b; B = this.dir > 0 ? e.b : e.a; len = e.len || 1;
+        s = ((this.pos.x - A.x) * (B.x - A.x) + (this.pos.z - A.z) * (B.z - A.z)) / len;
+        if (s > len - 7) this.pickNext(); else break;
+      }
+      const junction = B.e.filter((q) => q.drive).length !== 2;
+      let want = (junction && s > len - 20) || s < 6 ? 5.5 : this.cruise;
       if (this.blockedAhead()) { want = 0; this.blockT += dt; if (this.blockT > 5) { this.ignoreT = 2; this.blockT = 0; this.horn(); } } else this.blockT = 0;
-      return this.drive(ax + dx * ts + dz * 3, az + dz * ts - dx * 3, Math.min(want, this.spec.max));
+      const p = lanePoint(e, this.dir, Math.min(s + 9, len));
+      return this.drive(p.x, p.z, Math.min(want, this.spec.max));
     }
     if (this.ai === 'route') {
       const p = this.route[this.ri];
@@ -132,7 +134,7 @@ export class Vehicle {
     const t = this.target || G.player;
     if (t.dead) { this.ai = null; return { thr: 0, steer: 0, hb: true }; }
     const tp = t === G.player ? G.playerPos() : t.pos, d = dist(this.pos, tp);
-    const aim = d < 55 && los(this.pos.x, this.pos.z, tp.x, tp.z) ? tp : roadStep(this.pos.x, this.pos.z, tp.x, tp.z);
+    const aim = d < 55 && los(this.pos.x, this.pos.z, tp.x, tp.z) ? tp : navStep(this.pos.x, this.pos.z, tp.x, tp.z, true); // [city]
     let want = this.spec.max;
     if (this.keep && d < this.keep) want = 0;
     if (this.occupants > 0 && t === G.player && !G.cutscene) {
@@ -225,24 +227,16 @@ export class Vehicle {
   }
 }
 
-/** Lane-following waypoints through a list of [i,j] intersections (keeps left). */
-export function laneRoute(nodes) {
-  const pts = [];
-  for (let k = 0; k < nodes.length - 1; k++) {
-    const ax = X(nodes[k][0]), az = Z(nodes[k][1]), bx = X(nodes[k + 1][0]), bz = Z(nodes[k + 1][1]);
-    const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
-    pts.push({ x: ax + dx * 11 + dz * 3, z: az + dz * 11 - dx * 3 }, { x: bx - dx * 11 + dz * 3, z: bz - dz * 11 - dx * 3 });
-  }
-  return pts;
-}
+/** Driving waypoints along the roads through a list of points {x, z}. [city] */
+export function laneRoute(pts) { return driveRoute(pts); }
 
 let spawnT = 0;
 function ambientType(x, z) {
   const d = districtAt(x, z), r = Math.random();
   if (r < 0.04) return 'police';
-  if (d === 'docks' || d === 'mills' || d === 'railway') return r < 0.45 ? 'lorry' : r < 0.7 ? 'tonga' : 'sedan';
-  if (d === 'civil' || d === 'parade' || d === 'fort') return r < 0.2 ? 'roadster' : r < 0.75 ? 'sedan' : r < 0.9 ? 'tonga' : 'lorry';
-  if (d === 'cantt') return r < 0.4 ? 'armylorry' : 'sedan';
+  if (d === 'kidderpore' || d === 'howrah' || d === 'sealdah') return r < 0.45 ? 'lorry' : r < 0.7 ? 'tonga' : 'sedan'; // [city] zone names
+  if (d === 'chowringhee' || d === 'park_st' || d === 'dalhousie') return r < 0.2 ? 'roadster' : r < 0.75 ? 'sedan' : r < 0.9 ? 'tonga' : 'lorry';
+  if (d === 'maidan') return r < 0.4 ? 'armylorry' : 'sedan';
   return r < 0.4 ? 'tonga' : r < 0.8 ? 'sedan' : 'lorry';
 }
 export function updateVehicles(dt) {
@@ -293,18 +287,16 @@ export function updateVehicles(dt) {
   }
   for (let k = n < 8 ? 4 : 1; k > 0 && n < 15; k--) if (spawnTraffic(pp)) n++;
 }
-function spawnTraffic(pp) {
-  const V = G.vehicles;
-  const i = clamp(Math.round((pp.x + HALF) / CELL) + Math.floor(rand(-3, 4)), 0, N), j = clamp(Math.round((pp.z + HALF) / CELL) + Math.floor(rand(-3, 4)), 0, N);
-  const nb = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), i2 = i + nb[0], j2 = j + nb[1];
-  if (i2 < 0 || i2 > N || j2 < 0 || j2 > N) return false;
-  const parked = Math.random() < 0.22, off = parked ? 5.1 : 3, s = rand(14, 58);
-  const x = X(i) + nb[0] * s + nb[1] * off, z = Z(j) + nb[1] * s - nb[0] * off, d = Math.hypot(x - pp.x, z - pp.z);
-  if (d < 75 || d > 190) return false;
+function spawnTraffic(pp) { // [city]
+  const V = G.vehicles, q = trafficSpawn(pp.x, pp.z, 75, 190);
+  if (!q) return false;
+  const parked = Math.random() < 0.22;
+  let { x, z } = q;
+  if (parked) { const o = Math.max(0, q.edge.w / 2 - 1.3 - q.edge.w / 4); x += Math.cos(q.heading) * o; z -= Math.sin(q.heading) * o; }
   for (const v of V) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 13) return false;
   const type = ambientType(x, z);
-  const v = new Vehicle(parked && type === 'police' ? 'sedan' : type, x, z, Math.atan2(nb[0], nb[1]), { ambient: true });
-  if (!parked) { v.setTraffic({ i, j }, { i: i2, j: j2 }); v.vx = nb[0] * 7; v.vz = nb[1] * 7; }
+  const v = new Vehicle(parked && type === 'police' ? 'sedan' : type, x, z, q.heading, { ambient: true });
+  if (!parked) { v.setTraffic(q.edge, q.dir); v.vx = Math.sin(q.heading) * 7; v.vz = Math.cos(q.heading) * 7; }
   return true;
 }
 export function nearestVehicle(pos, r) {

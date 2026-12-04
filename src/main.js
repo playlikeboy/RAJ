@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import './audio.js';
-import { buildWorld, updateWorld, pv } from './world.js';
+import { buildWorld, updateWorld } from './world.js';
+import { PLACES } from './map/nav.js'; // [city]
 import { updatePeds } from './actors.js';
 import { updateVehicles } from './vehicles.js';
 import { initGame, initSky, updateGame, updateCamera, adaptQuality, placePamphlets, clearHeat, SAFEHOUSE } from './game.js';
@@ -39,7 +40,7 @@ async function init() {
   initGame();
   await eachAsync('init', { THREE, G, assets });
   bindInput(); bindTouch();
-  G.player.pos.set(pv(5, 1).x, 0, pv(5, 1).z);
+  G.player.pos.set(PLACES.howrah_station.x, 0, PLACES.howrah_station.z);
   G.cam.yaw = Math.PI; G.time = 8 * 60;
   const test = G.params.get('test');
   const tsys = test && SYSTEMS.find((x) => x.name === test);
@@ -76,7 +77,7 @@ function startGame(cont) {
   } else {
     G.save = { mission: 0, pamphlets: [], done: false };
     G.money = 0; p.owned = { fist: true }; p.ammo = { revolver: 0, rifle: 0, tommy: 0, bomb: 0 }; p.clip = { revolver: 0, rifle: 0, tommy: 0 }; p.cur = 'fist';
-    p.pos.set(pv(5, 1).x, 0, pv(5, 1).z); G.cam.yaw = Math.PI * 0.75; G.time = 480;
+    p.pos.set(PLACES.howrah_station.x, 0, PLACES.howrah_station.z); G.cam.yaw = Math.PI * 0.75; G.time = 480;
   }
   showWeapon(p.ch, p.cur);
   placePamphlets();

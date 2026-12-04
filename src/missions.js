@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { G } from './state.js';
 import { dist, clamp, mat, rand } from './util.js';
-import { X, Z, pv, rm } from './world.js';
+import { PLACES, roadPoint, pavementPoint } from './map/nav.js'; // [city] places of Calcutta replace the grid
 import { Ped } from './actors.js';
 import { Vehicle, laneRoute } from './vehicles.js';
 import { giveWeapon, removePickup, clearHeat, SAFEHOUSE } from './game.js';
@@ -158,8 +158,12 @@ export function updateMissions(dt) {
 }
 
 // ---- Places ----------------------------------------------------------------
-const STATION = pv(5, 1, -1), IMRAN = pv(4, 4, 1), BALA = pv(5, 11, 1), MILL = pv(1, 7, -1), VILLA = pv(10, 7, -1);
-const PRESS = { x: X(6) + 46, z: Z(9) - 8.2 }, CHOWK = { x: X(5) + 36, z: Z(7) + 36 };
+// [city] mission places come from PLACES (src/map/nav.js)
+const STATION = PLACES.howrah_station, IMRAN = PLACES.imran_house, BALA = PLACES.bhola_godown, MILL = PLACES.seth_gaddi, VILLA = PLACES.seth_mansion;
+const PRESS = PLACES.college_st_press, CHOWK = PLACES.burrabazar_chowk;
+const rp = (p, dx = 0, dz = 0) => roadPoint(p.x + dx, p.z + dz); // nearest point on a drivable road
+const F = (x, z, w) => { const q = pavementPoint(x, z, 0, 30); return q ? [q.x, q.z, w] : [x, z, w]; }; // a free spot near (x, z)
+const QX = (t) => -395 + (t - 470), QZ = 937; // Kidderpore south quay, where the Varuna is berthed
 const E = Math.PI / 2, W = -Math.PI / 2;
 const foe = (A, kind, list, o = {}) => list.map(([x, z, w]) => A.ped(kind, x, z, { ...o, ...(w !== undefined ? { weapon: w } : {}) }));
 
@@ -172,19 +176,19 @@ export const MISSIONS = [
       const imran = A.ped('imran', STATION.x + 2.5, STATION.z + 0.6, { name: 'Imran' }); imran.face = G.player.pos;
       await A.card('SURYAPUR · 1940', 'The Empire is at war in Europe.\nHere rice is rationed, the mills run day and night,\nand every man is selling something.\n\nArjun Rane comes home after two years in jail\nfor a riot he did not start.');
       await A.talk([['Imran', 'Arjun bhai! Two years inside and you still walk like you own the platform.'], ['Arjun', 'They took two years, Imran. Not my legs.'], ['Imran', 'Come. I borrowed a lorry. Do not ask from whom.']]);
-      const lorry = A.veh('lorry', X(5) + 54, Z(1) - 5.1, E);
+      const lp = rp(STATION, 30, 0), lorry = A.veh('lorry', lp.x, lp.z, lp.heading);
       const w = A.failIf(() => lorry.dead, 'The lorry was destroyed.');
       imran.mode = 'follow'; imran.face = null;
       A.obj('Get in the lorry'); A.tip('<b>F</b> — enter or leave a vehicle<br><b>W A S D</b> — drive &nbsp; <b>Space</b> — handbrake<br><b>Mouse</b> — look around');
       await A.enter(lorry);
       A.obj('Drive home to your chawl in Girangaon'); A.tip('Follow the <b>●</b> on the round map.<br><b>M</b> opens the full map. Keep left — this is the Raj.');
       A.chat([['Imran', 'City has changed. Black market in everything — sugar, kerosene, even cloth.'], ['Imran', 'And the moneylender Girdhari has been at your Aai\'s door every week.']]);
-      const home = rm(4, 4);
+      const home = rp(SAFEHOUSE);
       await A.goto(home, 8, { veh: lorry, stop: true });
       A.unwatch(w);
       A.obj('Get out of the lorry'); await A.until(() => !G.player.vehicle);
       await A.talk([['Imran', 'There. Girdhari\'s collectors, right on time.'], ['Arjun', 'Then they can collect from me.']]);
-      const g = foe(A, 'thug', [[home.x + 13, home.z - 8.2], [home.x + 16, home.z - 6.5]], { mode: 'hostile', hp: 70 });
+      const g = foe(A, 'thug', [F(home.x + 13, home.z - 8), F(home.x + 16, home.z - 6)], { mode: 'hostile', hp: 70 });
       A.obj("Beat Girdhari's men"); A.tip('<b>Left click</b> — punch<br><b>Shift</b> — sprint &nbsp; <b>Space</b> — jump');
       await A.dead(g);
       await A.talk([['Imran', 'Ha! Jail food did you good.'], ['Arjun', 'I need work, Imran. Real money. Aai\'s debt will not pay itself.'], ['Imran', 'Then come see me tomorrow. I know a man at the docks.']]);
@@ -200,15 +204,15 @@ export const MISSIONS = [
       await A.goto(BALA, 3, { foot: true, ch: 'B' });
       await A.talk([['Bala', 'So you are the one who did two years and gave no names. I like a quiet man.'], ['Bala', 'A lorry of Manchester cloth sits on the quay under Company guard. I want it in my godown in Mill Lands.'], ['Bala', 'Take this lathi. The guards carry the same.']]);
       A.give('lathi');
-      const L = { x: X(7) + 36, z: Z(12) + 3 };
-      const lorry = A.veh('lorry', L.x, L.z, W);
-      foe(A, 'guard', [[L.x - 7, Z(12) + 9], [L.x + 8, Z(12) + 9], [L.x + 2, Z(12) - 8]], { weapon: 'lathi', guard: true, alertR: 15 });
+      const L = rp(PLACES.kidderpore_dock);
+      const lorry = A.veh('lorry', L.x, L.z, L.heading);
+      foe(A, 'guard', [F(L.x - 7, L.z + 6), F(L.x + 8, L.z + 6), F(L.x + 2, L.z - 8)], { weapon: 'lathi', guard: true, alertR: 15 });
       A.failIf(() => lorry.dead, 'The lorry was destroyed.');
       A.obj('Steal the cloth lorry from the quay');
       await A.enter(lorry);
       A.heat(2);
       A.obj("Drive the lorry to Bala's godown in Mill Lands"); A.chat([['Arjun', 'Company guards and a police whistle. Welcome home.']]);
-      await A.goto(rm(2, 6), 8, { veh: lorry, stop: true });
+      await A.goto(rp(MILL), 8, { veh: lorry, stop: true });
       if (G.wanted > 0) { A.obj('Lose the police before you unload'); A.tip('Break their line of sight until the stars blink out — or buy new clothes at a tailor (✂).'); await A.until(() => G.wanted === 0); }
       await A.talk([['Bala', 'Not a bolt of cloth missing. Imran did not lie about you.'], ['Bala', 'Come to the docks again. There is always work for a man who does not ask questions.']]);
     },
@@ -221,12 +225,12 @@ export const MISSIONS = [
       A.give('lathi');
       A.obj('Go to the chowk in Purana Bazaar');
       await A.goto(CHOWK, 17);
-      const t1 = foe(A, 'thug', [[CHOWK.x + 12, CHOWK.z + 4, 'lathi'], [CHOWK.x - 11, CHOWK.z + 7], [CHOWK.x + 5, CHOWK.z - 13, 'lathi'], [CHOWK.x - 7, CHOWK.z - 12]], { mode: 'hostile' });
+      const t1 = foe(A, 'thug', [F(CHOWK.x + 12, CHOWK.z + 4, 'lathi'), F(CHOWK.x - 11, CHOWK.z + 7), F(CHOWK.x + 5, CHOWK.z - 13, 'lathi'), F(CHOWK.x - 7, CHOWK.z - 12)], { mode: 'hostile' });
       A.obj('Break the Kaala Paani gang'); A.tip('<b>1–6</b> or mouse wheel — change weapon. The lathi hits hard and far.');
       await A.dead(t1);
-      const car = A.veh('sedan', CHOWK.x, Z(7) + 3, W, { color: '#1b1b1f' });
-      const t2 = foe(A, 'thug', [[CHOWK.x - 3, Z(7) + 8.5, 'lathi'], [CHOWK.x + 3, Z(7) + 8.5, 'lathi']], { mode: 'hostile' });
-      const kaliya = A.ped('thug', CHOWK.x, Z(7) + 9.5, { mode: 'hostile', hp: 240, weapon: 'lathi', name: 'Kaliya' });
+      const kp = rp(CHOWK), car = A.veh('sedan', kp.x, kp.z, kp.heading, { color: '#1b1b1f' });
+      const t2 = foe(A, 'thug', [F(kp.x - 3, kp.z + 4, 'lathi'), F(kp.x + 3, kp.z + 4, 'lathi')], { mode: 'hostile' });
+      const kq = F(kp.x, kp.z + 5), kaliya = A.ped('thug', kq[0], kq[1], { mode: 'hostile', hp: 240, weapon: 'lathi', name: 'Kaliya' });
       A.chat([['Kaliya', 'Who is this dog of Bala\'s? Hold him!']]);
       A.obj('Finish Kaliya and his men');
       await A.dead([...t2, kaliya]);
@@ -238,12 +242,12 @@ export const MISSIONS = [
     async run(A) {
       const seth = A.ped('seth', MILL.x + 1.6, MILL.z - 1.2); seth.face = G.player.pos;
       await A.talk([['Seth Dhanraj', 'So this is Bala\'s new bull. Arjun Rane. I remember the name from a strike at my mill.'], ['Arjun', 'I remember the mill.'], ['Seth Dhanraj', 'The past is a bad investment. War is God\'s gift to a trader — sugar and kerosene are worth more than silver.'], ['Seth Dhanraj', 'Five of my crates are hidden around the city. The ration inspectors make their rounds soon. Bring them to my godown first.']]);
-      const car = A.veh('sedan', MILL.x + 10, Z(7) - 5.1, E);
+      const mp = rp(MILL, 10, 0), car = A.veh('sedan', mp.x, mp.z, mp.heading);
       A.obj('Collect the five black-market crates'); A.tip('The crates sit in the middle of the road. Drive through them.');
       A.timer(270);
-      await A.collect([rm(3, 5), rm(6, 3), rm(9, 6), rm(7, 9), rm(4, 10)], '◆', 'Crate');
+      await A.collect(['nukkad_chai_2', 'nukkad_chai_4', 'nukkad_chai_6', 'nukkad_chai_8', 'nukkad_chai_11'].map((k) => rp(PLACES[k] || CHOWK)), '◆', 'Crate');
       A.obj("Deliver the crates to Seth's godown at the docks");
-      await A.goto(rm(4, 11), 8, { stop: true });
+      await A.goto(rp(BALA), 8, { stop: true });
       A.stopTimer();
       await A.talk([['Arjun', 'Five crates. A week\'s sugar for the whole of Girangaon, sitting in one godown.'], ['Arjun', 'And the Seth will sell it back to them at ten times the price.']]);
     },
@@ -255,10 +259,11 @@ export const MISSIONS = [
       await A.talk([['Seth Dhanraj', 'Inspector Harold Pike. I pay him well. I wish to know who else does.'], ['Seth Dhanraj', 'He leaves Police Headquarters at this hour, every week. Follow his car. Do not let him see you.'], ['Seth Dhanraj', 'Take this Webley. A precaution only.']]);
       A.give('revolver', 24);
       A.obj('Take a vehicle and wait near Police Headquarters in the Fort'); A.tip('<b>Right click</b> — aim &nbsp; <b>Left click</b> — fire &nbsp; <b>R</b> — reload');
-      await A.goto(rm(7, 9), 9, { anyVeh: true, stop: true });
-      const car = A.veh('police', X(8) + 30, Z(9) - 3, E, { locked: true, hp: 400, minHp: 150 });
+      const hq = rp(PLACES.lalbazar);
+      await A.goto(hq, 9, { anyVeh: true, stop: true });
+      const cp = rp(PLACES.lalbazar, 30, 0), car = A.veh('police', cp.x, cp.z, cp.heading, { locked: true, hp: 400, minHp: 150 });
       await A.talk([['Arjun', 'There. The Inspector\'s car.']]);
-      car.setRoute(laneRoute([[8, 9], [9, 9], [9, 6], [11, 6], [11, 4], [10, 4]]).slice(1), 10);
+      car.setRoute(laneRoute([cp, rp(PLACES.great_eastern_hotel), rp(PLACES.chowringhee_club || PLACES.grand_hotel), rp(PLACES.park_st_jazz)]), 10);
       A.obj('Tail Inspector Pike — not too close, not too far');
       const b = A.blip(car, 'P', '#6fa3ff');
       let sus = 0;
@@ -268,9 +273,9 @@ export const MISSIONS = [
       const spot = { x: car.pos.x, z: car.pos.z };
       const pike = A.ped('pike', spot.x - 2, spot.z + 5, { weapon: null }); pike.invulnerable = true;
       const munim = A.ped('munim', spot.x - 2, spot.z + 7.5); pike.face = munim.pos; munim.face = pike.pos;
-      const gs = foe(A, 'guard', [[spot.x - 9, spot.z + 8], [spot.x + 5, spot.z + 8], [spot.x - 3, spot.z + 11]]);
+      const gs = foe(A, 'guard', [F(spot.x - 9, spot.z + 8), F(spot.x + 5, spot.z + 8), F(spot.x - 3, spot.z + 11)]);
       await A.talk([['Munim', 'The Seth\'s envelope, Inspector sahib. And the list of union names from his mills.'], ['Pike', 'Tell Bhatia the strike leaders will be in my lock-up by Friday. Same arrangement as the Rane boy.'], ['Arjun', '...The Seth\'s own clerk. He pays Pike himself — so why send me to watch?'], ['Munim', 'Kaun hai udhar?! Guards!']]);
-      pike.remove(); munim.flee(G.player.pos, 20); car.setRoute(laneRoute([[10, 4], [9, 4], [9, 0]]), 16);
+      pike.remove(); munim.flee(G.player.pos, 20); car.setRoute(laneRoute([spot, rp(PLACES.sealdah_station)]), 16);
       for (const g of gs) g.mode = 'hostile';
       A.obj("Kill Seth's guards or get away");
       await A.until(() => gs.every((g) => g.dead) || dist(pp(), spot) > 170);
@@ -284,10 +289,11 @@ export const MISSIONS = [
       await A.talk([['Bala', 'The Night Mail carries the Army payroll. Tonight the strongbox waits in the goods yard at the Junction.'], ['Arjun', 'Guarded.'], ['Bala', 'By men with rifles and no wish to die for the King. Bring me the box and a fifth is yours.']]);
       A.setTime(23); A.rain(true); A.give('revolver', 30);
       A.obj('Go to the goods yard at Suryapur Junction');
-      await A.goto(rm(6, 2), 10);
-      foe(A, 'guard', [[48, -342, 'rifle'], [60, -330], [46, -312], [61, -299, 'rifle'], [-24, -326], [36, -297]], { guard: true, alertR: 26, acc: 0.8 });
+      const Y = { x: -960, z: -520 }; // the goods yard behind Howrah Station
+      await A.goto(Y, 10);
+      foe(A, 'guard', [[Y.x - 2, Y.z - 18, 'rifle'], [Y.x + 10, Y.z - 6], [Y.x - 4, Y.z + 12], [Y.x + 11, Y.z + 25, 'rifle'], [Y.x - 74, Y.z - 2], [Y.x - 14, Y.z + 27]].map(([x, z, w]) => F(x, z, w)), { guard: true, alertR: 26, acc: 0.8 });
       A.obj('Take the payroll strongbox from the yard'); A.tip('Use the sheds and crates as cover. Dead guards drop ammunition.');
-      await A.collect([{ x: 50, z: -324 }], '◆');
+      await A.collect([Y], '◆');
       A.heat(3);
       A.obj('Lose the police'); A.chat([['Arjun', 'Every whistle in the city. Time to disappear.']]);
       await A.until(() => G.wanted === 0);
@@ -302,17 +308,17 @@ export const MISSIONS = [
       const meera = A.ped('meera', PRESS.x + 1.6, PRESS.z - 1, { name: 'Meera' }); meera.face = G.player.pos;
       await A.talk([['Meera', 'Arjun Rane. I teach arithmetic by day. By night this press prints what the Raj has banned.'], ['Arjun', 'I am a thief, teacher-ji. Not a patriot.'], ['Meera', 'You went to jail for mill workers you did not even know. Deliver these bulletins to five drops before the evening patrol. Then tell me what you are.']]);
       A.obj('Deliver the bulletins to the five drops'); A.timer(240);
-      await A.collect([rm(4, 8), rm(3, 5), rm(6, 3), rm(9, 5), rm(7, 7)], '✉', 'Bulletin delivered');
+      await A.collect(['coffee_house', 'presidency_college', 'nukkad_chai_3', 'sealdah_station', 'burrabazar_chowk'].map((k) => PLACES[k] || CHOWK), '✉', 'Bulletin delivered');
       A.stopTimer();
       A.obj('Return to Navjeevan Press');
       await A.goto(PRESS, 7);
       await A.talk([['Meera', 'All five? Then the city reads tomorrow— wait. Whistles.'], ['Meera', 'Pike\'s men. They have found the press!']]);
       A.failIf(() => meera.dead, 'Meera was killed.');
-      const w1 = foe(A, 'police', [[PRESS.x - 30, Z(9) + 2, 'lathi'], [PRESS.x + 28, Z(9) - 2, 'lathi'], [PRESS.x - 34, Z(9) - 3, 'revolver'], [PRESS.x + 34, Z(9) + 3, 'revolver']], { faction: 'enemy', mode: 'hostile', acc: 0.8 });
+      const w1 = foe(A, 'police', [F(PRESS.x - 30, PRESS.z + 2, 'lathi'), F(PRESS.x + 28, PRESS.z - 2, 'lathi'), F(PRESS.x - 34, PRESS.z - 3, 'revolver'), F(PRESS.x + 34, PRESS.z + 3, 'revolver')], { faction: 'enemy', mode: 'hostile', acc: 0.8 });
       w1[0].target = meera; w1[1].target = meera;
       A.obj('Defend Meera and the press');
       await A.dead(w1);
-      const w2 = foe(A, 'police', [[PRESS.x - 60, Z(9), 'revolver'], [PRESS.x + 60, Z(9), 'revolver'], [X(6), Z(9) + 50, 'revolver'], [X(7), Z(9) + 50, 'lathi'], [PRESS.x + 50, Z(9) + 3, 'lathi']], { faction: 'enemy', mode: 'hostile', acc: 0.8 });
+      const w2 = foe(A, 'police', [F(PRESS.x - 60, PRESS.z, 'revolver'), F(PRESS.x + 60, PRESS.z, 'revolver'), F(PRESS.x - 20, PRESS.z + 50, 'revolver'), F(PRESS.x + 20, PRESS.z + 50, 'lathi'), F(PRESS.x + 50, PRESS.z + 3, 'lathi')], { faction: 'enemy', mode: 'hostile', acc: 0.8 });
       w2[3].target = meera;
       A.chat([['Meera', 'More of them from the Fort road!']]);
       await A.dead(w2);
@@ -325,14 +331,14 @@ export const MISSIONS = [
     async run(A) {
       const seth = A.ped('seth', VILLA.x + 1.6, VILLA.z - 1.2); seth.face = G.player.pos;
       await A.talk([['Seth Dhanraj', 'Captain Fenwick of the Gymkhana says no native can drive. I have wagered five thousand rupees that mine can.'], ['Arjun', 'I am your native now?'], ['Seth Dhanraj', 'You are whatever I pay for. His time round the Parade is two minutes. Beat it and a thousand is yours.']]);
-      const car = A.veh('roadster', VILLA.x + 9, Z(7) - 5.1, E, { color: '#8c1c1c' });
+      const vp = rp(VILLA, 9, 0), car = A.veh('roadster', vp.x, vp.z, vp.heading, { color: '#8c1c1c' });
       A.failIf(() => car.dead, 'The Bentley was wrecked.');
       A.obj('Get in the Bentley');
       await A.enter(car);
       for (const n of ['3', '2', '1']) { G.ui.banner(n, '', '#fff', 0.9); G.sfx.click(); await A.wait(1); }
       G.ui.banner('JAO!', '', '#9be08a', 1.2); G.sfx.pickup();
       A.timer(120);
-      await A.race([[11, 7], [11, 11], [9, 11], [9, 12], [12, 12], [12, 8], [10, 8]].map(([i, j]) => ({ x: X(i), z: Z(j) })).concat([rm(10, 7)]));
+      await A.race(['ochterlony_monument', 'grand_hotel', 'indian_museum', 'victoria_memorial', 'fort_william_gate', 'maidan_race_start', 'esplanade_tram_depot'].map((k) => rp(PLACES[k])).concat([rp(VILLA)]));
       A.stopTimer();
       await A.talk([['Seth Dhanraj', 'Ha! Fenwick\'s face — like curdled milk. Money well spent.'], ['Arjun', 'You enjoy owning things, Seth-ji.'], ['Seth Dhanraj', 'Everything in Suryapur is owned, boy. The only question is by whom.']]);
     },
@@ -342,16 +348,16 @@ export const MISSIONS = [
     async run(A) {
       const meera = A.ped('meera', PRESS.x + 1.6, PRESS.z - 1); meera.face = G.player.pos;
       await A.talk([['Meera', 'The Seth has locked out his mill hands. Three weeks without wages. Children in Mill Lands eat once a day.'], ['Meera', 'And his godown at the docks is stacked to the roof with hoarded grain.'], ['Arjun', 'Then the grain is going for a drive.']]);
-      const g0 = rm(8, 11);
-      const lorry = A.veh('lorry', g0.x, Z(11) + 5.1, W, { hp: 260 });
-      foe(A, 'guard', [[g0.x - 8, Z(11) + 8.5], [g0.x + 9, Z(11) + 8.5], [g0.x, Z(11) - 8.5], [g0.x + 16, Z(11) - 8.5, 'rifle'], [g0.x - 18, Z(11) - 8.5]], { guard: true, alertR: 22, acc: 0.85 });
+      const g0 = rp(PLACES.opium_godown || PLACES.kidderpore_dock);
+      const lorry = A.veh('lorry', g0.x, g0.z, g0.heading, { hp: 260 });
+      foe(A, 'guard', [F(g0.x - 8, g0.z + 6), F(g0.x + 9, g0.z + 6), F(g0.x, g0.z - 7), F(g0.x + 16, g0.z - 7, 'rifle'), F(g0.x - 18, g0.z - 7)], { guard: true, alertR: 22, acc: 0.85 });
       A.failIf(() => lorry.dead, 'The grain lorry was destroyed.');
       A.obj("Steal the grain lorry from the Seth's godown at the docks");
       await A.enter(lorry);
       const late = [];
-      const chasers = [[X(10), Z(11)], [X(8), Z(9)]].map(([x, z]) => { const c = A.veh('sedan', x, z, 0, { ai: 'chase', gunner: true, occupants: 2, occKind: 'guard', color: '#1b1b1f' }); c.onDismount = (p) => { late.push(p); M.ents.push(p); }; return c; });
+      const chasers = [rp(g0, 160, 0), rp(g0, 0, -160)].map(({ x, z, heading }) => { const c = A.veh('sedan', x, z, heading, { ai: 'chase', gunner: true, occupants: 2, occKind: 'guard', color: '#1b1b1f' }); c.onDismount = (p) => { late.push(p); M.ents.push(p); }; return c; });
       A.obj('Drive the grain to the mill colony in Mill Lands'); A.chat([['Arjun', 'The Seth\'s gunmen. He will know by tonight who took his grain.']]);
-      await A.goto(rm(1, 5), 8, { veh: lorry, stop: true });
+      await A.goto(rp(PLACES.kalighat_temple), 8, { veh: lorry, stop: true });
       for (const c of chasers) if (!c.dead && c.occupants) { if (dist(c.pos, lorry.pos) < 130) c.dismount(); else c.occupants = 0; }
       if (late.some((p) => !p.dead)) { A.obj('Defend the grain'); await A.dead(late); }
       await A.talk([['Arjun', 'Under the seat — the godown ledger. "Paid to Insp. Pike, Rs 2000, for the Rane matter, 1938."'], ['Arjun', 'The riot. The two years. Dhanraj bought them like a sack of sugar.'], ['Arjun', 'Now I know what I am, Meera.']]);
@@ -363,15 +369,16 @@ export const MISSIONS = [
       const meera = A.ped('meera', IMRAN.x + 1.6, IMRAN.z + 1.2); meera.face = G.player.pos;
       await A.talk([['Meera', 'Pike took Imran at dawn. The Seth wants you to come out where he can see you.'], ['Meera', 'They move him from Headquarters to Central Jail in the Black Maria. Once those gates shut, he is gone.'], ['Arjun', 'Then the van does not arrive.']]);
       A.give('revolver', 24);
-      const van = A.veh('van', X(8) + 32, Z(9) - 3, E, { locked: true, minHp: 80 });
-      const escort = A.veh('police', X(8) + 18, Z(9) - 3, E, { locked: true, ai: 'chase', target: van, keep: 15, occupants: 2 });
+      const vp = rp(PLACES.lalbazar, 32, 0), ep = rp(PLACES.lalbazar, 18, 0);
+      const van = A.veh('van', vp.x, vp.z, vp.heading, { locked: true, minHp: 80 });
+      const escort = A.veh('police', ep.x, ep.z, ep.heading, { locked: true, ai: 'chase', target: van, keep: 15, occupants: 2 });
       escort.occFaction = 'enemy'; escort.occWeapon = 'revolver';
       const cops = [];
       escort.onDismount = (p) => { cops.push(p); M.ents.push(p); };
       A.obj('Intercept the Black Maria near Police Headquarters');
       const b = A.blip(van, 'V', '#6fa3ff'), t0 = G.clock;
       await A.until(() => dist(pp(), van.pos) < 170 || G.clock > t0 + 55);
-      van.setRoute(laneRoute([[8, 9], [9, 9], [9, 5], [11, 5], [11, 10]]).slice(1), 10.5);
+      van.setRoute(laneRoute([{ x: van.pos.x, z: van.pos.z }, rp(PLACES.great_eastern_hotel), rp(PLACES.victoria_memorial), rp(PLACES.kalighat_temple, 0, -60)]), 10.5); // to Alipore jail
       const w = A.failIf(() => van.arrived, 'Imran is inside Central Jail.');
       A.obj('Stop the Black Maria — ram it or shoot it'); A.tip('The blue bar under your health is your vehicle. Garages (⚙) repair it.');
       await A.until(() => van.hp <= 170);
@@ -398,9 +405,9 @@ export const MISSIONS = [
       const im = A.ped('imran', IMRAN.x + 1.6, IMRAN.z + 1.2); im.face = G.player.pos;
       await A.talk([['Imran', 'Four stockpiles. Two on the quay, one on the old maidan, one out west past the fields.'], ['Imran', 'I made these in my cousin\'s kitchen. Light, throw, run. In that order.'], ['Arjun', 'Swadeshi, at least.']]);
       A.give('bomb', 12); A.give('revolver', 24);
-      const spots = [{ x: -150, z: 446 }, { x: 200, z: 446 }, { x: X(9) + 36, z: Z(4) + 20 }, { x: -456, z: -100 }];
+      const spots = [{ x: -425, z: 937 }, { x: -300, z: 937 }, { x: -215, z: 330 }, { ...PLACES.village_square }]; // two on the Kidderpore quay, the Maidan, the village
       const ts = spots.map((s) => A.target(s.x, s.z));
-      for (const s of spots) foe(A, 'guard', [[s.x - 6, s.z - 2], [s.x + 6, s.z + 1], [s.x + 1, s.z - 5, 'rifle']], { guard: true, alertR: 24, acc: 0.85 });
+      for (const s of spots) foe(A, 'guard', [[s.x - 6, s.z - 2], [s.x + 6, s.z + 1], [s.x + 1, s.z - 5, 'rifle']].map(([x, z, w]) => F(x, z, w)), { guard: true, alertR: 24, acc: 0.85 });
       const bs = ts.map((t) => A.blip(t, '✹', '#ff9a3f'));
       A.obj("Destroy the Seth's four stockpiles"); A.tip('<b>6</b> — desi bombs. <b>Left click</b> throws where you look. Stand back.');
       await A.until(() => { let n = 0; ts.forEach((t, i) => { if (t.dead) { n++; if (bs[i]) { A.unblip(bs[i]); bs[i] = null; G.ui.toast(`Stockpile destroyed ${n}/4`); } } }); return n === 4; });
@@ -414,18 +421,18 @@ export const MISSIONS = [
       const meera = A.ped('meera', PRESS.x + 1.6, PRESS.z - 1); meera.face = G.player.pos;
       await A.talk([['Meera', 'The Seth has booked passage on the steamer Varuna. She sails on the evening tide with his gold aboard.'], ['Meera', 'Pike rides with him. If they reach the ship, the mill hands get nothing and you stay a convict forever.'], ['Arjun', 'Then they do not reach the ship.']]);
       A.setTime(18.2); A.rain(true); A.give('revolver', 36);
-      const road = rm(10, 7);
-      const gs = foe(A, 'guard', [[VILLA.x - 8, VILLA.z], [VILLA.x + 8, VILLA.z], [road.x - 16, road.z + 8.4, 'rifle'], [road.x + 16, road.z + 8.4], [VILLA.x - 3, VILLA.z - 9, 'tommy'], [VILLA.x + 4, VILLA.z - 12, 'rifle']], { guard: true, alertR: 32, acc: 0.9 });
-      const limo = A.veh('limo', X(10) + 30, Z(7) + 3, W, { locked: true, minHp: 400 });
-      A.veh('roadster', road.x + 26, Z(7) - 5.1, E, { color: '#1f3d2c' });
+      const road = rp(VILLA);
+      const gs = foe(A, 'guard', [F(VILLA.x - 8, VILLA.z), F(VILLA.x + 8, VILLA.z), F(road.x - 16, road.z + 6, 'rifle'), F(road.x + 16, road.z + 6), F(VILLA.x - 3, VILLA.z - 9, 'tommy'), F(VILLA.x + 4, VILLA.z - 12, 'rifle')], { guard: true, alertR: 32, acc: 0.9 });
+      const lp = rp(VILLA, 30, 0), limo = A.veh('limo', lp.x, lp.z, lp.heading, { locked: true, minHp: 400 });
+      const sp = rp(VILLA, -26, 0); A.veh('roadster', sp.x, sp.z, sp.heading, { color: '#1f3d2c' });
       A.obj('Storm Bhatia Villa in Civil Lines');
       await A.dead(gs);
       await A.talk([['Arjun', 'The limousine — he is running for the docks!']]);
-      const pier = X(6);
-      limo.setRoute([...laneRoute([[11, 7], [10, 7], [10, 12], [6, 12]]).slice(1), { x: pier, z: 446 }, { x: pier, z: 461 }], 17);
-      const pike = A.ped('pike', pier, 486, { guard: true, alertR: 55, name: 'Pike' });
-      const cops = foe(A, 'police', [[pier - 4, 470, 'rifle'], [pier + 4, 477, 'revolver'], [pier - 3, 500, 'rifle'], [pier + 3, 494, 'revolver'], [pier - 2, 506, 'revolver']], { faction: 'enemy', guard: true, alertR: 55, acc: 0.9 });
-      const seth = A.ped('seth', pier, 514, { heading: Math.PI }); seth.invulnerable = true;
+      // the Varuna lies at the Kidderpore south quay; the limo runs down the gap between the godowns
+      limo.setRoute([...laneRoute([{ x: limo.pos.x, z: limo.pos.z }, roadPoint(-409, 1010)]), { x: -409, z: 965 }, { x: -409, z: QZ }, { x: QX(461), z: QZ }], 17);
+      const pike = A.ped('pike', QX(486), QZ, { guard: true, alertR: 55, name: 'Pike' });
+      const cops = foe(A, 'police', [[QX(470), QZ - 2.4, 'rifle'], [QX(477), QZ + 2.4, 'revolver'], [QX(500), QZ - 1.8, 'rifle'], [QX(494), QZ + 1.8, 'revolver'], [QX(506), QZ - 1.2, 'revolver']], { faction: 'enemy', guard: true, alertR: 55, acc: 0.9 });
+      const seth = A.ped('seth', QX(514), QZ, { heading: -Math.PI / 2 }); seth.invulnerable = true;
       const b = A.blip(limo, 'S', '#ff5a4a');
       const w = A.failIf(() => !limo.arrived && dist(pp(), limo.pos) > 290, 'The Seth escaped.');
       A.obj('Chase the Seth to the docks — do not lose him');
@@ -434,7 +441,7 @@ export const MISSIONS = [
       A.obj('Finish Inspector Pike and his men'); A.chat([['Pike', 'Rane! I should have had you hanged in thirty-eight!']]);
       await A.dead([pike, ...cops]);
       A.obj('Confront Seth Dhanraj at the end of the pier');
-      await A.goto({ x: pier, z: 510 }, 4, { foot: true });
+      await A.goto({ x: QX(510), z: QZ }, 4, { foot: true });
       seth.face = G.player.pos;
       await A.talk([['Seth Dhanraj', 'Arjun. Beta. Name a price. Ten thousand. Fifty. I made you — I can make you again.'], ['Arjun', 'You bought two years of my life for two thousand rupees. I read the ledger.'], ['Seth Dhanraj', 'Then shoot, and be a murderer as well as a thief!'], ['Arjun', 'No. The mill hands are walking down this pier behind me. You will explain your godowns to them.'], ['Meera', 'The gold goes back to Mill Lands, Arjun. All of it.'], ['Arjun', 'All of it. ...Most of it.']]);
       G.save.done = true;

@@ -1,5 +1,5 @@
 import { G } from './state.js';
-import { mapCanvas } from './world.js';
+import { mapCanvas, MAP } from './world.js';
 import { WEAPONS } from './game.js';
 
 const $ = (id) => document.getElementById(id);
@@ -64,7 +64,7 @@ function drawMini() {
   g.save(); g.clearRect(0, 0, 190, 190);
   g.beginPath(); g.arc(R, R, R, 0, 6.283); g.clip();
   g.translate(R, R); g.rotate(Math.PI + yaw); g.scale(S, S); g.translate(-pp.x, -pp.z);
-  g.drawImage(mapCanvas, -550, -550);
+  g.drawImage(mapCanvas, MAP.x0, MAP.z0, MAP.size, MAP.size); // [city] 2 m per map pixel
   g.restore();
   const ca = Math.cos(Math.PI + yaw), sa = Math.sin(Math.PI + yaw);
   g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -81,15 +81,15 @@ function drawMini() {
   g.fillStyle = '#fff'; g.font = 'bold 11px Georgia'; const nx = R + (0 * ca - -86 * sa), ny = R + (0 * sa + -86 * ca); g.strokeText('N', nx, ny); g.fillText('N', nx, ny);
 }
 function drawMap() {
-  const c = el.map.querySelector('canvas'), g = c.getContext('2d'), k = 900 / 1100, pp = G.playerPos();
+  const c = el.map.querySelector('canvas'), g = c.getContext('2d'), k = 900 / MAP.size, pp = G.playerPos();
   g.drawImage(mapCanvas, 0, 0, 900, 900);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const b of G.blips) {
-    const p = bpos(b), x = (p.x + 550) * k, y = (p.z + 550) * k;
+    const p = bpos(b), x = (p.x - MAP.x0) * k, y = (p.z - MAP.z0) * k;
     g.font = `bold ${b.small ? 17 : 24}px Georgia`; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(b.ch, x, y); g.fillStyle = b.color; g.fillText(b.ch, x, y);
   }
   const h = G.player.vehicle ? G.player.vehicle.heading : G.player.heading;
-  g.save(); g.translate((pp.x + 550) * k, (pp.z + 550) * k); g.rotate(Math.PI - h);
+  g.save(); g.translate((pp.x - MAP.x0) * k, (pp.z - MAP.z0) * k); g.rotate(Math.PI - h);
   g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.stroke(); g.fill(); g.restore();
 }
 
