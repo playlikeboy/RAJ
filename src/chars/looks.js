@@ -21,7 +21,7 @@ export const SKIN = {
 const HAIR = ['#15110e', '#1c1510', '#221a14', '#100c0a', '#2a2018'];
 const GREY = ['#6a6460', '#8a8480', '#a8a4a0', '#c8c4c0'];
 const EURO_HAIR = ['#7a5a3a', '#4a3424', '#b08a4a', '#5a4030', '#8a6a3a', '#2a1e16'];
-const KURTA = ['#ece5d3', '#f4efe2', '#c9b79a', '#9aa886', '#8aa0b0', '#b89a7a', '#d9c49a', '#a67c5b', '#e8dcc0', '#b8c4c8'];
+const KURTA = ['#ece5d3', '#f4efe2', '#e2dccb', '#9aa886', '#8aa0b0', '#7a8a6a', '#e8e0c0', '#6a7a9a', '#e8dcc0', '#b8c4c8', '#8a3a3a', '#4a5a7a'];
 const WHITE = ['#f4efe2', '#ece5d3', '#f1ede2', '#e8e2d2'];
 const SARI = ['#c2362b', '#d98a1f', '#2f7a5a', '#7a2f6b', '#2f5f9a', '#e0b23a', '#b03a5a', '#3d8a8a', '#8a2a2a', '#5a3a8a', '#d86a4a', '#2a6a4a'];
 const BORDER = ['#b3121e', '#d4a22a', '#1f4a2a', '#2a2a6a', '#7a1a3a', '#f0e0b0'];
@@ -54,15 +54,15 @@ const shorts = (c) => ({ outfit: { bottom: c, leg: 0.5, looseBot: 0.02 } });
 
 // Tops
 const kurta = (c = pick(KURTA), len = 'knee', sleeve = 1.0) => ({
-  outfit: { top: c, sleeve, neck: 0.085, vneck: 0.1, looseTop: 0.016 },
-  cloth: [{ type: 'tube', top: 'hip', hem: len, flare: 0.07, ease: 0.045, legFollow: 0.9, color: c }],
+  outfit: { top: c, sleeve, neck: 0.085, vneck: 0.1, looseTop: 0.028 },
+  cloth: [{ type: 'tube', top: 'hip', hem: len, flare: 0.035, ease: 0.04, legFollow: 0.9, color: c }],
 });
-const shirt = (c, sleeve = 1.0) => ({ outfit: { top: c, sleeve, neck: 0.085, vneck: 0.06, looseTop: 0.012 } });
+const shirt = (c, sleeve = 1.0) => ({ outfit: { top: c, sleeve, neck: 0.085, vneck: 0.06, looseTop: 0.02 } });
 const ganji = (c = '#efeadc') => ({ outfit: { top: c, sleeve: 0.0, neck: 0.125, vneck: 0.04, looseTop: 0.006 } });
 const bare = () => ({ outfit: { top: null } });
 const waistcoat = (c) => ({ outfit: { vest: c, vestSleeve: 0, vestOpen: 0.0, vestLen: 0.02, vestNeck: 0.1, vestV: 0.16 } });
 const jacket = (c, shirtC = '#f4f2ec', tie = null, open = 0.0) => ({ outfit: { top: shirtC, sleeve: 1.0, neck: 0.075, vneck: 0.0, vest: c, vestSleeve: 1.0, vestOpen: open, vestLen: -0.2, vestNeck: 0.095, vestV: 0.13, tie }, cloth: [{ type: 'tube', top: 'hip', hem: 'crotch', ease: 0.035, flare: 0.02, legFollow: 0.3, color: c }] });
-const achkan = (c) => ({ outfit: { top: c, sleeve: 1.0, neck: 0.07, vneck: 0, looseTop: 0.018 }, cloth: [{ type: 'tube', top: 'hip', hem: 'knee', ease: 0.04, flare: 0.05, legFollow: 0.6, color: c }] });
+const achkan = (c) => ({ outfit: { top: c, sleeve: 1.0, neck: 0.07, vneck: 0, looseTop: 0.026 }, cloth: [{ type: 'tube', top: 'hip', hem: 'knee', ease: 0.04, flare: 0.05, legFollow: 0.6, color: c }] });
 
 const sari = (c = pick(SARI), border = pick(BORDER), blouse, o = {}) => ({
   outfit: { top: blouse || (chance(0.5) ? c : pick(['#f4efe2', '#7a2f2f', '#2a2a4a', '#d4a22a'])), sleeve: o.sleeve === undefined ? 0.36 : o.sleeve, neck: 0.105, vneck: 0.03, midriff: o.midriff === false ? null : [0.32, 0.48], bottom: c, leg: 1.02, waist: 0.3 },
@@ -131,7 +131,7 @@ export const KIND_LOOKS = {
   marwari() {
     const hc = pick(HAIR);
     return merge(M({ skin: pick(SKIN.indian), shape: pick(['avg', 'heavy', 'heavy']), hair: null, head: [{ type: 'pagri', color: pick(['#c9402f', '#e0b23a', '#d98a1f', '#b03a5a', '#f2c84a']), color2: chance(0.5) ? pick(['#2f7a5a', '#f4efe2', '#b3121e']) : null }, tache('thick', hc)] }),
-      dhoti(pick(WHITE)), achkan(pick(['#f4efe2', '#e8dcc0', '#d9c49a'])), shoes('#5a3a24'));
+      dhoti(pick(WHITE)), achkan(pick(['#f4efe2', '#e8dcc0', '#efe4c8', '#7a1a2a', '#2f4a3a'])), shoes('#5a3a24'));
   },
   // coolie: bare chest or ganji, short dhoti, red head pad, barefoot
   coolie() {
@@ -193,7 +193,7 @@ export const KIND_LOOKS = {
   },
   sailor() { // lascar / merchant sailor
     return merge(M({ skin: pick(SKIN.indian.concat(SKIN.fair)), shape: 'strong', hair: maleHair(null, 'Hair_Buzzed'), head: [{ type: 'sailor' }, chance(0.5) ? tache() : null].filter(Boolean) }),
-      trousers('#f0f0ea'), shirt('#f0f0ea', 0.4), { outfit: { vest: null, top2: '#1c2440', topPat: 0, belt: '#2a1e16' } }, shoes('#1a1410'));
+      trousers('#1c2440'), shirt('#f0f0ea', 0.4), { outfit: { top2: '#2a3a6a', topPat: 3, belt: '#2a1e16' }, cloth: [{ type: 'shawl', color: '#1c2440', len: 'chest', width: 0.12 }] }, shoes('#1a1410'));
   },
   sadhu() {
     const hc = pick(GREY);

@@ -128,7 +128,7 @@ function reshape(src, bones, bd, shape) {
     }
     pos.setXYZ(i, out.x, out.y, out.z);
   }
-  smooth(geo, shape.smooth === undefined ? 10 : shape.smooth);
+  smooth(geo, shape.smooth === undefined ? 18 : shape.smooth);
   geo.computeBoundingBox();
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.3);
   return geo;
@@ -409,7 +409,7 @@ function proceduralClips(T, C) {
  * The animation rig stands like a body-builder (arms held off the lats, wide feet). Rotate the
  * upper arms and thighs a few degrees toward the body in every clip so people stand naturally.
  */
-const ADDUCT = { upperarm_l: 9, upperarm_r: 9, thigh_l: 3.5, thigh_r: 3.5 };
+const ADDUCT = { upperarm_l: 9, upperarm_r: 9, thigh_l: 6, thigh_r: 6 };
 function adduct(tracks, T) {
   const { bd } = T, F = bd.fwd;
   const offs = {};

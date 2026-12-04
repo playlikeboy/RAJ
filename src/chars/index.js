@@ -50,6 +50,8 @@ register({
       keys.forEach((k, i) => { loaded[k] = got[i]; });
       loaded.meta = await assets.json(URL.meta).catch(() => null);
       try { prepare(loaded); } catch (e) { console.error('[chars] prepare failed', e); LIB.ready = false; }
+      // warm the garment and head-piece caches so street spawns do not hitch
+      if (LIB.ready) for (const k of [...Object.keys(KIND_LOOKS), ...Object.keys(STORY)]) { const c = createCharacter(k); if (c) c.dispose(); }
     });
   },
   init(ctx) {
@@ -114,6 +116,7 @@ register({
     else testCam = { pos: new THREE.Vector3(base.x, base.y + 1.6, z0 - 9.5), at: new THREE.Vector3(base.x, base.y + 0.95, z0) };
     // close-ups for screenshots: G.chars.view(i, dist, height, side)
     g.chars.view = (i, d = 2.8, y = 1.0, sd = 0, back = 0) => { const x = x0 + i * span; testCam = { pos: new THREE.Vector3(x + sd, base.y + y + 0.2, back ? z0 + d : z0 - d), at: new THREE.Vector3(x, base.y + y, z0) }; };
+    g.chars.freeCam = () => { testCam = null; g.player.model.visible = true; g.cutscene = false; testChars.length = 0; };
     g.chars.viewAll = () => { testCam = { pos: new THREE.Vector3(base.x, base.y + 1.6, z0 - 9.5), at: new THREE.Vector3(base.x, base.y + 0.95, z0) }; };
     const cx = g.params && g.params.get('cx');
     if (cx) { const i = +cx; testCam = { pos: new THREE.Vector3(x0 + i * span, base.y + 1.5, z0 - 1.6), at: new THREE.Vector3(x0 + i * span, base.y + 1.35, z0) }; }

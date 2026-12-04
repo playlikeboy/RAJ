@@ -237,15 +237,17 @@ export class Character {
     if (this.dead) return;
     this.dead = true; this.down = true; this.shot = null;
     const v = variant === undefined ? (Math.random() * 3) | 0 : variant;
-    const name = ['death', 'death_b', 'death'][v];
+    const name = ['death', 'death_b', 'hit_knock'][v];
     const ts = v === 1 ? 1.5 : 1.1;
     this.up.play(name, { once: true, ts, fade: 0.12 }); this.lo.play(name, { once: true, ts, fade: 0.12 });
+    // knocked back: then settle into a lying pose
+    this.deathNext = v === 2 ? { at: this.t + (this.clips.hit_knock ? this.clips.hit_knock.duration / ts : 0.6) * 0.7, clip: 'lie_b' } : null;
     this.setWeapon(null);
   }
   /** Arrested: kneel with hands up until revive(). */
   surrender() { this.down = true; this.shot = null; this.state = 'surrender'; }
   revive() {
-    this.dead = false; this.down = false; this.state = null; this.shot = null;
+    this.dead = false; this.down = false; this.state = null; this.shot = null; this.deathNext = null;
     this.lo.cur = this.up.cur = null; this.mixer.stopAllAction();
     this.applyBase(0);
   }
@@ -289,6 +291,10 @@ export class Character {
         this.idleName = this.look.idle || opts[(Math.random() * opts.length) | 0];
       }
     }
+    if (this.dead && this.deathNext && this.t >= this.deathNext.at) {
+      const c = this.deathNext.clip; this.deathNext = null;
+      this.lo.play(c, { fade: 0.35 }); this.up.play(c, { fade: 0.35 });
+    }
     if (this.shot && this.t >= this.shot.end) { this.shot = null; this.applyBase(0.18); }
     else this.applyBase();
     // LOD by distance to the camera
@@ -296,7 +302,7 @@ export class Character {
     if (cam) {
       this.root.getWorldPosition(_wp);
       const d2 = _wp.distanceToSquared(cam);
-      lvl = d2 < 400 ? 0 : d2 < 2500 ? 1 : 2;
+      lvl = d2 < 225 ? 0 : d2 < 2500 ? 1 : 2;
       every = lvl === 0 ? 1 : lvl === 1 ? 2 : 4;
       if (frustum) { _sph.center.copy(_wp); _sph.center.y += 0.9; _sph.radius = 1.3; if (!frustum.intersectsSphere(_sph)) every = 8; }
     }

@@ -294,7 +294,7 @@ const HEAD = {
   headcloth(M, o) { // coolie's head pad (bira) and folded gamchha
     const g = new THREE.TorusGeometry(0.75, 0.22, 8, 20); g.rotateX(Math.PI / 2);
     const top = lathe([[0.9, 0], [0.8, 0.03], [0, 0.04]]);
-    return [colorize(onHead(g, M, { y: M.top - 0.02 }), o.color || '#b3261e', (x, y, z) => (Math.sin(x * 120) * Math.sin(z * 120) > 0 ? 1 : 0.75)), colorize(onHead(top, M, { y: M.top - 0.0 }), o.color || '#b3261e', () => 0.9)];
+    return [colorize(onHead(g, M, { y: M.top - 0.025, sy: M.rx * 0.6 }), o.color || '#b3261e', (x, y, z) => (Math.sin(x * 120) * Math.sin(z * 120) > 0 ? 1 : 0.75)), colorize(onHead(top, M, { y: M.top - 0.0 }), o.color || '#b3261e', () => 0.9)];
   },
   ghunghat(M, o) { // the end of the sari drawn over the head
     const g = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.62);

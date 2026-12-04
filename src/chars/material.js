@@ -49,10 +49,12 @@ vec4 cover(vec4 part, vec3 t, vec3 p) {
   float hole = max(step(nr, uNeck.x), vf * step(abs(d.x), (d.y + uNeck.x * 0.6 + uNeck.y) * 0.5));
   float vhole = max(step(nr, uVestNeck.x), vf * step(abs(d.x), (d.y + uVestNeck.x * 0.6 + uVestNeck.y) * 0.45));
   float mid = step(uMid.x, t.x) * step(t.x, uMid.y);
-  float top = part.x * step(uWaist, t.x) * (1.0 - hole) * (1.0 - mid) + part.y * step(t.y, uSleeve);
+  // the base of the neck counts as torso, so the collar edge follows the round/V opening
+  float torso = min(1.0, part.x + part.w * step(p.y, uNeckP.y + 0.035));
+  float top = torso * step(uWaist, t.x) * (1.0 - hole) * (1.0 - mid) + part.y * step(t.y, uSleeve);
   float bot = part.z * step(t.z, uLeg) + part.x * step(t.x, uWaist);
   float vOpen = uVestOpen + max(0.0, t.x - 0.55) * 0.35;
-  float vest = (part.x * step(uVestLen, t.x) * (1.0 - vhole) * (1.0 - step(0.0, front) * step(abs(p.x), vOpen) * step(d.y, -0.02)) + part.y * step(t.y, uVestArm)) * uVest.a;
+  float vest = (torso * step(uVestLen, t.x) * (1.0 - vhole) * (1.0 - step(0.0, front) * step(abs(p.x), vOpen) * step(d.y, -0.02)) + part.y * step(t.y, uVestArm)) * uVest.a;
   float feet = part.z * max(step(uShoeTop, t.z) * uShoe.a, step(uSockFrom, t.z) * uSock.a);
   return vec4(top * uTop.a, bot * uBot.a, vest, feet);
 }
@@ -174,7 +176,7 @@ float ghash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
   if (vKind > 0.5) b = max(b, max(step(1.0 - bw * 1.4, uv.x), step(uv.x, bw * 1.4)));
   if (bw > 0.0) c = mix(c, uC3, b);
   // vertical folds
-  float fold = 0.9 + 0.1 * sin(uv.x * 6.2831 * (vKind > 0.5 ? 3.0 : 14.0));
+  float fold = 0.95 + 0.05 * sin(uv.x * 6.2831 * (vKind > 0.5 ? 3.0 : 9.0));
   diffuseColor.rgb = c * fold * (0.97 + 0.06 * ghash(floor(uv * 300.0)));
 }`);
 }
