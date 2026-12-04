@@ -262,7 +262,7 @@ function updatePlayer(dt) {
     p.pos.x += dx * sp * dt; p.pos.z += dz * sp * dt; p.phase += sp * dt * 2.0;
   } else p.speed = 0;
   if (aiming || p.faceT > 0) p.heading = turnTo(p.heading, yaw, 16 * dt);
-  collide(p.pos, 0.4); clampWorld(p.pos, 0.5);
+  collide(p.pos, 0.4); if (!G.indoor) clampWorld(p.pos, 0.5); // [interiors] rooms sit outside the map
   const gy = groundY(p.pos.x, p.pos.z);
   if (G.pressed.Space && p.pos.y <= gy + 0.01 && !cut) p.vy = 5.2;
   p.vy -= 15 * dt; p.pos.y += p.vy * dt;
@@ -437,18 +437,21 @@ export function placePamphlets() {
 }
 
 const SHOPS = [
-  { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f' },
-  { ...pv(3, 11, -1), type: 'gun', name: "Lala's Godown — arms", ch: '⚔', color: '#ff9a5a' },
-  { ...pv(4, 7, -1), type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff' },
-  { ...pv(9, 5, -1), type: 'tailor', name: 'Civil Lines Outfitters', ch: '✂', color: '#c9a0ff' },
-  { ...pv(6, 6, 1), type: 'dhaba', name: 'Irani Chai & Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...pv(7, 11, 1), type: 'dhaba', name: 'Bunder Dhaba', ch: '☕', color: '#ffd9a0' },
-  { ...pv(1, 5, 1), type: 'dhaba', name: 'Mill Gate Dhaba', ch: '☕', color: '#ffd9a0' },
+  // [interiors] indoor: true = the menu now lives inside the shop's room (src/interiors)
+  { ...SAFEHOUSE, type: 'safe', name: 'Your kholi (safehouse)', ch: '⌂', color: '#7fd67f', indoor: true },
+  { ...pv(3, 11, -1), type: 'gun', name: "Lala's Godown — arms", ch: '⚔', color: '#ff9a5a', indoor: true },
+  { ...pv(4, 7, -1), type: 'tailor', name: 'Empire Tailors', ch: '✂', color: '#c9a0ff', indoor: true },
+  { ...pv(9, 5, -1), type: 'tailor', name: 'Civil Lines Outfitters', ch: '✂', color: '#c9a0ff', indoor: true },
+  { ...pv(6, 6, 1), type: 'dhaba', name: 'Irani Chai & Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...pv(7, 11, 1), type: 'dhaba', name: 'Bunder Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
+  { ...pv(1, 5, 1), type: 'dhaba', name: 'Mill Gate Dhaba', ch: '☕', color: '#ffd9a0', indoor: true },
   { ...rm(2, 8), type: 'garage', name: 'Ustad Motor Garage', ch: '⚙', color: '#9ad0ff', r: 5 },
   { ...rm(9, 2), type: 'garage', name: 'Cantonment Motor Works', ch: '⚙', color: '#9ad0ff', r: 5 },
 ];
+G.SHOPS = SHOPS; // [interiors]
+G.shopMenu = (s) => G.ui.menu(s.name, () => shopItems(s)); // [interiors] shop menus opened from inside rooms
 function initShops() {
-  for (const s of SHOPS) { G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
+  for (const s of SHOPS) if (!s.indoor) { /* [interiors] */ G.addMarker({ x: s.x, z: s.z, r: s.r || 1.5, h: 1.2, color: s.color }); G.blips.push({ x: s.x, z: s.z, ch: s.ch, color: s.color, small: true, name: s.name }); }
 }
 function buy(price, fn) { return () => { if (G.money < price) { G.ui.toast('Not enough rupees.'); G.sfx.click(); return; } G.money -= price; fn(); G.sfx.cash(); }; }
 function shopItems(s) {
@@ -479,6 +482,7 @@ function updateShops() {
   if (G.cutscene || G.player.dead) return;
   const p = G.player, pp = G.playerPos();
   for (const s of SHOPS) {
+    if (s.indoor) continue; // [interiors]
     const g = s.type === 'garage';
     if (Math.hypot(s.x - pp.x, s.z - pp.z) > (s.r || 1.5) + 0.6 || g !== !!p.vehicle) continue;
     G.ui.prompt(`E — ${s.name}`);

@@ -116,7 +116,7 @@ export class Ped {
     this.heading = turnTo(this.heading, Math.atan2(dx, dz), 9 * dt);
     const bx = this.pos.x, bz = this.pos.z;
     this.pos.x += Math.sin(this.heading) * speed * dt; this.pos.z += Math.cos(this.heading) * speed * dt;
-    collide(this.pos, 0.35); clampWorld(this.pos, 0.4);
+    collide(this.pos, 0.35); if (!this.indoor) clampWorld(this.pos, 0.4); // [interiors]
     this.speed = speed;
     if (Math.hypot(this.pos.x - bx, this.pos.z - bz) < speed * dt * 0.3) this.stuckT += dt; else this.stuckT = Math.max(0, this.stuckT - dt);
   }
