@@ -21,7 +21,9 @@ function apply(G, name, setWeather) {
   if (G.ui && G.ui.toast) G.ui.toast(`render test: ${name}`);
 }
 
-export async function runTest({ G }, { setQuality, setWeather }) {
+export async function runTest({ G }, { setQuality, setWeather, setDOF }) {
+  const dofp = G.params.get('dof'); // e.g. dof=4.5,4 -> focus 4.5 m, aperture 4
+  if (dofp) { const [f, a] = dofp.split(',').map(Number); setDOF({ focus: f, aperture: a || 3 }); }
   const ld = document.getElementById('loading'); if (ld) ld.style.display = 'none'; // main.js leaves it up on ?test=
   const q = G.params.get('q');
   setQuality(q === null ? 2 : +q);

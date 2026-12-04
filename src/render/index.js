@@ -237,7 +237,7 @@ register({
     updatePost(dt);
     renderPost(dt);
   },
-  test: (ctx) => runTest(ctx, { setQuality, setWeather }),
+  test: (ctx) => runTest(ctx, { setQuality, setWeather, setDOF }),
 });
 
 /** The first world's sea is a flat Lambert quad below the quay; give it real water. */

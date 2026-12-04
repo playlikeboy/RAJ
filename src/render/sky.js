@@ -61,8 +61,7 @@ void main() {
 	// night sky: deep blue, a little warm city glow low down
 	sky += night * ( vec3( 0.0035, 0.006, 0.014 ) * ( 1.0 - 0.6 * d.y ) + cityGlow * exp( - d.y * 9.0 ) );
 	// overcast: flatten and grey the sky
-	float lum = dot( sky, vec3( 0.2126, 0.7152, 0.0722 ) );
-	sky = mix( sky, vec3( lum ) * vec3( 0.92, 0.97, 1.02 ) * ( 0.9 - 0.25 * d.y ), overcast * 0.85 );
+	sky = mix( sky, fogCol * vec3( 0.96, 0.98, 1.03 ) * ( 1.0 - 0.3 * d.y ), overcast * 0.9 );
 
 	float cs = dot( dir, sunDir );
 	// sun disc (behind clouds below)
@@ -105,7 +104,7 @@ void main() {
 		vec2 uv = dir.xz / ( dir.y + 0.08 ) * 0.9 + vec2( time * 0.004, time * 0.0015 );
 		float n = clamp( fbm( uv * 1.6, time * 0.002 ) * 0.7 + 0.5, 0.0, 1.0 );
 		float region = noise( uv * 0.35 + 7.0 ) * 0.37 + 0.5;
-		float cov = clamp( cover + ( region - 0.5 ) * 0.5, 0.0, 1.0 );
+		float cov = clamp( cover + ( region - 0.5 ) * 0.5 * ( 1.0 - overcast ), 0.0, 1.0 );
 		float th = 1.0 - cov;
 		float m = smoothstep( th, th + 0.28, n );
 		float depth = max( 0.0, n - th );
@@ -114,12 +113,13 @@ void main() {
 		float shade = exp( - max( 0.0, n2 - th ) * 5.0 * ( 0.6 + density ) );
 		float silver = clamp( 0.51 / pow( 1.49 - cs * 1.4, 1.5 ), 0.0, 3.0 ) * m * ( 1.0 - m ) * 4.0;
 		vec3 cc = ambLight * ( 0.75 - 0.35 * overcast ) + sunLight * ( shade * 0.85 + silver * 0.3 ) * ( 1.0 - overcast * 0.8 );
-		cc *= 1.0 - 0.5 * overcast; // monsoon cloud is dark underneath
+		cc = mix( cc, ambLight * 0.75, overcast * 0.8 ); // monsoon cloud is an even dark grey underneath
 		cc += cityGlow * night * 2.0 * ( 1.0 - dir.y );
 		// lightning lights the clouds from inside
 		float fl = flash * ( 0.4 + 1.6 * exp( - length( dir.xz / ( dir.y + 0.1 ) - flashPos ) * 0.8 ) );
 		cc += vec3( 0.8, 0.85, 1.0 ) * fl * 2.5;
 		float alpha = ( 1.0 - exp( - depth * ( 4.0 + density * 14.0 ) ) ) * smoothstep( 0.0, 0.08, dir.y );
+		alpha = max( alpha, overcast * 0.85 ); // a monsoon sky has no gaps
 		vec3 aerial = mix( col, cc, mix( 1.0, Fex.g, 0.6 ) );
 		col = mix( col, aerial, clamp( alpha * 1.4, 0.0, 1.0 ) );
 	}

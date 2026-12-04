@@ -98,7 +98,7 @@ const WET_ROUGH = /* glsl */`
 const WET_NORMAL = /* glsl */`
 #if defined( USE_FOG ) && defined( STANDARD )
 	if ( rWet.w > 0.01 && rPud > 0.01 ) {
-		vec2 rG = rRipple( vRWorld.xz * 3.2, rWet.z ) * rWet.w * 0.18;
+		vec2 rG = rRipple( vRWorld.xz * 3.2, rWet.z ) * rWet.w * 0.09;
 		normal = normalize( mix( normal, ( viewMatrix * vec4( normalize( vec3( - rG.x, 1.0, - rG.y ) ), 0.0 ) ).xyz, rPud ) );
 	}
 #endif
