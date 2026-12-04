@@ -94,6 +94,15 @@ async function destroyAll(A, ts, what, onHit) {
     return n === ts.length;
   }, () => { for (const t of ts) if (!t.dead) t.damage(1e6); });
 }
+/** A.leap that can never hang the script: it also ends after 3 s, and the test bot can force it. */
+async function jump(A, to, o = {}) {
+  let done = false;
+  const finish = () => { if (done) return; done = true; if (o.then) o.then(to); };
+  A.leap(to, { ...o, then: finish });
+  const t0 = G.clock;
+  await A.until(() => done || G.clock > t0 + 3, () => {});
+  if (!done) { const q = to.pos || to; G.player.pos.set(q.x, o.endY || 0, q.z); finish(); }
+}
 async function loseHeat(A) { if (G.wanted > 0) { A.obj('Lose the police'); await A.until(() => G.wanted === 0, () => G.setHeat(0)); } }
 /** Cheat for a vehicle on a route: put it at the end. */
 const finishRoute = (v) => () => { const p = v.route && v.route[v.route.length - 1]; if (p) v.pos.set(p.x, 0, p.z); v.ri = v.route ? v.route.length : 0; v.arrived = true; };
@@ -163,11 +172,11 @@ const CH4 = [
       A.chat([['Imran', 'Ride the roof like the college boys! The conductor never looks up!']]);
       await A.chase(tram, { catchR: 5, far: 170, name: 'the tram', escapeMsg: 'The film reached Lalbazar.' });
       // ★ leap onto the tram roof and ride it down Chowringhee
-      await A.leap(tram, { height: 3.5, endY: 3, then: () => A.ride(G.player, tram, { x: 0, y: 3, z: -3 }, { face: true }) });
+      await jump(A, tram, { height: 3.5, endY: 3, then: () => A.ride(G.player, tram, { x: 0, y: 3, z: -3 }, { face: true }) });
       await A.cutscene([shot(A.orbit(tram, Math.PI / 2, 12, 6), tram, 2.4, 'Arjun', 'Hold on to the pole, hold on to the pole...'), shot(A.orbit(tram, Math.PI * 0.85, 6, 4.5), thief, 2.2, 'Pickpocket', 'Arre baap! He is on the roof!')]);
       star('Riding the tram roof');
       A.unpin(thief); thief.pos.set(tram.pos.x + 3, 0, tram.pos.z + 3); thief.flee(G.player.pos, 60);
-      await A.leap({ x: tram.pos.x - 3, z: tram.pos.z - 3 }, { height: 2, y: 3 });
+      await jump(A, { x: tram.pos.x - 3, z: tram.pos.z - 3 }, { height: 2, y: 3 });
       A.unpin(G.player);
       A.obj('Run the pickpocket down');
       thief.arrived = false;
@@ -422,7 +431,7 @@ const CH5 = [
       star('Rangoon Jack slips away');
       jack.remove();
       A.obj('Get the girls out');
-      await A.until(() => d2(G.player.pos, girls[1].pos) < 3, () => A.teleport(A.offset(girls[1], 1.5, 0)));
+      await A.until(() => d2(G.player.pos, girls[1].pos) < 3, () => { for (const g of girls) g.pos.set(G.player.pos.x + 1.5, 0, G.player.pos.z); });
       for (const g of girls) g.mode = 'follow';
       const vs = lane('dock_warehouse', 40), lorry = A.veh('lorry', vs, vs.heading);
       A.failIf(() => lorry.dead, 'The lorry was destroyed.');
