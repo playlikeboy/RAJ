@@ -903,3 +903,7 @@ const CH7 = [
 export const ENDINGS_B = { mill: endingMill, gold: endingGold };
 
 export const CH4_7 = [...CH4, ...CH5, ...CH6, ...CH7].map((m) => Object.defineProperty(m, 'at', { get() { return P(m.giver); }, enumerable: false, configurable: true }));
+
+// Names the mission facade (src/missions.js) imports. [lead]
+export const STORY_PLACES_4_7 = STORY_PLACES_B;
+export const GOSSIP_4_7 = {};
