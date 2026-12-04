@@ -1,54 +1,35 @@
 # RAJ: Calcutta 1940 — Player Manual
 
 ## Getting started
+
 Open https://raj.campusloop.space in a desktop browser (Chrome, Edge or Firefox). Choose
 NEW GAME. Your progress saves at your home and after each mission.
 
-## Controls (keyboard and mouse)
+RAJ is a work of fiction. The places are real; every person in it is invented. Best played with keyboard and mouse; phones get touch controls.
+
+## Controls
+
 | Key | Action |
 | --- | --- |
 | W A S D | Move / drive |
 | Mouse | Look |
 | Shift / Space | Sprint / jump (handbrake in a vehicle) |
 | Left / right click | Attack or shoot / aim |
-| 1–6, wheel, R | Weapons, reload |
-| F / E | Enter or leave a vehicle / use |
+| 1–6, wheel, R | Weapons, reload (Tab: weapon wheel) |
+| F | Enter or leave a vehicle |
+| E | Use: enter a door, pick up, buy, talk, grab |
 | H / Q / T | Horn / radio / fare job |
 | M / P | Map / pause |
 | Y | Retry a failed mission |
-
-## The city: Calcutta, 1940
-- **The Hooghly** runs down the west side of the map. You cannot walk on the water: cross by
-  the **pontoon bridge** (drivable, at Harrison Road), or stand on the ghats and jetties.
-  North of it the steel towers and cranes of the new **Howrah Bridge** are still being built.
-- **Howrah Station** (west bank) is where you arrive. **Burrabazar** across the river is a
-  maze of narrow galis (3 to 5 m) where cars cannot go: walk or run through them.
-- **Kumartuli** (idol-makers and clay Durgas), **College Street** (bookstalls, Coffee House,
-  Presidency College), **Dalhousie Square** (Writers' Building, Lal Dighi, the GPO dome,
-  Lalbazar police HQ), **Tiretta Bazaar** (Chinese temple), **Chowringhee and Esplanade**
-  (Grand Hotel, Indian Museum, the tram depot, Ochterlony Monument), the open **Maidan**
-  with **Fort William** and the **Victoria Memorial**, **Park Street**, **Kalighat**,
-  **Kidderpore Docks** (steamers and cranes) and **Sealdah**.
-- **Nukkad chai**: 20 tea stalls on street corners, marked red on the map. Some of them
-  (☕ on the map) sell chai and thali to heal you.
-- Ghats with steps lead down to the river: Nimtala, Kumartuli, Ahiritola, Jagannath,
-  Armenian, Babu Ghat, Outram and Prinsep Ghat.
-- Off Chitpur Road near the Burrabazar chowk, a stone stair climbs the front of a bazaar
-  house to its flat roof: walk up it. A paddle steamer lies moored at the north quay of
-  Kidderpore Dock: walk up the gangplank onto its deck. Yard Road crosses the Howrah main
-  line at a level crossing west of the station.
-- East of the city, the village and the Sundarbans are open country: walk or drive out
-  along the village track (from Upper Circular Road) or the jungle track (from Kalighat Road).
-- The full map (M) shows roads, galis, water and every zone. Trams run on rails along
-  Chittaranjan Avenue, Chowringhee, Dharamtala, Bowbazar and the other tram roads.
-
+| B / I | Eat or drink / pockets |
+| V | Vehicle camera |
 | O | Fullscreen on / off |
 | K | Photo mode |
 | C | Cinematic camera: game / chase / drone / handheld |
 | L | Start / stop recording a clip |
 | J | Save the instant replay (the last 30 seconds or more) |
 
-## Interface (ui)
+## Interface
 
 **Title screen.** CONTINUE, NEW GAME, CHAPTERS, SETTINGS and FULLSCREEN, over the live city.
 
@@ -76,55 +57,57 @@ screen. Replaying never moves your story back. Missions you have not reached are
 **Fullscreen.** Press O or use the FULLSCREEN button. On phones, fullscreen also turns the
 game to landscape. On iPhone, use Share › Add to Home Screen instead.
 
-## Creator tools (for streamers and video makers)
+## The city: Calcutta, 1940
 
-**Photo mode (K, or PHOTO MODE in the pause screen).** The world freezes and the HUD hides.
-Drag with the mouse to look, W A S D to fly, Q / E down / up, Shift to go faster, wheel to
-zoom. The panel sets a filter (Natural, 1940, Noir, Technicolor, Faded, Monsoon, Golden), the
-time of day, field of view, depth of field (when the graphics support it), letterbox,
-vignette and film grain. SAVE PHOTO (or Enter) downloads a PNG. H hides the panel. K or Esc
-leaves photo mode and puts the time of day back.
+- **The Hooghly** runs down the west side of the map. You cannot walk on the water: cross by
+  the **pontoon bridge** (drivable, at Harrison Road), or stand on the ghats and jetties.
+  North of it the steel towers and cranes of the new **Howrah Bridge** are still being built.
+- **Howrah Station** (west bank) is where you arrive. **Burrabazar** across the river is a
+  maze of narrow galis (3 to 5 m) where cars cannot go: walk or run through them.
+- **Kumartuli** (idol-makers and clay Durgas), **College Street** (bookstalls, Coffee House,
+  Presidency College), **Dalhousie Square** (Writers' Building, Lal Dighi, the GPO dome,
+  Lalbazar police HQ), **Tiretta Bazaar** (Chinese temple), **Chowringhee and Esplanade**
+  (Grand Hotel, Indian Museum, the tram depot, Ochterlony Monument), the open **Maidan**
+  with **Fort William** and the **Victoria Memorial**, **Park Street**, **Kalighat**,
+  **Kidderpore Docks** (steamers and cranes) and **Sealdah**.
+- **Nukkad chai**: 20 tea stalls on street corners, marked red on the map. Some of them
+  (☕ on the map) sell chai and thali to heal you.
+- Ghats with steps lead down to the river: Nimtala, Kumartuli, Ahiritola, Jagannath,
+  Armenian, Babu Ghat, Outram and Prinsep Ghat.
+- Off Chitpur Road near the Burrabazar chowk, a stone stair climbs the front of a bazaar
+  house to its flat roof: walk up it. A paddle steamer lies moored at the north quay of
+  Kidderpore Dock: walk up the gangplank onto its deck. Yard Road crosses the Howrah main
+  line at a level crossing west of the station.
+- East of the city, the village and the Sundarbans are open country: walk or drive out
+  along the village track (from Upper Circular Road) or the jungle track (from Kalighat Road).
+- The full map (M) shows roads, galis, water and every zone. Trams run on rails along
+  Chittaranjan Avenue, Chowringhee, Dharamtala, Bowbazar and the other tram roads.
 
-**Clip recorder (L).** Records the game picture and sound until you press L again, then
-downloads the video (MP4 where the browser can, otherwise WebM). A red REC mark shows at
-the top of the screen while recording; it never appears in the video itself.
+## The countryside and the wild
 
-**Instant replay (J).** Press J once to turn the replay buffer on (or switch it on in
-Settings). From then on, J saves the last 30 to 60 seconds of play as a video. A blue
-REPLAY mark shows while the buffer runs. It costs some performance, so turn it off on slow
-machines.
+- **Gopalpur village** lies east of the city along the Village track: paddy fields, mud-and-thatch
+  huts, the banyan in the square, the pond with its brick ghat, and the zamindar's two-storey
+  house round a courtyard (gate on the west side). Cows and goats graze between the huts.
+- **The Sundarbans** (south-east, at the end of the Jungle track): mangrove forest on mud banks,
+  tidal creeks whose water rises and falls, the smugglers' camp with its jetty. A tiger walks the
+  far bank; it roars when you come close. Keep your distance. Egrets and kingfishers fly over the
+  creeks, and fireflies come out after dark.
+- Trees, grass and paddy move in the wind, harder in the monsoon rain. Grass and rice bend away
+  as you walk through them. Tree trunks block you; plants and grass do not.
 
-**Cinematic camera (C).** Cycles the camera between the normal game camera, a low chase
-camera, a high drone that circles you, and a handheld shoulder camera. Your controls still
-work; press C until it says "off" to go back.
+## People of the city
 
-
-## Story: chapters 4–7
-A yellow marker on the map shows where the next mission starts. Fail a mission and you can
-retry it at once; longer missions restart from their last checkpoint.
-
-**Chapter 4 — Chowringhee.** Slip into an Angrez club as a waiter with a hidden camera, ride
-the Esplanade tram line after a thief, race a British officer round the Maidan, take a guest
-out of a Park Street jazz club the back way, and drive an army lorry out of Fort William.
-
-**Chapter 5 — Tiretta and the Docks.** Pay Lin Mei's price in a Tiretta Bazaar gambling den,
-light up a godown at Kidderpore, stop a prison van, follow a lorry from Sealdah to the docks,
-and chase a black car across the city when someone close to you is taken.
-
-**Chapter 6 — The Village and the Sundarbans.** Drive out to Gopalpur village in the monsoon,
-pay the zamindar a night visit, take a boat into the mangrove creeks before the tide turns
-(mind the mud banks), clear a smugglers' camp and get out by boat at dawn.
-
-**Chapter 7 — Durga Puja.** Meet your friends at the pandal, find an Inspector in the Puja
-crowds, set four fires in one night, chase through the immersion procession, and face the
-last tide at Kidderpore. At the end you choose who owns the city: there are two endings.
-
-Mission types you will meet: stealth (stay out of guards' sight; some missions fail if you
-are seen, others just get louder), kidnap (walk up to grab the target, then deliver them),
-chase, race, boat, heist, destroy (desi bombs, key 6) and rescue.
-
+- Everyone in Calcutta is a real, animated person dressed for 1940: men in dhoti and kurta,
+  lungi and ganji, Gandhi caps, fezzes, Sikh and Marwari turbans; women in saris with the
+  pallu over the shoulder or drawn over the head; coolies with red head pads; constables in
+  khaki shorts and red-banded turbans with lathis; British officers in sola topis.
+- Fists throw a jab–cross–hook combination and finish with a kick (standing still). A lathi
+  swings. Guns are held up when you aim (right click) and recoil when fired; R reloads.
+- People flinch when hit and fall when killed. Arrested, Arjun kneels with his hands up.
+- The tailor's "New clothes" gives Arjun a different outfit (and lowers police interest).
 
 ## Street life
+
 Calcutta is busy. Street life wakes up around you as you walk and goes quiet as you
 leave. Most of it follows the clock: stalls open early and shut at night (Park Street
 keeps going until about 2 am), the streets thin out after 11 pm, and the children go
@@ -155,6 +138,44 @@ cow is a crime and starts a crowd.
 scream, stallholders pull their shutters down, vendors leave their carts. A fist fight
 draws a ring of onlookers who shout and cheer, and someone soon runs for the police.
 
+## Entering buildings
+
+Walk up to a door and press **E** when the prompt shows "E — enter …". The screen fades for
+a blink and you are inside; walk back to the door and press **E — leave** to step out where
+you came in. Inside, the same **E** key uses things: prompts appear when you stand near them.
+
+- **Named places** have a signboard over the door (and a map icon for homes and shops):
+  Arjun's kholi, Imran's garage, Bhola Da's godown, Mira's press, Lin Mei's gambling den,
+  the Seth's gaddi and mansion, the chai shops and dhabas, the Coffee House, Bharat Talkies,
+  the pawn shop, the tailors, Lala's back room (arms), the dawakhana, the barber, the
+  Kalighat temple courtyard, The Blue Room jazz club on Park Street, the police thana and
+  Lalbazar, Writers' Building, the dock warehouse and opium godown, a railway carriage at
+  Howrah, the zamindar's house and a village hut.
+- **Gali houses**: about one door in five along the lanes opens into someone's home. The
+  family may scream and run, tell you to get out (and fight), or offer you water. Searching
+  their trunk is theft: they run for help and the police hear of it.
+- **Locked doors** say so. A lockpick (from the items in your inventory) opens them, but
+  picking a lock is a crime. Some places open later in the story. Shops and offices keep
+  hours (Writers' Building 9–18, the jazz club from 18:00).
+
+What you can do inside:
+
+| Place | E near… | Does |
+| --- | --- | --- |
+| Arjun's kholi | charpai / almirah / trunk / kitchen | sleep and save / change clothes / stash money / eat (heal) |
+| Chai shops, dhabas, Coffee House | the counter | buy chai or a thali (heal) |
+| Tailors | counter / mirror | new clothes (lose the police) / try on outfits |
+| Lala's back room | the table | buy weapons and ammunition |
+| Dawakhana | counter | medicine (full heal), bandages |
+| Barber | chair | shave and haircut: low wanted levels are forgotten |
+| Pawn shop | counter | sell trinkets stolen from houses |
+| Gambling den | fan-tan table / bar | bet ₹5 (win ₹12) / a drink |
+| Jazz club | bar / stage | a whisky / request a song |
+| Cinema | ticket booth | watch a film (time passes, you rest) |
+| Temple | sanctum / bell | pray (full heal) / ring the bell |
+| Police thana | lock-up gate | open it with the key, a lockpick or later in the story |
+
+Money, food and ammunition lying in rooms are picked up by walking over them.
 
 ## Weapons, props and items
 
@@ -218,102 +239,8 @@ wheel or your pockets. In a disguise people notice your crimes less, and changin
 sight of the police shakes off one or two stars. A disguise fits best where it belongs: a coolie at
 the stations and docks, a waiter at the clubs, a constable at Lalbazar.
 
-
-## Sound and music
-- **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
-  (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
-  Calcutta Police Band. Stations play "live", so you join mid-broadcast.
-- **Soundscape**: every district sounds different and the sound changes as you walk: bazaar
-  crowds and vendors in Burrabazar, water and steamer horns by the Hooghly, birds on the
-  Maidan, temple bells at Kalighat (conch and drums at dusk), jungle and insects in the
-  Sundarbans, and swing drifting out of the clubs on Park Street at night. Rain brings thunder.
-- **Hearing the world**: sounds come from where they happen. Buildings between you and a
-  gunshot muffle it, and far shots arrive a moment late.
-- **Volume**: the pause menu's SOUND button mutes everything. Settings hold separate
-  sliders for master, music, effects, ambience and voices.
-- **Streamer mode**: all music and sound in RAJ is CC0 or made for the game, so it is safe
-  to stream. Streamer mode also silences anything that is not CC0.
-
-
-## Story and missions
-The story is told in chapters. A yellow marker (★ and other letters on the map) shows
-where the next mission starts; walk into it on foot. Each mission says what kind it is
-(drive, chase, fight, stealth, kidnap, rescue, escort, heist, boat, defend, talk).
-
-| Chapter | Where | Missions |
-| --- | --- | --- |
-| Prologue — Homecoming | Howrah, Burrabazar | Howrah Platform, Gali Lessons |
-| Chapter 1 — Burrabazar | The bazaar, the river godowns | Nukkad Gossip, Coolie Wages, Hafta, Rooftop Run, The Munim |
-| Chapter 2 — The River | The Hooghly, Howrah Station | Country Boat, Steam and Silver, Ghat Ambush, Launch Chase |
-| Chapter 3 — College Street | College Street, Dalhousie | Ink, The Raid, Coffee House, Lalbazar |
-| Chapters 4–7 | Chowringhee, Tiretta and the docks, the village and the Sundarbans, Durga Puja | coming |
-
-Mission controls and rules:
-- **Enter** advances dialogue. In a cutscene, **Enter** skips a shot and **Space** skips the scene.
-- **Choices**: some talks give you options; press the number or click.
-- **Kidnapping**: come up behind the target (or knock him down first) and press **E** to grab.
-  With fists you carry him over your shoulder; with a gun out you march him in front of you.
-  When he struggles, press **E** to keep your grip or he breaks free. Stand by the vehicle
-  and press **E** to put him in the boot.
-- **Stealth**: guards and lookouts show a sight cone on the ground. It turns yellow, then red,
-  as the suspicion bar fills. Blue rings are hiding spots: stand still in one and you are hidden.
-  A disguise (for example a constable's uniform) makes people slower to notice you, but not up close.
-- **Following**: keep the target in range (the distance bar) without getting too close.
-- **Riding**: on trains and in the back of lorries you can still aim and shoot. **Space** jumps when told.
-- **Failing**: press **Y** to retry at once. Long missions retry from the last checkpoint.
-
-
-## Entering buildings (interiors)
-Walk up to a door and press **E** when the prompt shows "E — enter …". The screen fades for
-a blink and you are inside; walk back to the door and press **E — leave** to step out where
-you came in. Inside, the same **E** key uses things: prompts appear when you stand near them.
-
-- **Named places** have a signboard over the door (and a map icon for homes and shops):
-  Arjun's kholi, Imran's garage, Bhola Da's godown, Mira's press, Lin Mei's gambling den,
-  the Seth's gaddi and mansion, the chai shops and dhabas, the Coffee House, Bharat Talkies,
-  the pawn shop, the tailors, Lala's back room (arms), the dawakhana, the barber, the
-  Kalighat temple courtyard, The Blue Room jazz club on Park Street, the police thana and
-  Lalbazar, Writers' Building, the dock warehouse and opium godown, a railway carriage at
-  Howrah, the zamindar's house and a village hut.
-- **Gali houses**: about one door in five along the lanes opens into someone's home. The
-  family may scream and run, tell you to get out (and fight), or offer you water. Searching
-  their trunk is theft: they run for help and the police hear of it.
-- **Locked doors** say so. A lockpick (from the items in your inventory) opens them, but
-  picking a lock is a crime. Some places open later in the story. Shops and offices keep
-  hours (Writers' Building 9–18, the jazz club from 18:00).
-
-What you can do inside:
-
-| Place | E near… | Does |
-| --- | --- | --- |
-| Arjun's kholi | charpai / almirah / trunk / kitchen | sleep and save / change clothes / stash money / eat (heal) |
-| Chai shops, dhabas, Coffee House | the counter | buy chai or a thali (heal) |
-| Tailors | counter / mirror | new clothes (lose the police) / try on outfits |
-| Lala's back room | the table | buy weapons and ammunition |
-| Dawakhana | counter | medicine (full heal), bandages |
-| Barber | chair | shave and haircut: low wanted levels are forgotten |
-| Pawn shop | counter | sell trinkets stolen from houses |
-| Gambling den | fan-tan table / bar | bet ₹5 (win ₹12) / a drink |
-| Jazz club | bar / stage | a whisky / request a song |
-| Cinema | ticket booth | watch a film (time passes, you rest) |
-| Temple | sanctum / bell | pray (full heal) / ring the bell |
-| Police thana | lock-up gate | open it with the key, a lockpick or later in the story |
-
-Money, food and ammunition lying in rooms are picked up by walking over them.
-
-
-## Light, weather and graphics
-- A full day passes in 24 minutes. The sun follows Calcutta's real path across the sky;
-  at night the moon and stars come out and the street lamps light the road.
-- Weather changes from clear to hazy and humid. Early mornings bring mist over the river.
-  Monsoon storms darken the sky, bring lightning and thunder, and leave the streets wet
-  and full of puddles that reflect the city for a few minutes after the rain stops.
-- Graphics quality (Low, Medium, High, Ultra) is chosen automatically from how fast your
-  computer draws the game, and can be set in the settings menu. High and Ultra add
-  mirror-like puddles and river reflections; Ultra adds motion blur.
-
-
 ## Vehicles
+
 Calcutta's streets carry everything from a Rolls-Royce to a hand-pulled rickshaw. Walk up
 to any vehicle and press **F** to get in (the door swings open); **F** again to get out.
 
@@ -346,25 +273,108 @@ to any vehicle and press **F** to get in (the door swings open); **F** again to 
   panics (or abandons its car) when shots are fired.
 - At night every vehicle runs with its lamps lit.
 
+## Story and missions
 
-## The countryside and the wild (nature)
-- **Gopalpur village** lies east of the city along the Village track: paddy fields, mud-and-thatch
-  huts, the banyan in the square, the pond with its brick ghat, and the zamindar's two-storey
-  house round a courtyard (gate on the west side). Cows and goats graze between the huts.
-- **The Sundarbans** (south-east, at the end of the Jungle track): mangrove forest on mud banks,
-  tidal creeks whose water rises and falls, the smugglers' camp with its jetty. A tiger walks the
-  far bank; it roars when you come close. Keep your distance. Egrets and kingfishers fly over the
-  creeks, and fireflies come out after dark.
-- Trees, grass and paddy move in the wind, harder in the monsoon rain. Grass and rice bend away
-  as you walk through them. Tree trunks block you; plants and grass do not.
+The story is told in chapters. A yellow marker (★ and other letters on the map) shows
+where the next mission starts; walk into it on foot. Each mission says what kind it is
+(drive, chase, fight, stealth, kidnap, rescue, escort, heist, boat, defend, talk).
 
+| Chapter | Where | Missions |
+| --- | --- | --- |
+| Prologue — Homecoming | Howrah, Burrabazar | Howrah Platform, Gali Lessons |
+| Chapter 1 — Burrabazar | The bazaar, the river godowns | Nukkad Gossip, Coolie Wages, Hafta, Rooftop Run, The Munim |
+| Chapter 2 — The River | The Hooghly, Howrah Station | Country Boat, Steam and Silver, Ghat Ambush, Launch Chase |
+| Chapter 3 — College Street | College Street, Dalhousie | Ink, The Raid, Coffee House, Lalbazar |
+| Chapter 4 — Chowringhee | Clubs, the Esplanade, the Maidan, Fort William | The Club, Tram Chase, The Race, The Colonel's Aide, Fort William |
+| Chapter 5 — Tiretta and the Docks | Tiretta Bazaar, Kidderpore, Sealdah | Lin Mei's Price, Opium Godown, Black Maria, Missing Girls, Mira Taken |
+| Chapter 6 — The Village and the Sundarbans | Gopalpur village, the mangrove creeks | Paddy and Ledger, The Zamindar, Into the Mangroves, Jungle Camp, Mira |
+| Chapter 7 — Durga Puja | Kumartuli, the pandals, Kidderpore | Pandal, Kidnap the Inspector, Four Fires, Immersion Night, The Last Tide, Epilogue (two endings) |
 
-## People of the city (chars)
-- Everyone in Calcutta is a real, animated person dressed for 1940: men in dhoti and kurta,
-  lungi and ganji, Gandhi caps, fezzes, Sikh and Marwari turbans; women in saris with the
-  pallu over the shoulder or drawn over the head; coolies with red head pads; constables in
-  khaki shorts and red-banded turbans with lathis; British officers in sola topis.
-- Fists throw a jab–cross–hook combination and finish with a kick (standing still). A lathi
-  swings. Guns are held up when you aim (right click) and recoil when fired; R reloads.
-- People flinch when hit and fall when killed. Arrested, Arjun kneels with his hands up.
-- The tailor's "New clothes" gives Arjun a different outfit (and lowers police interest).
+Mission controls and rules:
+- **Enter** advances dialogue. In a cutscene, **Enter** skips a shot and **Space** skips the scene.
+- **Choices**: some talks give you options; press the number or click.
+- **Kidnapping**: come up behind the target (or knock him down first) and press **E** to grab.
+  With fists you carry him over your shoulder; with a gun out you march him in front of you.
+  When he struggles, press **E** to keep your grip or he breaks free. Stand by the vehicle
+  and press **E** to put him in the boot.
+- **Stealth**: guards and lookouts show a sight cone on the ground. It turns yellow, then red,
+  as the suspicion bar fills. Blue rings are hiding spots: stand still in one and you are hidden.
+  A disguise (for example a constable's uniform) makes people slower to notice you, but not up close.
+- **Following**: keep the target in range (the distance bar) without getting too close.
+- **Riding**: on trains and in the back of lorries you can still aim and shoot. **Space** jumps when told.
+- **Failing**: press **Y** to retry at once. Long missions retry from the last checkpoint.
+
+### What lies ahead (spoiler-light)
+
+**Chapter 4 — Chowringhee.** Slip into an Angrez club as a waiter with a hidden camera, ride
+the Esplanade tram line after a thief, race a British officer round the Maidan, take a guest
+out of a Park Street jazz club the back way, and drive an army lorry out of Fort William.
+
+**Chapter 5 — Tiretta and the Docks.** Pay Lin Mei's price in a Tiretta Bazaar gambling den,
+light up a godown at Kidderpore, stop a prison van, follow a lorry from Sealdah to the docks,
+and chase a black car across the city when someone close to you is taken.
+
+**Chapter 6 — The Village and the Sundarbans.** Drive out to Gopalpur village in the monsoon,
+pay the zamindar a night visit, take a boat into the mangrove creeks before the tide turns
+(mind the mud banks), clear a smugglers' camp and get out by boat at dawn.
+
+**Chapter 7 — Durga Puja.** Meet your friends at the pandal, find an Inspector in the Puja
+crowds, set four fires in one night, chase through the immersion procession, and face the
+last tide at Kidderpore. At the end you choose who owns the city: there are two endings.
+
+Mission types you will meet: stealth (stay out of guards' sight; some missions fail if you
+are seen, others just get louder), kidnap (walk up to grab the target, then deliver them),
+chase, race, boat, heist, destroy (desi bombs, key 6) and rescue.
+
+## Creator tools (for streamers and video makers)
+
+**Photo mode (K, or PHOTO MODE in the pause screen).** The world freezes and the HUD hides.
+Drag with the mouse to look, W A S D to fly, Q / E down / up, Shift to go faster, wheel to
+zoom. The panel sets a filter (Natural, 1940, Noir, Technicolor, Faded, Monsoon, Golden), the
+time of day, field of view, depth of field (when the graphics support it), letterbox,
+vignette and film grain. SAVE PHOTO (or Enter) downloads a PNG. H hides the panel. K or Esc
+leaves photo mode and puts the time of day back.
+
+**Clip recorder (L).** Records the game picture and sound until you press L again, then
+downloads the video (MP4 where the browser can, otherwise WebM). A red REC mark shows at
+the top of the screen while recording; it never appears in the video itself.
+
+**Instant replay (J).** Press J once to turn the replay buffer on (or switch it on in
+Settings). From then on, J saves the last 30 to 60 seconds of play as a video. A blue
+REPLAY mark shows while the buffer runs. It costs some performance, so turn it off on slow
+machines.
+
+**Cinematic camera (C).** Cycles the camera between the normal game camera, a low chase
+camera, a high drone that circles you, and a handheld shoulder camera. Your controls still
+work; press C until it says "off" to go back.
+
+## Sound and music
+
+- **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
+  (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
+  Calcutta Police Band. Stations play "live", so you join mid-broadcast.
+- **Soundscape**: every district sounds different and the sound changes as you walk: bazaar
+  crowds and vendors in Burrabazar, water and steamer horns by the Hooghly, birds on the
+  Maidan, temple bells at Kalighat (conch and drums at dusk), jungle and insects in the
+  Sundarbans, and swing drifting out of the clubs on Park Street at night. Rain brings thunder.
+- **Hearing the world**: sounds come from where they happen. Buildings between you and a
+  gunshot muffle it, and far shots arrive a moment late.
+- **Volume**: the pause menu's SOUND button mutes everything. Settings hold separate
+  sliders for master, music, effects, ambience and voices.
+- **Streamer mode**: all music and sound in RAJ is CC0 or made for the game, so it is safe
+  to stream. Streamer mode also silences anything that is not CC0.
+
+## Light, weather and graphics
+
+- A full day passes in 24 minutes. The sun follows Calcutta's real path across the sky;
+  at night the moon and stars come out and the street lamps light the road.
+- Weather changes from clear to hazy and humid. Early mornings bring mist over the river.
+  Monsoon storms darken the sky, bring lightning and thunder, and leave the streets wet
+  and full of puddles that reflect the city for a few minutes after the rain stops.
+- Graphics quality (Low, Medium, High, Ultra) is chosen automatically from how fast your
+  computer draws the game, and can be set in the settings menu. High and Ultra add
+  mirror-like puddles and river reflections; Ultra adds motion blur.
+
+## Credits
+
+RAJ is built with three.js. Every model, texture, sound and font is CC0, MIT or OFL; the full list with sources is in `assets/CREDITS.md`.

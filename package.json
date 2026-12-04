@@ -7,7 +7,8 @@
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=game.js && node scripts/dist.mjs",
     "dev": "esbuild src/main.js --bundle --format=iife --sourcemap --outfile=game.js --servedir=. --watch",
     "start": "npx serve .",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "manual": "node scripts/manual.mjs"
   },
   "dependencies": {
     "n8ao": "^2.1.0",
@@ -15,6 +16,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "marked": "^15.0.12"
   }
 }
