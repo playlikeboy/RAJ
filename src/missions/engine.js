@@ -658,7 +658,7 @@ export const A = {
     await until(() => (o.done ? o.done() : dist(t.pos, pp()) < catchR || t.dead), () => {
       if (o.cheat) return o.cheat();
       for (const e of evs) if (!e.fired) { e.fired = true; e.fn(e.p); }
-      const v = G.player.vehicle; const q = { x: t.pos.x + 2, z: t.pos.z + 2 };
+      const v = G.player.vehicle; const k = Math.min(2, catchR * 0.4); const q = { x: t.pos.x + k, z: t.pos.z + k };
       if (v) { v.pos.set(q.x, 0, q.z); } else G.player.pos.set(q.x, 0, q.z);
     });
     untick(fn); A.unblip(b);

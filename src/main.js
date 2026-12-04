@@ -30,6 +30,9 @@ async function init() {
   G.camera.position.set(-36, 30, -330);
 
   initUI();
+  // title buttons work from the first frame; a click during loading starts the game once ready
+  $('new').onclick = () => { if (!localStorage.getItem(SAVE_KEY) || confirm('Start a new game? Your saved game will be replaced when you next save.')) startGame(false); };
+  $('continue').onclick = () => startGame(true);
   // feature areas queue their files, then everything loads behind one progress bar
   G.assets = assets; G.params = new URLSearchParams(location.search);
   for (const sys of SYSTEMS) if (sys.preload) { try { sys.preload(assets); } catch (e) { console.error(`[${sys.name}.preload]`, e); } }
@@ -46,7 +49,9 @@ async function init() {
   const tsys = test && SYSTEMS.find((x) => x.name === test);
   if (tsys && tsys.test) { if (bar) bar.style.display = 'none'; G.ui.hideTitle(); G.started = true; G.paused = false; await tsys.test({ THREE, G, assets }); }
   else G.ui.showTitle(!!localStorage.getItem(SAVE_KEY));
+  G.ready = true;
   requestAnimationFrame(loop);
+  if (pendingStart !== null && !tsys) startGame(pendingStart);
 }
 
 // ---- Save / load -----------------------------------------------------------
@@ -62,7 +67,10 @@ function clearWorld() {
   p.vehicle = null; p.lastVehicle = null; p.dead = false; p.hp = p.maxHp; p.model.visible = true; p.model.rotation.set(0, 0, 0);
   clearHeat(); G.cutscene = false; G.rain = false;
 }
+let pendingStart = null;
 function startGame(cont) {
+  // the title is up while Calcutta still loads: remember the click, start when ready
+  if (!G.ready) { pendingStart = cont; const b = document.getElementById('loading'); if (b) b.style.display = ''; return; }
   G.sfx.init();
   if (G.touch) { try { const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not allowed */ } }
   clearWorld();
@@ -120,8 +128,6 @@ function bindInput() {
     else if (everLocked && G.started && !G.paused && !G.menuOpen && !G.ui.mapOpen()) setPause(true); // Esc pressed
   });
   addEventListener('resize', () => { G.renderer.setSize(innerWidth, innerHeight); G.camera.aspect = innerWidth / innerHeight; G.camera.updateProjectionMatrix(); });
-  $('new').onclick = () => { if (!localStorage.getItem(SAVE_KEY) || confirm('Start a new game? Your saved game will be replaced when you next save.')) startGame(false); };
-  $('continue').onclick = () => startGame(true);
   $('mclose').onclick = () => G.ui.closeMenu();
   $('resume').onclick = () => setPause(false);
   $('mute').onclick = (e) => { e.target.textContent = 'SOUND: ' + (G.sfx.mute() ? 'OFF' : 'ON'); };

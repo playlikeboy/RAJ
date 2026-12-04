@@ -29,6 +29,8 @@ await pg.evaluate(() => {
     RAJ.M.cheat();
   }, 350);
 });
+// a click on NEW GAME can land before the game is ready: retry until it has started
+await pg.waitForFunction(() => G.ready && G.started && G.player, null, { timeout: 240000, polling: 1000 }).catch(async (e) => { console.log("START STATE", await pg.evaluate(() => JSON.stringify({ ready: G.ready, started: G.started, player: !!G.player, paused: G.paused }))); console.log(errs.slice(0, 8).join("\n")); throw e; });
 const n = await pg.evaluate(() => RAJ.M.MISSIONS.length);
 const results = [];
 for (let i = +FIRST; i < Math.min(n, +LAST + 1); i++) {

@@ -109,6 +109,7 @@ export class Carrom extends Scenario {
     this.turn = 0; this.flickT = 2;
   }
   update(dt) {
+    if (!this.pl || !this.coins) return; // not spawned / built yet (scene paused for a mission)
     this.flickT -= dt;
     const pl = this.pl.filter((p) => this.peds.includes(p));
     for (const p of pl) { if (p._flick > 0) p._flick -= dt * 2; setPose(p, 'carrom', {}); }
