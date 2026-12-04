@@ -86,7 +86,7 @@ function updateFx(dt) {
 // ---- Player ----------------------------------------------------------------
 export function initGame() {
   initFx();
-  const ch = makeChar(ARJUN); G.scene.add(ch.g);
+  const ch = makeChar(ARJUN, 'arjun'); G.scene.add(ch.g); // [chars] Arjun's look
   G.player = {
     ch, model: ch.g, pos: ch.g.position, heading: 0, hp: 100, maxHp: 100, vehicle: null, lastVehicle: null, dead: false,
     owned: { fist: true }, ammo: { revolver: 0, rifle: 0, tommy: 0, bomb: 0 }, clip: { revolver: 0, rifle: 0, tommy: 0 },
@@ -94,6 +94,7 @@ export function initGame() {
     damage(n, from) {
       if (this.dead || G.cutscene || this.god > 0) return;
       this.hp -= n; G.ui.hurt(); G.cam.shake = Math.max(G.cam.shake, 0.12);
+      if (this.ch.c && this.hp > 0 && !this.vehicle) this.ch.c.hit(n > 30); // [chars]
       if (this.hp <= 0) { this.hp = 0; G.playerDown('wasted'); }
     },
   };
@@ -177,6 +178,7 @@ function attack() {
   }
   if (p.clip[p.cur] <= 0) { if (p.ammo[p.cur] > 0) startReload(); else { G.sfx.click(); p.cool = 0.3; } return; }
   p.clip[p.cur]--; p.cool = w.rate; p.faceT = 0.7; if (!p.vehicle) p.heading = yaw;
+  if (p.ch.c && !p.vehicle) p.ch.c.shoot(); // [chars]
   G.camera.getWorldDirection(_d); _d.x += rand(-1, 1) * w.spread; _d.y += rand(-1, 1) * w.spread; _d.z += rand(-1, 1) * w.spread; _d.normalize();
   _o.copy(G.camera.position);
   if (G.touch) { // aim assist: snap to the nearest threat near the centre of the screen
@@ -207,6 +209,7 @@ function startReload() {
   const p = G.player, w = WEAPONS[p.cur];
   if (!w.clip || p.reload > 0 || p.clip[p.cur] >= w.clip || p.ammo[p.cur] <= 0) return;
   p.reload = p.cur === 'tommy' ? 1.8 : 1.3; G.sfx.reload();
+  if (p.ch.c) p.ch.c.reload(); // [chars]
 }
 function finishReload() {
   const p = G.player, w = WEAPONS[p.cur], n = Math.min(w.clip - p.clip[p.cur], p.ammo[p.cur]);
@@ -230,7 +233,7 @@ function updatePlayer(dt) {
   const p = G.player, k = G.keys, cut = G.cutscene;
   p.cool -= dt; p.god -= dt; p.faceT -= dt;
   if (p.punch > 0) p.punch = Math.max(0, p.punch - dt * 3.4);
-  if (p.dead) { p.model.rotation.x = Math.max(-1.5708, p.model.rotation.x - dt * 5); return; }
+  if (p.dead) { if (!p.ch.c) p.model.rotation.x = Math.max(-1.5708, p.model.rotation.x - dt * 5); return; } // [chars] skinned bodies play a death clip
   if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) finishReload(); }
   if (!cut) {
     for (let i = 0; i < 6; i++) if (G.pressed['Digit' + (i + 1)]) switchWeapon(WORDER[i]);
@@ -268,7 +271,7 @@ function updatePlayer(dt) {
   p.vy -= 15 * dt; p.pos.y += p.vy * dt;
   if (p.pos.y <= gy) { p.pos.y = gy; p.vy = 0; }
   p.model.rotation.set(0, p.heading, 0);
-  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: p.cur === 'lathi' });
+  animChar(p.ch, { phase: p.phase, amp: p.speed > 5 ? 1.0 : p.speed > 0 ? 0.6 : 0, punch: p.punch, aim: aiming || (p.faceT > 0 && WEAPONS[p.cur].clip), carry: p.cur === 'lathi', speed: p.speed, air: p.pos.y > gy + 0.25 }); // [chars] speed, air
 }
 
 function updateCamera(dt) {
@@ -363,6 +366,7 @@ G.playerDown = (kind) => {
   p.dead = true; downT = 3.6; downKind = kind;
   if (p.vehicle) G.exitVehicle(true);
   if (kind === 'busted') p.model.rotation.x = 0;
+  if (p.ch.c) { if (kind === 'busted') p.ch.c.surrender(); else p.ch.c.die(); } // [chars]
   G.ui.banner(kind === 'busted' ? 'ARRESTED' : 'KHATAM', kind === 'busted' ? 'The Raj has you.' : 'You are finished.', kind === 'busted' ? '#6fa3ff' : '#c9402f', 3.4);
   G.sfx.fail();
   if (G.onPlayerDown) G.onPlayerDown(kind);
@@ -462,7 +466,7 @@ function shopItems(s) {
     { label: 'Full thali  (full health)', price: 3, act: buy(3, () => { p.hp = p.maxHp; }) },
   ];
   if (s.type === 'tailor') return [
-    { label: 'New clothes — the police will not know you', price: 15, act: buy(15, () => { p.ch.P.body.material = mat(pick(['#efe8d6', '#c9b79a', '#9aa886', '#8aa0b0', '#d9c49a', '#b03a5a'])); clearHeat(); G.ui.closeMenu(); }) },
+    { label: 'New clothes — the police will not know you', price: 15, act: buy(15, () => { if (p.ch.c) p.ch.c.restyle(G.chars.look(pick(['bengali', 'babu', 'lungiwala', 'student', 'muslim']))); else p.ch.P.body.material = mat(pick(['#efe8d6', '#c9b79a', '#9aa886', '#8aa0b0', '#d9c49a', '#b03a5a'])); showWeapon(p.ch, p.cur); clearHeat(); G.ui.closeMenu(); }) }, // [chars] a new outfit
   ];
   if (s.type === 'garage') return [
     { label: 'Repair this vehicle', price: 25, act: buy(25, () => { if (p.vehicle) p.vehicle.hp = p.vehicle.maxHp; G.ui.closeMenu(); }) },
