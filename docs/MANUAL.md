@@ -50,7 +50,9 @@ screen. Replaying never moves your story back. Missions you have not reached are
 - Volume for master, music, effects, ambience and voices.
 - Streamer-safe music: only music that is safe to stream or upload.
 - Mouse sensitivity and invert look.
-- Spoken dialogue on / off (text-to-speech voices).
+- Spoken dialogue on / off.
+- Voice language: Hindi (the default), Bengali or English. Subtitles follow the voice language.
+- Subtitles in English: English subtitles whatever language the voices speak.
 - Street-talk subtitles on / off and subtitle size (S, M, L, XL).
 - Instant replay buffer on / off.
 - The full list of keys.
@@ -351,13 +353,20 @@ work; press C until it says "off" to go back.
 
 ## Sound and music
 
-- **Spoken dialogue**: every character speaks their lines aloud, through your browser's built-in
-  text-to-speech. Each person keeps the same voice, pitch and pace all game. Indian English voices
-  are used where your computer has them, British voices for the Raj officers. Passers-by speak
-  their street lines too, quieter the farther away they are. Story speech never gets cut off by
-  street talk. The voice follows the Voices volume; turn it off in Settings › Subtitles and voices.
-  Voices depend on your system: Chrome and Edge on Windows include Indian English voices (Heera,
-  Ravi, Neerja), and Android includes en-IN voices. A voice line moves on to the next one when it ends.
+- **Spoken dialogue**: every character speaks their lines aloud, in Hindi (the default),
+  Bengali or English: choose in Settings › Subtitles and voices › Voice language. Subtitles
+  show the same language; turn on "Subtitles in English" to read English while you listen in
+  Hindi or Bengali. British officers speak English in every language. Each person keeps the
+  same voice all game. Passers-by speak their street lines too, from where they stand and
+  quieter the farther away they are. Story speech never gets cut off by street talk.
+- **Hearing people over the city**: while someone speaks, the music, street noise and effects
+  dip (by about three quarters under story lines, by half under nearby street talk) and come
+  back smoothly when they stop, and voices get a little extra clarity, so speech stays clear
+  in a crowd or in traffic.
+- A line that has no recording uses your browser's own voice for that language where your
+  system has one (Hindi and Bengali voices come with Chrome and Edge on Windows and Android),
+  otherwise it shows as a subtitle only. A line moves on to the next one when the voice ends.
+  The voice follows the Voices volume; turn speech off with Spoken dialogue.
 - **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
   (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
   Calcutta Police Band. Stations play "live", so you join mid-broadcast.

@@ -12,7 +12,9 @@ export const DEFAULTS = {
   sens: 1, invertY: false,
   master: 0.9, music: 0.8, sfx: 1, ambience: 0.8, voice: 1,
   subtitles: true, subSize: 1,
-  tts: true, // spoken dialogue (browser text-to-speech)
+  tts: true, // spoken dialogue (recorded voices, browser speech where a line has none)
+  voiceLang: 'hi', // spoken language: 'hi' Hindi | 'bn' Bengali | 'en' English
+  subEn: false, // subtitles in English whatever the voice language
   streamerSafe: false,
   replay: false, // instant replay buffer (keeps the last 30+ s ready to save)
 };
@@ -79,7 +81,9 @@ export function renderSettings() {
     range('sens', 'Mouse sensitivity', 0.25, 3, 0.05, FMT.sens),
     tog('invertY', 'Invert look up / down'),
     '<h4>Subtitles and voices</h4>',
-    tog('tts', 'Spoken dialogue', 'Characters speak their lines aloud (your browser\'s voices; Indian English where installed)'),
+    tog('tts', 'Spoken dialogue', 'Characters speak their lines aloud. Lines without a recording use your browser\'s voices'),
+    seg('voiceLang', 'Voice language', [['hi', 'हिन्दी Hindi'], ['bn', 'বাংলা Bengali'], ['en', 'English']]),
+    tog('subEn', 'Subtitles in English', 'Otherwise subtitles follow the voice language. British officers always speak English'),
     tog('subtitles', 'Street-talk subtitles', 'Lines overheard during play. Story scenes always show text'),
     seg('subSize', 'Subtitle size', [[0.85, 'S'], [1, 'M'], [1.25, 'L'], [1.5, 'XL']]),
     '<h4>Creator</h4>',
@@ -100,7 +104,8 @@ export function initSettings() {
     const t = e.target;
     if (t.classList.contains('tog')) { const k = t.dataset.k; set(k, !S[k]); t.classList.toggle('on', S[k]); return; }
     const sg = t.closest('.seg');
-    if (sg && t.dataset.v !== undefined) { set(sg.dataset.k, +t.dataset.v); for (const s of sg.children) s.classList.toggle('on', s === t); }
+    const seg = t.closest('[data-v]');
+    if (sg && seg) { const raw = seg.dataset.v, v = raw === '' || isNaN(+raw) ? raw : +raw; set(sg.dataset.k, v); for (const s of sg.children) s.classList.toggle('on', s === seg); }
   });
   apply();
 }

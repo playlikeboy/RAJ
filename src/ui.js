@@ -91,7 +91,7 @@ Object.assign(G.ui, {
   timer(v) { timerV = v; if (v === null) el.timer.textContent = ''; },
   meter(label, v) { el.meter.style.display = label ? 'block' : 'none'; if (label) { el.meter.querySelector('b').textContent = label; el.meter.querySelector('u').style.width = Math.round(Math.max(0, Math.min(1, v)) * 100) + '%'; } },
   /** lines: [[speaker, text], ...]. passive = plays over gameplay. */
-  dialog(lines, passive = false) { dlg = { lines, i: 0, t: 0, passive }; showLine(); },
+  dialog(lines, passive = false) { dlg = { lines, i: 0, t: 0, passive }; G.tts?.prefetch?.(lines); showLine(); }, // [audio] prefetch voices
   dialogActive: () => !!dlg && !dlg.passive,
   clearDialog() { dlg = null; el.sub.style.display = 'none'; G.tts?.stop(); },
   card(title, text) { card = true; el.card.style.display = 'flex'; el.card.querySelector('h2').textContent = title; el.card.querySelector('p').textContent = text; },
@@ -119,12 +119,17 @@ function showLine() {
   const l = dlg.lines[dlg.i];
   const hide = dlg.passive && !S.subtitles;
   el.sub.style.display = hide ? 'none' : 'block';
-  el.sub.innerHTML = `<span class="ln"><b style="color:${speakerColor(l[0])}">${esc(l[0])}</b>${esc(l[1])}${dlg.passive ? '' : '<small>ENTER ▸</small>'}</span>`;
+  // [audio] the subtitle in the chosen voice language (G.tts.text), English until the manifest is in
+  const subLine = () => `<span class="ln"><b style="color:${speakerColor(l[0])}">${esc(l[0])}</b>${esc(G.tts?.text ? G.tts.text(l[0], l[1]) : l[1])}${dlg.passive ? '' : '<small>ENTER ▸</small>'}</span>`;
+  el.sub.innerHTML = subLine();
   dlg.t = Math.max(2.4, l[1].length * 0.062);
   // spoken line: hold it while it is spoken, move on soon after the voice ends
   const d = dlg, i = d.i;
-  const said = G.tts?.line(l[0], l[1], d.passive, () => { if (dlg === d && d.i === i) d.t = Math.min(d.t, d.passive ? 0.5 : 0.9); });
+  const same = () => dlg === d && d.i === i;
+  const said = G.tts?.line(l[0], l[1], d.passive, () => { if (same()) d.t = Math.min(d.t, d.passive ? 0.5 : 0.9); },
+    (sec) => { if (same()) { d.t = Math.max(d.t, sec + 0.6); el.sub.innerHTML = subLine(); } }); // [audio] a late clip holds the line
   if (said) d.t = Math.max(d.t, said + 0.6);
+  G.tts?.prefetch?.(d.lines.slice(i + 1, i + 3)); // [audio]
 }
 
 // ---- Minimap: a brass-ringed survey map --------------------------------------------
