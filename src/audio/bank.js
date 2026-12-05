@@ -66,6 +66,30 @@ export const SOUNDS = {
   temple_bell: { bus: 'ambience', vol: 0.6, pv: 0.02, prio: 2, ref: 10, max: 200, cool: 0.2 },
   conch: { bus: 'ambience', vol: 0.65, pv: 0.02, prio: 3, ref: 15, max: 400, cool: 5 },
   dhaak: { bus: 'ambience', vol: 0.75, pv: 0.01, prio: 3, ref: 12, max: 300, cool: 5 },
+  // ---- real-recording additions (src/audio/build/real.py) ------------------------------------
+  // *_kol / toad / rickshaw_bell are CC-BY field recordings from Calcutta: their own keys, so
+  // streamer mode (CC0/PD only) silences just them and callers fall back to the CC0 sibling.
+  vendor_kol: { bus: 'voice', vol: 0.5, pv: 0.03, prio: 2, ref: 6, max: 80, cool: 1.5 },
+  thunder_kol: { bus: 'ambience', vol: 0.9, pv: 0.06, prio: 6, ref: 0, cool: 3 },
+  dhaak_kol: { bus: 'ambience', vol: 0.75, pv: 0.01, prio: 3, ref: 12, max: 300, cool: 5 },
+  rickshaw_bell: { vol: 0.55, pv: 0.05, prio: 4, ref: 4, max: 70, cool: 0.3 },
+  harness_bells: { vol: 0.32, pv: 0.06, vv: 0.25, prio: 2, ref: 4, max: 50, cool: 1.2 },
+  koel: { bus: 'ambience', vol: 0.5, pv: 0.03, prio: 1, ref: 12, max: 220, cool: 4 },
+  myna: { bus: 'ambience', vol: 0.45, pv: 0.05, prio: 1, ref: 8, max: 120, cool: 3 },
+  azaan: { bus: 'ambience', vol: 0.55, pv: 0, vv: 0, prio: 3, ref: 60, max: 1600, cool: 90 },
+  frog: { bus: 'ambience', vol: 0.45, pv: 0.06, prio: 1, ref: 6, max: 100, cool: 0.8 },
+  toad: { bus: 'ambience', vol: 0.45, pv: 0.05, prio: 1, ref: 6, max: 100, cool: 1.5 },
+  goat: { bus: 'ambience', vol: 0.5, pv: 0.06, prio: 1, ref: 6, max: 100, cool: 1 },
+  flutter: { bus: 'ambience', vol: 0.5, pv: 0.1, prio: 1, ref: 5, max: 60, cool: 0.5 },
+  train: { vol: 0.8, pv: 0.02, vv: 0.05, prio: 5, ref: 50, max: 1600, cool: 30 },
+  skid: { vol: 0.55, pv: 0, vv: 0, prio: 7, ref: 6, max: 120, loop: true },
+  fire: { vol: 0.6, pv: 0.06, prio: 4, ref: 5, max: 70, cool: 0.5 },
+  fuse: { vol: 0.5, pv: 0.05, prio: 5, ref: 3, max: 40 },
+  clay_smash: { vol: 0.7, pv: 0.07, prio: 5, ref: 3, max: 50 },
+  cup_clink: { vol: 0.45, pv: 0.06, prio: 2, ref: 2, max: 25 },
+  bat: { vol: 0.6, pv: 0.05, prio: 3, ref: 4, max: 60 },
+  ball: { vol: 0.4, pv: 0.08, prio: 1, ref: 3, max: 40 },
+  carrom: { vol: 0.5, pv: 0.08, vv: 0.25, prio: 1, ref: 2, max: 25 },
   // ---- ambience beds (looped, non-positional) ---------------------------------------------
   amb_crowd: { bus: 'ambience', vol: 0.55, pv: 0, vv: 0, loop: true, ref: 0 },
   amb_traffic: { bus: 'ambience', vol: 0.4, pv: 0, vv: 0, loop: true, ref: 0 },
@@ -75,13 +99,17 @@ export const SOUNDS = {
   amb_night: { bus: 'ambience', vol: 0.5, pv: 0, vv: 0, loop: true, ref: 0 },
   amb_rain: { bus: 'ambience', vol: 0.7, pv: 0, vv: 0, loop: true, ref: 0 },
   amb_jazz: { bus: 'ambience', vol: 0.6, pv: 0, vv: 0, loop: true, ref: 0 },
+  amb_wind: { bus: 'ambience', vol: 0.5, pv: 0, vv: 0, loop: true, ref: 0 },
   // ---- interface ---------------------------------------------------------------------------
   ui_click: { bus: 'ui', vol: 0.45, pv: 0.03, prio: 9, ref: 0 },
   ui_pickup: { bus: 'ui', vol: 0.5, pv: 0.02, prio: 9, ref: 0 },
   ui_alarm: { bus: 'ui', vol: 0.55, pv: 0, prio: 9, ref: 0 },
 };
 
-/** Generated score and radio stations (assets/audio/music/<name>.ogg). All CC0 (our own renders). */
+/**
+ * Generated score (CC0, our own renders) and radio stations (assets/audio/music/<name>.ogg).
+ * The stations are real public-domain 78 rpm records from 1902-1925 (see assets/CREDITS.md).
+ */
 export const MUSIC = {
   menu: { loop: true, vol: 0.75 },
   tension: { loop: true, vol: 0.7 },
@@ -90,10 +118,10 @@ export const MUSIC = {
   fail: { loop: false, vol: 0.85 },
 };
 export const STATIONS = [
-  { file: 'radio_classical', name: 'All India Radio, Calcutta: Raag Bhupali' },
-  { file: 'radio_folk', name: 'Gramophone Hour: Bhatiyali and film songs' },
-  { file: 'radio_jazz', name: 'Park Street Swing: live from the Ballroom' },
-  { file: 'radio_band', name: 'Calcutta Police Band: marches' },
+  { file: 'radio_classical', name: 'All India Radio, Calcutta: khayal records, Gauhar Jaan and Janki Bai' },
+  { file: 'radio_folk', name: 'Gramophone Hour: thumri, hori and ghazal' },
+  { file: 'radio_jazz', name: 'Park Street Swing: dance bands on record' },
+  { file: 'radio_band', name: 'Military Band Hour: marches' },
 ];
 
 /** Licence of each shipped file group; streamer mode silences anything that is not CC0. */

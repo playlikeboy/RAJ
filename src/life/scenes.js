@@ -121,6 +121,7 @@ export class Carrom extends Scenario {
       this.str.x = Math.sin(a) * 0.27; this.str.z = Math.cos(a) * 0.27;
       const dx = tgt.x - this.str.x, dz = tgt.z - this.str.z, d = Math.hypot(dx, dz) || 1;
       this.str.vx = (dx / d) * 1.1; this.str.vz = (dz / d) * 1.1; this.hit = tgt;
+      { const w = this.toW(0, 0.6); G.sfx.carrom?.(w); setTimeout(() => this.awake && G.sfx.carrom?.(w), 220 + Math.random() * 120); } // [audio] striker flick, then the coin
       if (Math.random() < 0.35) setTimeout(() => this.awake && say(pick(pl), pickOf(CARROM), 2), 900);
     }
     // tiny board physics
