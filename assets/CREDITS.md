@@ -38,6 +38,7 @@ variable fonts. None of the four declares a Reserved Font Name.
 - Teko — Indian Type Foundry. `ofl/teko/Teko[wght].ttf` (Latin, weights 400–700). HUD numbers and labels.
 - Hind — Indian Type Foundry. `ofl/hind/Hind-Regular.ttf`, `Hind-SemiBold.ttf` (Latin). Body text and subtitles.
 - Noto Sans Bengali — Google / Monotype. `ofl/notosansbengali/NotoSansBengali[wdth,wght].ttf` (Bengali, weight 600). Bengali text.
+- Hind (Devanagari) and Hind Siliguri (Bengali) — Indian Type Foundry. `ofl/hind/Hind-{Regular,SemiBold}.ttf`, `ofl/hindsiliguri/HindSiliguri-{Regular,SemiBold}.ttf`, subset to the Devanagari / Bengali blocks (`Hind-Deva-*.woff2`, `HindSiliguri-Beng-*.woff2`, licence `OFL-HindSiliguri.txt`). Hindi and Bengali subtitles in the same face as the English body text; loaded only when those scripts appear (CSS unicode-range).
 
 ## items
 

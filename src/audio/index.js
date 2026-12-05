@@ -9,7 +9,8 @@ import { updateVehicles } from './vehicles.js';
 import { updateMusic } from './music.js';
 import { footstep } from '../audio.js';
 import { runTest } from './test.js';
-import './tts.js';
+import { updateVoices, manifest } from './voice.js';
+import { runVoiceTest } from './voicetest.js';
 
 // Footsteps for the player and the nearest walkers until the chars area calls
 // footstep() from its animation events; it sets G.sfx.autoFootsteps = false then.
@@ -47,6 +48,8 @@ register({
     addEventListener('pointerdown', go, { passive: true }); addEventListener('keydown', go);
     addEventListener('touchstart', go, { passive: true });
   },
+  // the voice manifest loads when a game starts (or the first line asks for it)
+  onStart() { manifest(); },
   update(dt) {
     autoSteps(dt);
   },
@@ -56,9 +59,12 @@ register({
     updateVehicles(dt);
     updateAmbience(dt);
     updateMusic();
+    updateVoices();
   },
   test: runTest,
 });
+// ?test=voice: a dialogue in each language over a busy street, and the mix measurement
+register({ name: 'voice', order: 91, test: runVoiceTest });
 
 // The title screen also needs the listener and the menu music, but systems only
 // update while the game runs, so keep a light ticker for that.

@@ -203,8 +203,8 @@ class Bubbles {
     const b = this.pool.find((x) => x.who === who) || this.pool.find((x) => x.t <= 0) || this.pool.reduce((a, x) => (x.t < a.t ? x : a));
     const g = b.c.getContext('2d');
     g.clearRect(0, 0, BW, BH);
-    g.font = 'bold 30px Georgia, serif';
-    const lines = wrap(g, text, BW - 60);
+    g.font = 'bold 30px Georgia, Hind, serif'; // [audio] Hind carries Devanagari / Bengali
+    const lines = wrap(g, G.tts?.text ? G.tts.text('*', text) : text, BW - 60); // [audio] in the voice language
     const tw = Math.min(BW - 8, Math.max(...lines.map((l) => g.measureText(l).width)) + 36), th = 22 + lines.length * 36;
     const x0 = (BW - tw) / 2, y0 = BH - 22 - th;
     g.fillStyle = 'rgba(24,16,10,0.82)'; g.strokeStyle = 'rgba(214,180,110,0.9)'; g.lineWidth = 3;

@@ -35,12 +35,61 @@ export function ensureContext() {
   limit.threshold.value = -3; limit.knee.value = 0; limit.ratio.value = 20; limit.attack.value = 0.002; limit.release.value = 0.1;
   master.connect(glue).connect(limit).connect(c.destination);
   A.buses.master = master; A.out = master;
-  for (const b of BUSES) if (b !== 'master') { const g = c.createGain(); g.connect(master); A.buses[b] = g; }
+  // music / sfx / ambience: bus gain -> duck gain (side-chained by speech) -> master.
+  // voice: bus gain -> presence EQ + compressor -> master (see voiceChain).
+  A.duck = {};
+  for (const b of BUSES) if (b !== 'master') {
+    const g = c.createGain(); A.buses[b] = g;
+    if (DUCKED.includes(b)) { const d = c.createGain(); g.connect(d).connect(master); A.duck[b] = d; }
+    else if (b === 'voice') g.connect(voiceChain(c, master));
+    else g.connect(master);
+  }
   // ambience gets its own low-pass so interiors can muffle the street
   A.ambLP = c.createBiquadFilter(); A.ambLP.type = 'lowpass'; A.ambLP.frequency.value = 20000;
   A.ambIn = c.createGain(); A.ambIn.connect(A.ambLP).connect(A.buses.ambience);
   applyVolumes();
   return c;
+}
+/** The buses that duck under speech. */
+export const DUCKED = ['music', 'sfx', 'ambience'];
+/**
+ * Speech chain on the voice bus: rumble cut, a gentle presence lift where consonants live
+ * (2.5-4 kHz is where traffic and crowd beds are thinnest), a slow-ish compressor that
+ * evens out loud and soft lines, and +4 dB make-up so speech sits above the beds.
+ * Returns the chain's input node. Also used by the offline mix measurement.
+ */
+export function voiceChain(c, out) {
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 95; hp.Q.value = 0.7;
+  const mud = c.createBiquadFilter(); mud.type = 'peaking'; mud.frequency.value = 300; mud.Q.value = 1; mud.gain.value = -2;
+  const pres = c.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 3200; pres.Q.value = 0.9; pres.gain.value = 4;
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -24; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = 0.006; comp.release.value = 0.18;
+  const make = c.createGain(); make.gain.value = 1.6; // about +4 dB
+  hp.connect(mud).connect(pres).connect(comp).connect(make).connect(out);
+  return hp;
+}
+/** Duck depths (linear) and timing. Story lines -12 dB, street talk -6 dB. */
+export const DUCK = { story: 0.25, street: 0.5, attack: 0.12, release: 0.6 };
+/** Move the duck gains toward `to` (1 = no duck) with the attack or release time. Works on any context. */
+export function duckTo(nodes, to, c = A.ctx, at) {
+  if (!c) return;
+  const t = at ?? c.currentTime;
+  for (const k in nodes) {
+    const p = nodes[k].gain;
+    const from = p.value;
+    if (Math.abs(from - to) < 1e-3 && at === undefined) continue;
+    const len = to < from ? DUCK.attack : DUCK.release;
+    if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(from, t); }
+    p.linearRampToValueAtTime(to, t + len);
+  }
+}
+const duckers = new Map(); // owner -> depth
+/** Speech started (or ended, depth = null) for an owner: the deepest live duck wins. */
+export function duckFor(owner, depth) {
+  if (depth == null) duckers.delete(owner); else duckers.set(owner, depth);
+  let to = 1; for (const v of duckers.values()) to = Math.min(to, v);
+  if (A.ctx && A.duck) { if (to !== A.duckLevel) { A.duckLevel = to; duckTo(A.duck, to); } }
+  return to;
 }
 export function resume() { const c = ensureContext(); if (c && c.state !== 'running') c.resume().catch(() => {}); return c; }
 
