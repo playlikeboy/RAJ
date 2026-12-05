@@ -5,6 +5,8 @@ Usage (from the repo root):
   uv run --with numpy python -I src/audio/build/sfx.py <raw dir> <fork dir>
 <raw dir>  holds the extracted OpenGameArt packs (see SPEC paths), <fork dir> the extra
 CC0 downloads with their manifest.json. Needs ffmpeg with libvorbis on PATH.
+Then run src/audio/build/real.py (the real-recording pass and the radio), which merges into
+the bank.json written here.
 """
 import glob, json, os, subprocess, sys, tempfile
 import numpy as np

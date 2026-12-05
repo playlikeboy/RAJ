@@ -18,17 +18,35 @@ const MIX = {
 };
 // Sweeteners per zone: [key, events per minute, min m, max m]
 const SWEET = {
-  city: [['crow', 3, 15, 60], ['dog', 0.8, 25, 90], ['horn', 2.5, 25, 110], ['bike_bell', 2.5, 10, 50], ['vendor', 3, 8, 40], ['shout', 0.6, 20, 70]],
-  bazaar: [['vendor', 7, 6, 35], ['bike_bell', 3, 8, 40], ['crow', 2, 15, 60], ['shout', 1, 15, 50], ['cow', 0.4, 15, 50]],
+  city: [['crow', 3, 15, 60], ['dog', 0.8, 25, 90], ['horn', 2.5, 25, 110], ['bike_bell', 2.5, 10, 50], ['vendor', 3, 8, 40], ['shout', 0.6, 20, 70], ['koel', 0.8, 30, 120], ['myna', 1.2, 10, 50]],
+  bazaar: [['vendor', 7, 6, 35], ['bike_bell', 3, 8, 40], ['crow', 2, 15, 60], ['shout', 1, 15, 50], ['cow', 0.4, 15, 50], ['myna', 1, 10, 40], ['rickshaw_bell', 1.5, 8, 40]],
   river: [['ship_horn', 0.8, 150, 500], ['crow', 1.5, 20, 80], ['steam_whistle', 0.3, 300, 900]],
-  temple: [['temple_bell', 6, 15, 60], ['vendor', 3, 6, 30], ['crow', 2, 15, 60], ['bike_bell', 1.5, 10, 40]],
-  village: [['crow', 2, 20, 80], ['cow', 1.2, 20, 90], ['dog', 1, 30, 120]],
-  jungle: [['crow', 0.5, 30, 100]],
-  park: [['crow', 3, 15, 80], ['horn', 0.8, 60, 160]],
+  temple: [['temple_bell', 6, 15, 60], ['vendor', 3, 6, 30], ['crow', 2, 15, 60], ['bike_bell', 1.5, 10, 40], ['koel', 0.6, 30, 120]],
+  village: [['crow', 2, 20, 80], ['cow', 1.2, 20, 90], ['dog', 1, 30, 120], ['koel', 1.5, 30, 150], ['myna', 1, 15, 60], ['goat', 0.6, 15, 70], ['frog', 6, 8, 60]],
+  jungle: [['crow', 0.5, 30, 100], ['frog', 5, 8, 60]],
+  park: [['crow', 3, 15, 80], ['horn', 0.8, 60, 160], ['koel', 1.2, 30, 150], ['myna', 2, 10, 60]],
 };
+// CC-BY Calcutta recordings ride along with their CC0 siblings: streamer mode silences
+// the CC-BY keys (play() returns null) and the sibling plays instead.
+const ALT = { vendor: ['vendor', 'vendor_kol', 'vendor_kol'], dhaak: ['dhaak', 'dhaak_kol'], frog: ['frog', 'toad'], thunder: ['thunder', 'thunder_kol'], rickshaw_bell: ['rickshaw_bell'] };
+const FALLBACK = { rickshaw_bell: 'bike_bell' };
+/** play() with the key's CC-BY alternates mixed in (and a CC0 fallback when they are muted). */
+export function playAlt(key, opts) {
+  const l = ALT[key];
+  const k = l ? l[Math.floor(Math.random() * l.length)] : key;
+  const v = has(k) ? play(k, opts) : null;
+  if (v) return v;
+  const fb = k !== key ? key : FALLBACK[key];
+  return fb && has(fb) ? play(fb, opts) : null;
+}
+const DAY_ONLY = new Set(['koel', 'myna', 'goat', 'crow']);
+const NIGHT_OR_RAIN = new Set(['frog']);
+// Mosques the azaan carries from (the old city, the port, Sealdah, Chowringhee's edge)
+const AZAAN_ZONES = new Set(['burrabazar', 'tiretta', 'kidderpore', 'sealdah', 'college_st', 'chowringhee', 'dalhousie', 'howrah', 'park_st', 'kalighat']);
+const PRAYERS = [4.9, 12.4, 15.8, 17.9, 19.4]; // hours, roughly Calcutta in spring
 const SWEET_OF = { burrabazar: 'bazaar', sealdah: 'bazaar', howrah: 'bazaar', tiretta: 'bazaar', college_st: 'city', dalhousie: 'city', chowringhee: 'city', park_st: 'city', kumartuli: 'city', kidderpore: 'river', river: 'river', kalighat: 'temple', village: 'village', sundarbans: 'jungle', maidan: 'park', outskirts: 'village' };
 
-const S = { beds: {}, lv: new Float32Array(LAYERS.length), rainLv: 0, zone: 'outskirts', t: 0, thunderT: 8, jazz: null, sampleT: 0, forced: null };
+const S = { beds: {}, lv: new Float32Array(LAYERS.length), rainLv: 0, zone: 'outskirts', t: 0, thunderT: 8, jazz: null, sampleT: 0, forced: null, prayer: -1, trainT: 40 };
 export const ambState = S;
 
 /** Distance from (x, z) to the Hooghly's bank (negative = on the water). */
@@ -112,17 +130,34 @@ function sweeteners(dt, p, night, rain) {
   const quiet = 1 - 0.7 * night;
   for (const [key, perMin, r0, r1] of set) {
     let rate = perMin / 60;
-    if (key !== 'dog' && key !== 'ship_horn' && key !== 'steam_whistle') rate *= quiet;
-    if (key === 'crow' && rain) rate *= 0.2;
+    if (NIGHT_OR_RAIN.has(key)) rate *= Math.max(night, rain);
+    else if (key !== 'dog' && key !== 'ship_horn' && key !== 'steam_whistle') rate *= quiet;
+    if (DAY_ONLY.has(key)) rate *= 1 - night;
+    if ((key === 'crow' || key === 'koel' || key === 'myna') && rain) rate *= 0.2;
     if (Math.random() < rate * dt) {
       const pos = around(p, r0, r1);
       if (key === 'temple_bell') { const n = 2 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) play(key, { pos, delay: i * (0.35 + Math.random() * 0.25), vol: 0.5 + Math.random() * 0.3 }); }
-      else play(key, { pos });
+      else playAlt(key, { pos });
     }
+  }
+  const h0 = hour();
+  // the azaan at prayer time, carried from two or three mosques at once, far off
+  if (AZAAN_ZONES.has(S.zone) && has('azaan')) {
+    const pi = PRAYERS.findIndex((t) => h0 >= t && h0 < t + 0.25);
+    if (pi >= 0 && pi !== S.prayer) {
+      S.prayer = pi;
+      const n = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) play('azaan', { pos: around(p, 220 + i * 120, 420 + i * 160), delay: i * (2 + Math.random() * 5), cool: 0, vol: 0.55 - i * 0.12 });
+    } else if (pi < 0) S.prayer = -1;
+  }
+  // Howrah and Sealdah: steam trains working in and out of the termini
+  if ((S.zone === 'howrah' || S.zone === 'sealdah') && has('train')) {
+    S.trainT -= dt;
+    if (S.trainT <= 0) { S.trainT = 50 + Math.random() * 70; play('train', { pos: around(p, 180, 450) }); if (Math.random() < 0.6) play('steam_whistle', { pos: around(p, 200, 500), delay: 1 + Math.random() * 4 }); }
   }
   // Kalighat at dusk: conch and dhaak for the evening aarti
   const h = hour();
-  if (S.zone === 'kalighat' && h > 18 && h < 19.5 && Math.random() < dt / 25) play(Math.random() < 0.5 ? 'conch' : 'dhaak', { pos: around(p, 30, 80) });
+  if (S.zone === 'kalighat' && h > 18 && h < 19.5 && Math.random() < dt / 25) playAlt(Math.random() < 0.5 ? 'conch' : 'dhaak', { pos: around(p, 30, 80) });
   // Sundarbans at night: a very rare, very far roar
   if (S.zone === 'sundarbans' && night > 0.5 && Math.random() < dt / 240) play('tiger', { pos: around(p, 200, 400) });
   // thunder in the rain, sometimes with lightning for the render area to pick up
@@ -131,7 +166,7 @@ function sweeteners(dt, p, night, rain) {
     if (S.thunderT <= 0) {
       S.thunderT = 12 + Math.random() * 30;
       const far = Math.random();
-      play('thunder', { delay: 0.3 + far * 3, vol: 0.5 + 0.5 * (1 - far), lp: 1500 + (1 - far) * 8000 });
+      playAlt('thunder', { delay: 0.3 + far * 3, vol: 0.5 + 0.5 * (1 - far), lp: 1500 + (1 - far) * 8000 });
       if (G.fx && G.fx.lightning) G.fx.lightning(1 - far);
     }
   }

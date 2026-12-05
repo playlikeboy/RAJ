@@ -358,19 +358,26 @@ work; press C until it says "off" to go back.
   street talk. The voice follows the Voices volume; turn it off in Settings › Subtitles and voices.
   Voices depend on your system: Chrome and Edge on Windows include Indian English voices (Heera,
   Ravi, Neerja), and Android includes en-IN voices. A voice line moves on to the next one when it ends.
-- **Radio (Q in a vehicle)**: each press tunes to the next station, then off: All India Radio
-  (Raag Bhupali), the Gramophone Hour (folk and film songs), Park Street Swing, and the
-  Calcutta Police Band. Stations play "live", so you join mid-broadcast.
-- **Soundscape**: every district sounds different and the sound changes as you walk: bazaar
-  crowds and vendors in Burrabazar, water and steamer horns by the Hooghly, birds on the
-  Maidan, temple bells at Kalighat (conch and drums at dusk), jungle and insects in the
-  Sundarbans, and swing drifting out of the clubs on Park Street at night. Rain brings thunder.
+- **Radio (Q in a vehicle)**: each press tunes to the next station, then off. The stations play
+  real gramophone records from 1902-1925: khayal by Gauhar Jaan and Janki Bai (recorded in
+  Calcutta), thumri, hori and ghazal records, 1920s dance bands, and military band marches.
+  Stations play "live", so you join mid-broadcast.
+- **Soundscape**: every district sounds different, built from real field recordings, many of
+  them made in Calcutta. Bazaar crowds and hawkers calling in Bengali in Burrabazar; old motors,
+  streetcars and klaxons on the avenues; the house crows, mynas and the koel by day; the azaan
+  carried across the rooftops at prayer times; steam trains working in and out of Howrah and
+  Sealdah; water against hulls and steamer whistles on the Hooghly; temple bells at Kalighat
+  (conch and dhaak at dusk); crickets at night, frogs and toads after dark and in the rain;
+  jungle and insects in the Sundarbans; and a dance band through a club wall on Park Street at
+  night. Monsoon rain brings thunder. Rickshaw pullers ring their brass bells, tongas jingle,
+  carrom strikers click and a chai cup smashes when it is thrown down.
 - **Hearing the world**: sounds come from where they happen. Buildings between you and a
   gunshot muffle it, and far shots arrive a moment late.
 - **Volume**: the pause menu's SOUND button mutes everything. Settings hold separate
   sliders for master, music, effects, ambience and voices.
-- **Streamer mode**: all music and sound in RAJ is CC0 or made for the game, so it is safe
-  to stream. Streamer mode also silences anything that is not CC0.
+- **Streamer mode**: the score is made for the game, the radio records are in the public domain,
+  and most sounds are CC0, so it is safe to stream. A few Calcutta recordings are CC-BY (credited
+  in assets/CREDITS.md); streamer mode silences those and plays a CC0 sound in their place.
 
 ## Light, weather and graphics
 

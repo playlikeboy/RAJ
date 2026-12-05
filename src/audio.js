@@ -7,7 +7,8 @@
 import { G } from './state.js';
 import { A, ensureContext, resume, play, setVolume, getVolume, setMuted, preloadKeys, loadMeta, has, BUSES } from './audio/engine.js';
 import { music, sting, radioNext, radioOff, radioOn, updateMusic } from './audio/music.js';
-import { bellRing, vehState } from './audio/vehicles.js';
+import { bellRing, vehState, skid } from './audio/vehicles.js';
+import { playAlt } from './audio/ambience.js';
 import { zoneAt } from './map/layout.js';
 
 export { play, setVolume, getVolume, music, has, BUSES };
@@ -83,18 +84,42 @@ Object.assign(G.sfx, {
   whistle(pos) { play('whistle', { pos: near(pos) }); },
   shipHorn(pos) { play('ship_horn', { pos: near(pos) }); },
   steamWhistle(pos) { play('steam_whistle', { pos: near(pos) }); },
-  thunder(far = 0.5) { play('thunder', { delay: 0.3 + far * 3, vol: 0.5 + 0.5 * (1 - far), lp: 1500 + (1 - far) * 8000 }); },
-  chai(pos) { play('pour', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  thunder(far = 0.5) { playAlt('thunder', { delay: 0.3 + far * 3, vol: 0.5 + 0.5 * (1 - far), lp: 1500 + (1 - far) * 8000 }); },
+  chai(pos) { const p = near(pos) || (G.player && near(G.player.pos)); play('pour', { pos: p }); play('cup_clink', { pos: p, delay: 1.6 + Math.random() * 0.6 }); },
   pour(pos) { play('pour', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
   shout(pos) { play('shout', { pos: near(pos) }); },
   crowdShout(pos, n = 3) { for (let i = 0; i < n; i++) play('shout', { pos: near(pos), delay: i * (0.1 + Math.random() * 0.3), cool: 0 }); },
-  vendor(pos) { play('vendor', { pos: near(pos) }); },
+  vendor(pos) { playAlt('vendor', { pos: near(pos) }); },
   crow(pos) { play('crow', { pos: near(pos) }); },
   dog(pos) { play('dog', { pos: near(pos) }); },
   tiger(pos) { play('tiger', { pos: near(pos) }); },
   templeBell(pos, n = 3) { for (let i = 0; i < n; i++) play('temple_bell', { pos: near(pos), delay: i * 0.45, cool: 0 }); },
   conch(pos) { play('conch', { pos: near(pos) }); },
-  dhaak(pos) { play('dhaak', { pos: near(pos) }); },
+  dhaak(pos) { playAlt('dhaak', { pos: near(pos) }); },
+  // ---- hooks other areas call with ?. (real recordings, src/audio/build/real.py) ----
+  /** Tyre squeal while the player's car skids: call each frame with amount 0..1. */
+  skid(amount) { skid(amount); },
+  roar(pos) { play('tiger', { pos: near(pos) }); },
+  moo(pos) { play('cow', { pos: near(pos) }); },
+  bark(pos) { play('dog', { pos: near(pos) }); },
+  caw(pos) { play('crow', { pos: near(pos) }); },
+  bleat(pos) { play('goat', { pos: near(pos) }); },
+  flutter(pos) { play('flutter', { pos: near(pos) }); },
+  koel(pos) { play('koel', { pos: near(pos) }); },
+  /** A fire catching (it crackles on for a few seconds). */
+  fire(pos) { play('fire', { pos: near(pos) }); },
+  fuse(pos) { play('fuse', { pos: near(pos) }); },
+  /** A clay chai cup (bhar) smashed on the ground. */
+  smash(pos) { play('clay_smash', { pos: near(pos) }); },
+  clink(pos) { play('cup_clink', { pos: near(pos) || (G.player && near(G.player.pos)) }); },
+  /** Something solid hitting the ground at speed sp (m/s). */
+  thud(pos, sp = 6) { play('bodyfall', { pos: near(pos), vol: Math.min(0.8, 0.2 + sp / 25), rate: 1.15 + Math.random() * 0.2 }); },
+  bat(pos) { play('bat', { pos: near(pos) }); },
+  ballBounce(pos) { play('ball', { pos: near(pos) }); },
+  /** Carrom striker on the coins. */
+  carrom(pos) { play('carrom', { pos: near(pos) }); },
+  train(pos) { play('train', { pos: near(pos) }); },
+  azaan(pos) { play('azaan', { pos: near(pos), cool: 0 }); },
   alarm() { play('ui_alarm'); },
   pass() { sting('victory'); },
   fail() { sting('fail'); },
